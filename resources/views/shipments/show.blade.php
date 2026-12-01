@@ -78,7 +78,15 @@
                 @endif
                 
                 @if(auth()->user()?->canDownloadReports())
-                <div class="grid grid-cols-3 sm:flex sm:items-center gap-2 col-span-1 sm:col-span-2 xl:col-auto">
+                <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 col-span-1 sm:col-span-2 xl:col-auto">
+                    @if($shipment->status === 'submitted')
+                        <a href="{{ route('gate-pass.show', $shipment->id) }}"
+                           class="flex items-center justify-center gap-1.5 sm:gap-2 {{ $shipment->gatePass?->isApproved() ? 'bg-teal-600 hover:bg-teal-700' : 'bg-indigo-600 hover:bg-indigo-700' }} text-white text-xs font-bold px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all text-center"
+                           title="Buka & Otorisasi Gate Pass ({{ $shipment->gatePass?->gate_pass_no ?: 'Belum TTD' }})">
+                            <i class="ph-bold ph-seal-check text-base shrink-0"></i>
+                            <span class="truncate">{{ $shipment->gatePass?->gate_pass_no ?: 'Gate Pass' }}</span>
+                        </a>
+                    @endif
                     <a href="{{ route('shipments.download-evidence', $shipment->id) }}"
                        class="flex items-center justify-center gap-1.5 sm:gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all text-center"
                        title="Download seluruh bukti foto dalam file ZIP ({{ $shipment->packing_list_no ?: $shipment->nomor_container_atau_plat }}.zip)">
@@ -172,6 +180,11 @@
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase tracking-wider {{ $prodBadgeClass }}">
                         {{ strtoupper((string) $shipment->jenis_produk) }}
                     </span>
+                    @if($shipment->variant_display_label)
+                        <span class="block text-[11px] font-mono font-bold text-gray-700 mt-1">
+                            {{ $shipment->variant_display_label }}
+                        </span>
+                    @endif
                 </div>
                 <div class="col-span-2">
                     <span class="text-gray-400 block text-[11px] mb-1">Petugas Pelaksana:</span>
@@ -323,6 +336,81 @@
             </div>
         </div>
 
+        @if(strtolower((string) $shipment->jenis_produk) === 'sodium')
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                @php $scInsp = $shipment->sodiumContainerInspection; @endphp
+                <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 mb-4">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-gray-800 uppercase">Container Check List (Sodium)</h3>
+                                <p class="text-[10px] text-gray-400">External, Internal &amp; Sodium Loading Check</p>
+                            </div>
+                            @if($scInsp)
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">{{ strtoupper($scInsp->kesimpulan_label) }}</span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">BELUM DIISI</span>
+                            @endif
+                        </div>
+                        @if($scInsp)
+                            <div class="grid grid-cols-2 gap-2.5 text-xs mb-4">
+                                <div><span class="text-gray-400 block text-[10px]">Quantity:</span><strong>{{ $scInsp->quantity_bags ?? '-' }} Bags</strong></div>
+                                <div><span class="text-gray-400 block text-[10px]">Packaging:</span><strong>{{ $scInsp->packaging_kg ?? '-' }} kgs</strong></div>
+                            </div>
+                        @else
+                            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-gray-200 text-center text-xs text-gray-400 mb-4">
+                                Formulir Container Check List (Sodium) belum diisi.
+                            </div>
+                        @endif
+                    </div>
+                    <div class="flex items-center gap-2 pt-3 border-t border-gray-100 flex-wrap">
+                        @if($scInsp)
+                            <a href="{{ route('shipments.sodium-container-inspection.print', $shipment->id) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold">Cetak Form</a>
+                            <a href="{{ route('shipments.sodium-container-inspection.pdf', $shipment->id) }}" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-bold">PDF Form</a>
+                        @endif
+                        @if(auth()->user()?->canEditShipment($shipment))
+                            <a href="{{ route('field-app.sodium-container-inspection', $shipment->id) }}" class="px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold ml-auto">{{ $scInsp ? 'Edit Form' : 'Isi Form Sekarang' }}</a>
+                        @endif
+                    </div>
+                </div>
+
+                @php $spInsp = $shipment->sodiumPickingInspection; @endphp
+                <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 mb-4">
+                            <div>
+                                <h3 class="text-xs font-extrabold text-gray-800 uppercase">Sodium Picking &amp; Loading Check List</h3>
+                                <p class="text-[10px] text-gray-400">Data Entry &amp; Checker Loading Lapangan</p>
+                            </div>
+                            @if($spInsp)
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">{{ strtoupper($spInsp->kesimpulan_label) }}</span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">BELUM DIISI</span>
+                            @endif
+                        </div>
+                        @if($spInsp)
+                            <div class="grid grid-cols-2 gap-2.5 text-xs mb-4">
+                                <div><span class="text-gray-400 block text-[10px]">Grade &amp; Truck:</span><strong>{{ $spInsp->grade }} Grade &bull; {{ $spInsp->jenis_truck }}</strong></div>
+                                <div><span class="text-gray-400 block text-[10px]">Muatan:</span><strong>{{ $spInsp->jumlah_bags ?? '-' }} Bags (@ {{ $spInsp->packaging_kg ?? '-' }} kg)</strong></div>
+                            </div>
+                        @else
+                            <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-gray-200 text-center text-xs text-gray-400 mb-4">
+                                Formulir Sodium Picking &amp; Loading Check List belum diisi.
+                            </div>
+                        @endif
+                    </div>
+                    <div class="flex items-center gap-2 pt-3 border-t border-gray-100 flex-wrap">
+                        @if($spInsp)
+                            <a href="{{ route('shipments.sodium-picking-inspection.print', $shipment->id) }}" target="_blank" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold">Cetak Form</a>
+                            <a href="{{ route('shipments.sodium-picking-inspection.pdf', $shipment->id) }}" class="px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-bold">PDF Form</a>
+                        @endif
+                        @if(auth()->user()?->canEditShipment($shipment))
+                            <a href="{{ route('field-app.sodium-picking-inspection', $shipment->id) }}" class="px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold ml-auto">{{ $spInsp ? 'Edit Form' : 'Isi Form Sekarang' }}</a>
+                        @endif
+                    </div>
+                </div>
+            </div>
+        @else
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <!-- 1. Card Form Inspeksi Kontainer -->
             @php $cInsp = $shipment->containerInspection; @endphp
@@ -535,6 +623,7 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
 
     <!-- Section: Timeline Riwayat Aktivitas & Perubahan Dokumen (Audit Trail) -->
@@ -1186,7 +1275,7 @@
                                     </div>
                                     <p class="text-xs text-gray-400 mt-2.5 flex items-center gap-1.5 font-sans">
                                         <i class="ph-fill ph-video-camera text-rose-500 text-sm"></i>
-                                        <span>Video loading / inspeksi SOP armada PT. South Pacific Viscose.</span>
+                                        <span>Video loading / inspeksi SOP armada {{ $companyName ?? 'PT. South Pacific Viscose' }}.</span>
                                     </p>
                                 </div>
                             </template>

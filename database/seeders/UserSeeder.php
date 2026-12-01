@@ -23,6 +23,9 @@ class UserSeeder extends Seeder
                 'email' => 'dadan@spvtrack.com',
                 'password' => $defaultPassword,
                 'role' => 'superadmin',
+                'posisi' => 'Logistics & Warehouse Manager',
+                'departemen' => 'Logistics & Warehouse',
+                'nomor_karyawan' => 'SPV-MGR-001',
             ],
             [
                 'nama_warehouse' => 'HENDRI PURNOMO',
@@ -30,6 +33,9 @@ class UserSeeder extends Seeder
                 'email' => 'hendri@spvtrack.com',
                 'password' => $defaultPassword,
                 'role' => 'admin',
+                'posisi' => 'Admin Warehouse',
+                'departemen' => 'Logistics & Warehouse',
+                'nomor_karyawan' => 'SPV-ADM-001',
             ],
             // Akun demo / sistem untuk kelancaran automated testing & fallback
             [
@@ -38,6 +44,9 @@ class UserSeeder extends Seeder
                 'email' => 'superadmin@spvtrack.com',
                 'password' => $defaultPassword,
                 'role' => 'superadmin',
+                'posisi' => 'Logistics & Warehouse Manager',
+                'departemen' => 'Logistics & Warehouse',
+                'nomor_karyawan' => 'SPV-MGR-000',
             ],
             [
                 'nama_warehouse' => 'Admin Warehouse',

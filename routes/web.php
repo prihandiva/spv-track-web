@@ -4,11 +4,14 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExternalWarehouseController;
 use App\Http\Controllers\FieldAppController;
+use App\Http\Controllers\GatePassController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ShipmentController;
+use App\Http\Controllers\SodiumInspectionController;
 use App\Http\Controllers\SopSettingController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\UserController;
@@ -33,7 +36,7 @@ Route::middleware('auth')->group(function () {
     // 2. Monitoring Shipments (Viewable by all roles)
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
 
-    // 3. Downloads, Laporan & Petugas (Admin & Superadmin)
+    // 3. Downloads & Laporan (Admin & Superadmin)
     Route::middleware('role:admin,superadmin')->group(function () {
         Route::get('/shipments/download-batch-zip', [ShipmentController::class, 'downloadBatchZip'])->name('shipments.download-batch-zip');
         Route::get('/shipments/batch-zip-preview', [ShipmentController::class, 'previewBatchZip'])->name('shipments.batch-zip-preview');
@@ -47,7 +50,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/print-rekap', [LaporanController::class, 'printRekap'])->name('laporan.print-rekap');
         Route::get('/laporan/download-rekap-pdf', [LaporanController::class, 'downloadRekapPdf'])->name('laporan.download-rekap-pdf');
 
-        // Petugas Lapangan (Karyawan)
+        // Gate Pass Digital (Monitoring, Preview, Print, Download PDF)
+        Route::get('/gate-pass', [GatePassController::class, 'index'])->name('gate-pass.index');
+        Route::get('/shipments/{shipment}/gate-pass', [GatePassController::class, 'show'])->name('gate-pass.show')->whereNumber('shipment');
+        Route::get('/shipments/{shipment}/gate-pass/preview', [GatePassController::class, 'preview'])->name('gate-pass.preview')->whereNumber('shipment');
+        Route::get('/shipments/{shipment}/gate-pass/pdf', [GatePassController::class, 'downloadPdf'])->name('gate-pass.pdf')->whereNumber('shipment');
+    });
+
+    // Gate Pass Approval & QR Signing (Hanya Superadmin / Manager)
+    Route::post('/shipments/{shipment}/gate-pass/approve', [GatePassController::class, 'approve'])
+        ->name('gate-pass.approve')
+        ->whereNumber('shipment')
+        ->middleware('role:superadmin');
+
+    // 3b. Petugas Lapangan / Karyawan (Hanya Superadmin)
+    Route::middleware('role:superadmin')->group(function () {
         Route::patch('/karyawan/{karyawan}/toggle-status', [KaryawanController::class, 'toggleStatus'])->name('karyawan.toggle-status');
         Route::resource('karyawan', KaryawanController::class);
     });
@@ -85,6 +102,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{shipment}/bale-inspection/print', [InspectionController::class, 'printBale'])->name('shipments.bale-inspection.print');
     Route::get('/shipments/{shipment}/bale-inspection/pdf', [InspectionController::class, 'downloadBalePdf'])->name('shipments.bale-inspection.pdf');
 
+    // 5c. Form Khusus Komoditas Sodium (Container Check List & Sodium Picking & Loading Check List)
+    Route::get('/field-app/{shipment}/sodium-container-inspection', [SodiumInspectionController::class, 'editContainer'])->name('field-app.sodium-container-inspection');
+    Route::post('/field-app/{shipment}/sodium-container-inspection', [SodiumInspectionController::class, 'saveContainer'])->name('field-app.sodium-container-inspection.save');
+    Route::get('/field-app/{shipment}/sodium-picking-inspection', [SodiumInspectionController::class, 'editPicking'])->name('field-app.sodium-picking-inspection');
+    Route::post('/field-app/{shipment}/sodium-picking-inspection', [SodiumInspectionController::class, 'savePicking'])->name('field-app.sodium-picking-inspection.save');
+
+    Route::get('/shipments/{shipment}/sodium-container-inspection/print', [SodiumInspectionController::class, 'printContainer'])->name('shipments.sodium-container-inspection.print');
+    Route::get('/shipments/{shipment}/sodium-container-inspection/pdf', [SodiumInspectionController::class, 'downloadContainerPdf'])->name('shipments.sodium-container-inspection.pdf');
+    Route::get('/shipments/{shipment}/sodium-picking-inspection/print', [SodiumInspectionController::class, 'printPicking'])->name('shipments.sodium-picking-inspection.print');
+    Route::get('/shipments/{shipment}/sodium-picking-inspection/pdf', [SodiumInspectionController::class, 'downloadPickingPdf'])->name('shipments.sodium-picking-inspection.pdf');
+
     // 6. Pengaturan & Master Data (HANYA SUPERADMIN)
     Route::prefix('pengaturan')->name('settings.')->middleware('role:superadmin')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
@@ -113,6 +141,13 @@ Route::middleware('auth')->group(function () {
             ->only(['index', 'store', 'update', 'destroy'])
             ->names('external-warehouses')
             ->parameters(['warehouse-eksternal' => 'externalWarehouse']);
+
+        // Master Varian & Spesifikasi Produk (Fiber, Sodium, Yarn, Sliver)
+        Route::patch('/varian-produk/{productVariant}/toggle-status', [ProductVariantController::class, 'toggleStatus'])->name('product-variants.toggle-status');
+        Route::resource('varian-produk', ProductVariantController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->names('product-variants')
+            ->parameters(['varian-produk' => 'productVariant']);
 
         // Parameter Sistem & Warehouse
         Route::get('/sistem', [SystemSettingController::class, 'index'])->name('system.index');

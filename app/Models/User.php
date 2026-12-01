@@ -20,6 +20,9 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'posisi',
+        'departemen',
+        'nomor_karyawan',
     ];
 
     protected $hidden = [
@@ -145,5 +148,24 @@ class User extends Authenticatable
     public function canDeleteShipment(): bool
     {
         return $this->isSuperadmin();
+    }
+
+    /**
+     * Only Superadmin (Manager) can authorize and sign Gate Pass digitally.
+     */
+    public function canSignGatePass(): bool
+    {
+        return $this->isSuperadmin();
+    }
+
+    /**
+     * Check whether this user has complete signer metadata for QR approval stamp.
+     */
+    public function hasCompleteSignerProfile(): bool
+    {
+        return trim((string) $this->nama_warehouse) !== ''
+            && trim((string) $this->posisi) !== ''
+            && trim((string) $this->departemen) !== ''
+            && trim((string) $this->nomor_karyawan) !== '';
     }
 }

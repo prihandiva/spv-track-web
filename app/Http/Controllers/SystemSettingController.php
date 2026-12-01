@@ -31,6 +31,12 @@ class SystemSettingController extends Controller
             'warehouse_locations' => ['required', 'string'],
             'product_types' => ['required', 'string'],
             'zip_naming_format' => ['required', 'string', 'max:100'],
+            'gate_pass_fiber_prefix' => ['nullable', 'string', 'max:10'],
+            'gate_pass_fiber_next_number' => ['nullable', 'integer', 'min:1'],
+            'gate_pass_fiber_digits' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'gate_pass_sodium_prefix' => ['nullable', 'string', 'max:10'],
+            'gate_pass_sodium_next_number' => ['nullable', 'integer', 'min:1'],
+            'gate_pass_sodium_digits' => ['nullable', 'integer', 'min:1', 'max:10'],
         ], [
             'app_name.required' => 'Nama aplikasi wajib diisi.',
             'company_name.required' => 'Nama perusahaan wajib diisi.',
@@ -64,6 +70,26 @@ class SystemSettingController extends Controller
 
         // Export settings
         SystemSetting::set('zip_naming_format', $validated['zip_naming_format']);
+
+        // Gate Pass serial number settings per commodity
+        if ($request->filled('gate_pass_fiber_prefix')) {
+            SystemSetting::set('gate_pass_fiber_prefix', strtoupper(trim($validated['gate_pass_fiber_prefix'])));
+        }
+        if ($request->filled('gate_pass_fiber_next_number')) {
+            SystemSetting::set('gate_pass_fiber_next_number', (int) $validated['gate_pass_fiber_next_number']);
+        }
+        if ($request->filled('gate_pass_fiber_digits')) {
+            SystemSetting::set('gate_pass_fiber_digits', (int) $validated['gate_pass_fiber_digits']);
+        }
+        if ($request->filled('gate_pass_sodium_prefix')) {
+            SystemSetting::set('gate_pass_sodium_prefix', strtoupper(trim($validated['gate_pass_sodium_prefix'])));
+        }
+        if ($request->filled('gate_pass_sodium_next_number')) {
+            SystemSetting::set('gate_pass_sodium_next_number', (int) $validated['gate_pass_sodium_next_number']);
+        }
+        if ($request->filled('gate_pass_sodium_digits')) {
+            SystemSetting::set('gate_pass_sodium_digits', (int) $validated['gate_pass_sodium_digits']);
+        }
 
         return redirect()->route('settings.system.index')
             ->with('success', 'Seluruh konfigurasi parameter sistem dan warehouse berhasil disimpan ke database.');

@@ -26,7 +26,7 @@
 <body>
     <table>
         <tr>
-            <td colspan="19" class="title">PT SOUTH PACIFIC VISCOSE - REKAPITULASI STAGING & LOADING WAREHOUSE</td>
+            <td colspan="19" class="title">{{ strtoupper($companyName ?? 'PT SOUTH PACIFIC VISCOSE') }} - REKAPITULASI STAGING & LOADING WAREHOUSE</td>
         </tr>
         <tr>
             <td colspan="19" class="subtitle">Sistem Monitoring Evidence Digital (SPV-Track) &bull; Periode: {{ $periodLabel }}</td>

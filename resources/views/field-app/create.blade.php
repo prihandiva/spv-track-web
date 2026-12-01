@@ -85,6 +85,38 @@
         $isMatchedWh = in_array($initWhExternal, $extWarehousesList, true);
         $initWhExternalSelect = $isMatchedWh ? $initWhExternal : ($initWhExternal !== '' ? '__custom__' : '');
         $initWhExternalCustom = ! $isMatchedWh ? $initWhExternal : '';
+
+        $productOptionsData = [];
+        $seenProducts = [];
+        $baseProducts = ['Fiber', 'Sodium', 'Sliver', 'Yarn'];
+        $mergedProducts = array_merge($baseProducts, is_array($systemProductTypes ?? null) ? $systemProductTypes : []);
+        foreach ($mergedProducts as $ptype) {
+            $val = strtolower(trim((string) $ptype));
+            if ($val !== '' && $val !== 'others' && ! in_array($val, $seenProducts, true)) {
+                $seenProducts[] = $val;
+                $productOptionsData[] = ['value' => $val, 'label' => ucfirst($val)];
+            }
+        }
+        $productOptionsData[] = ['value' => 'others', 'label' => 'Others (Lainnya)'];
+
+        $whInternalOptionsData = [];
+        if (!empty($systemWarehouseLocations)) {
+            foreach ($systemWarehouseLocations as $loc) {
+                $whInternalOptionsData[] = ['value' => strtolower($loc), 'label' => 'Gudang '.ucfirst($loc)];
+            }
+        } else {
+            $whInternalOptionsData = [
+                ['value' => 'atas', 'label' => 'Gudang Atas'],
+                ['value' => 'tengah', 'label' => 'Gudang Tengah'],
+                ['value' => 'bawah', 'label' => 'Gudang Bawah'],
+            ];
+        }
+
+        $whExternalOptionsData = [];
+        foreach ($extWarehousesList as $extWh) {
+            $whExternalOptionsData[] = ['value' => $extWh, 'label' => $extWh];
+        }
+        $whExternalOptionsData[] = ['value' => '__custom__', 'label' => '➕ Lainnya (Ketik Nama PT Baru)'];
     @endphp
 
     <script>
@@ -102,6 +134,43 @@
             packingListNo: {{ Js::from((string) old('packing_list_no', $shipment->packing_list_no ?? '')) }},
             productChoice: {{ Js::from($initProductSelect) }},
             customProductText: {{ Js::from($initCustomText) }},
+            productVariantId: {{ Js::from((string) old('product_variant_id', $shipment->product_variant_id ?? '')) }},
+            variantsByCommodity: {{ Js::from($productVariantsByCommodity ?? []) }},
+            jenisPengirimanOptions: [
+                { value: 'export', label: '🚢 Export' },
+                { value: 'lokal', label: '🚚 Lokal' }
+            ],
+            productOptions: {{ Js::from($productOptionsData) }},
+            cuacaOptions: [
+                { value: 'kering', label: '☀️ Kering' },
+                { value: 'mendung', label: '☁️ Mendung' },
+                { value: 'hujan', label: '🌧️ Hujan' },
+                { value: 'gerimis', label: '🌦️ Gerimis' }
+            ],
+            waktuOptions: [
+                { value: 'siang', label: '🌤️ Siang' },
+                { value: 'sore', label: '🌅 Sore' },
+                { value: 'malam', label: '🌙 Malam' }
+            ],
+            whInternalOptions: {{ Js::from($whInternalOptionsData) }},
+            whExternalOptions: {{ Js::from($whExternalOptionsData) }},
+            get currentVariants() {
+                const key = (this.productChoice || '').toLowerCase();
+                return this.variantsByCommodity[key] || [];
+            },
+            get currentVariantOptions() {
+                return this.currentVariants.map(v => ({
+                    value: String(v.id),
+                    label: v.label,
+                    search: [v.code, v.name, v.short_spec || ''].join(' ')
+                }));
+            },
+            onProductChange() {
+                const list = this.currentVariants;
+                if (!list.some(v => String(v.id) === String(this.productVariantId))) {
+                    this.productVariantId = '';
+                }
+            },
             whType: {{ Js::from($existingWhType) }},
             whInternal: {{ Js::from($initWhInternal) }},
             whExternalSelect: {{ Js::from($initWhExternalSelect) }},
@@ -237,6 +306,7 @@
                         tujuanPengiriman: this.tujuanPengiriman,
                         productChoice: this.productChoice,
                         customProductText: this.customProductText,
+                        productVariantId: this.productVariantId,
                         jenisPengiriman: this.jenisPengiriman,
                         cuaca: this.cuaca,
                         waktu: this.waktu,
@@ -283,6 +353,7 @@
                     if (draft.tujuanPengiriman) this.tujuanPengiriman = draft.tujuanPengiriman.toUpperCase();
                     if (draft.productChoice) this.productChoice = draft.productChoice;
                     if (draft.customProductText) this.customProductText = draft.customProductText;
+                    if (draft.productVariantId) this.productVariantId = String(draft.productVariantId);
                     if (draft.jenisPengiriman) this.jenisPengiriman = draft.jenisPengiriman;
                     if (draft.cuaca) this.cuaca = draft.cuaca;
                     if (draft.waktu) this.waktu = draft.waktu;
@@ -1169,7 +1240,7 @@
         <!-- ═══════════════════════════════════════════════════════════ -->
         <!-- SECTION 1: DETAIL DATA STAGING                              -->
         <!-- ═══════════════════════════════════════════════════════════ -->
-        <div class="section-card" x-data="{ open: true }">
+        <div class="section-card" style="overflow: visible !important; position: relative; z-index: 60;" x-data="{ open: true }">
             <div class="section-card-header" @click="open = !open"
                  style="background: linear-gradient(90deg, rgba(5,158,61,0.06), transparent);">
                 <div style="width: 34px; height: 34px; border-radius: 10px; background: #e1f8eb; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
@@ -1185,7 +1256,7 @@
                 <i class="ph-bold" :class="open ? 'ph-caret-up' : 'ph-caret-down'" style="font-size: 14px; color: #9ca3af;"></i>
             </div>
 
-            <div class="section-card-body" x-show="open" x-collapse style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="section-card-body" x-show="open" style="display: flex; flex-direction: column; gap: 14px; overflow: visible !important;">
 
                 <!-- 1. Waktu Mulai Staging (Container Tiba) -->
                 <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; transition: all 0.2s;"
@@ -1228,10 +1299,13 @@
                             <i class="ph-bold ph-airplane-tilt" style="color:#285491; font-size:13px;"></i>
                             Jenis Pengiriman <span style="color:#ef4444;">*</span>
                         </label>
-                        <select name="jenis_pengiriman" x-model="jenisPengiriman" class="field-input" style="font-weight: 700;">
-                            <option value="export">🚢 Export</option>
-                            <option value="lokal">🚚 Lokal</option>
-                        </select>
+                        <x-searchable-select
+                            model="jenisPengiriman"
+                            name="jenis_pengiriman"
+                            optionsExpr="jenisPengirimanOptions"
+                            placeholder="-- Pilih Jenis Pengiriman --"
+                            searchPlaceholder="Ketik Export atau Lokal..."
+                            requiredExpr="true" />
                         <p style="font-size: 10px; color: #64748b; margin-top: 3px;">
                             Pilih Export (ada Shipment Group &amp; Seal) atau Lokal.
                         </p>
@@ -1241,13 +1315,14 @@
                             <span style="font-weight:700;">Produk <span style="color:#ef4444;">*</span></span>
                             <span x-show="productChoice === 'others'" style="font-size: 10px; color: #285491; font-weight: 700;">Wajib ketik nama produk</span>
                         </label>
-                        <select name="product_type_select" x-model="productChoice" class="field-input" style="font-weight: 600;">
-                            <option value="fiber">Fiber</option>
-                            <option value="sodium">Sodium</option>
-                            <option value="sliver">Sliver</option>
-                            <option value="yarn">Yarn</option>
-                            <option value="others">Others (Lainnya)</option>
-                        </select>
+                        <x-searchable-select
+                            model="productChoice"
+                            name="product_type_select"
+                            optionsExpr="productOptions"
+                            placeholder="-- Pilih Produk --"
+                            searchPlaceholder="Ketik nama produk (Fiber, Sodium, Yarn)..."
+                            requiredExpr="true"
+                            onChange="onProductChange()" />
                         <input type="hidden" name="jenis_produk" :value="productChoice === 'others' ? customProductText.trim() : productChoice">
 
                         <!-- Manual Text Input saat Others dipilih -->
@@ -1262,24 +1337,45 @@
                     </div>
                 </div>
 
+                <!-- 2b. Varian / Production Type (Dinamis per Komoditas dari Master Varian, Searchable) -->
+                <div x-cloak x-show="currentVariants.length > 0" style="margin-bottom: 2px;">
+                    <label class="field-label" style="display:flex; align-items:center; justify-content:space-between;">
+                        <span style="font-weight:700;">Varian / Production Type (<span x-text="(productChoice || '').toUpperCase()"></span>) <span style="color:#ef4444;">*</span></span>
+                        <span style="font-size:10px; color:#059e3d; font-weight:700;">Wajib dipilih &bull; Tampil di Gate Pass</span>
+                    </label>
+                    <x-searchable-select
+                        model="productVariantId"
+                        name="product_variant_id"
+                        optionsExpr="currentVariantOptions"
+                        placeholder="-- Ketik / Pilih Varian Produk --"
+                        searchPlaceholder="Cari kode ProdType (VN0170040DN) atau spek (1.7/40)..."
+                        requiredExpr="currentVariants.length > 0"
+                        :mono="true" />
+                </div>
+
                 <!-- 3. Cuaca & Waktu -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
                     <div>
-                        <label class="field-label">Cuaca</label>
-                        <select name="cuaca" x-model="cuaca" class="field-input">
-                            <option value="kering">☀️ Kering</option>
-                            <option value="mendung">☁️ Mendung</option>
-                            <option value="hujan">🌧️ Hujan</option>
-                            <option value="gerimis">🌦️ Gerimis</option>
-                        </select>
+                        <label class="field-label">Cuaca <span style="color:#ef4444;">*</span></label>
+                        <x-searchable-select
+                            model="cuaca"
+                            name="cuaca"
+                            optionsExpr="cuacaOptions"
+                            placeholder="-- Pilih Cuaca --"
+                            searchPlaceholder="Ketik Kering, Mendung, Hujan..."
+                            requiredExpr="true"
+                            :bold="false" />
                     </div>
                     <div>
-                        <label class="field-label">Waktu</label>
-                        <select name="waktu" x-model="waktu" class="field-input">
-                            <option value="siang">🌤️ Siang</option>
-                            <option value="sore">🌅 Sore</option>
-                            <option value="malam">🌙 Malam</option>
-                        </select>
+                        <label class="field-label">Waktu <span style="color:#ef4444;">*</span></label>
+                        <x-searchable-select
+                            model="waktu"
+                            name="waktu"
+                            optionsExpr="waktuOptions"
+                            placeholder="-- Pilih Waktu --"
+                            searchPlaceholder="Ketik Siang, Sore, Malam..."
+                            requiredExpr="true"
+                            :bold="false" />
                     </div>
                 </div>
 
@@ -1348,12 +1444,14 @@
                 <!-- Lokasi Warehouse Internal SPV -->
                 <div x-show="whType === 'internal'" x-transition style="margin-top: 2px;">
                     <label class="field-label">Lokasi Warehouse Internal SPV <span style="color:#ef4444;">*</span></label>
-                    <select name="warehouse_lokasi_internal" x-model="whInternal" class="field-input">
-                        <option value="atas">Gudang Atas</option>
-                        <option value="tengah">Gudang Tengah</option>
-                        <option value="bawah">Gudang Bawah</option>
-                    </select>
-                    <p style="font-size: 10px; color: #64748b; margin-top: 4px;">Pilih salah satu zona gudang internal PT SPV (Atas, Tengah, atau Bawah).</p>
+                    <x-searchable-select
+                        model="whInternal"
+                        name="warehouse_lokasi_internal"
+                        optionsExpr="whInternalOptions"
+                        placeholder="-- Pilih Lokasi Gudang Internal --"
+                        searchPlaceholder="Ketik nama gudang (Atas, Tengah, Bawah)..."
+                        requiredExpr="whType === 'internal'" />
+                    <p style="font-size: 10px; color: #64748b; margin-top: 4px;">Pilih salah satu zona gudang internal {{ $companyName ?? 'PT SPV' }}.</p>
                 </div>
 
                 <!-- Lokasi Warehouse Eksternal -->
@@ -1365,18 +1463,13 @@
                         </label>
                     </div>
 
-                    <div style="position: relative;">
-                        <select x-model="whExternalSelect"
-                                @change="handleWhExternalSelectChange()"
-                                class="field-input"
-                                style="border-color: #285491; background: white; font-weight: 600; cursor: pointer;">
-                            <option value="">-- Pilih Warehouse Eksternal --</option>
-                            @foreach($externalWarehouses ?? ($history['external_warehouse'] ?? []) as $extWh)
-                                <option value="{{ $extWh }}">{{ $extWh }}</option>
-                            @endforeach
-                            <option value="__custom__">➕ Lainnya (Ketik Nama PT Baru)</option>
-                        </select>
-                    </div>
+                    <x-searchable-select
+                        model="whExternalSelect"
+                        optionsExpr="whExternalOptions"
+                        placeholder="-- Ketik / Pilih Warehouse Eksternal --"
+                        searchPlaceholder="Cari nama PT / gudang eksternal..."
+                        accentBorder="#285491"
+                        onChange="handleWhExternalSelectChange()" />
 
                     <div x-cloak x-show="whExternalSelect === '__custom__'" x-transition style="margin-top: 8px;">
                         <label class="field-label" style="font-size: 11px; color: #059e3d; display: flex; align-items: center; gap: 4px; margin-bottom: 3px;">
@@ -1688,13 +1781,14 @@
                     <!-- Tujuan Pengiriman (Customer) -->
                     <div>
                         <label class="field-label" style="display:flex; align-items:center; gap:4px; margin-bottom: 4px;">
-                            <i class="ph-bold ph-map-pin" style="color:#285491; font-size:12px;"></i>Tujuan Pengiriman (Customer) (Opsional)
+                            <i class="ph-bold ph-map-pin" style="color:#285491; font-size:12px;"></i>Tujuan Pengiriman (Customer) <span style="color:#ef4444;">*</span>
                         </label>
                         <textarea id="tujuan_pengiriman"
                                   name="tujuan_pengiriman"
                                   x-model="tujuanPengiriman"
                                   @input="tujuanPengiriman = $event.target.value.toUpperCase()"
                                   rows="2"
+                                  required
                                   placeholder="Contoh: Pelabuhan Tanjung Priok / Gudang Customer Surabaya..."
                                   class="field-input"
                                   style="font-size:12px; font-weight: 600; resize: vertical; min-height: 52px; line-height: 1.4; text-transform:uppercase;"></textarea>
@@ -1787,11 +1881,12 @@
                     <!-- Nama Sopir -->
                     <div>
                         <label class="field-label" style="display:flex; align-items:center; gap:4px;">
-                            <i class="ph-bold ph-user" style="color:#285491; font-size:12px;"></i>Nama Sopir (Opsional)
+                            <i class="ph-bold ph-user" style="color:#285491; font-size:12px;"></i>Nama Sopir <span style="color:#ef4444;">*</span>
                         </label>
                         <input type="text" id="nama_sopir" name="nama_sopir" x-model="namaSopir"
                                @input="namaSopir = $event.target.value.toUpperCase()"
                                list="history-sopir"
+                               required
                                placeholder="Nama sopir kendaraan" class="field-input" style="font-size:12px; font-weight: 600; text-transform:uppercase;">
                         <datalist id="history-sopir">
                             @foreach($history['nama_sopir'] ?? [] as $item)

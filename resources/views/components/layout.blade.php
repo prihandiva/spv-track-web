@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? (trim($__env->yieldContent('title')) ? $__env->yieldContent('title') . ' — SPV-Track' : 'SPV-Track Dashboard') }}</title>
+    <title>{{ $title ?? (trim($__env->yieldContent('title')) ? $__env->yieldContent('title') . ' — ' . ($appName ?? 'SPV-Track') : ($appName ?? 'SPV-Track') . ' Dashboard') }}</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
@@ -214,7 +214,7 @@
                     <i class="ph-fill ph-shipping-container text-xl text-white"></i>
                 </div>
                 <div>
-                    <p class="text-white font-bold text-sm leading-tight tracking-wide">SPV-Track</p>
+                    <p class="text-white font-bold text-sm leading-tight tracking-wide">{{ $appName ?? 'SPV-Track' }}</p>
                     <p class="text-[10px] font-medium" style="color: rgba(255,255,255,0.45);">Logistic Monitoring</p>
                 </div>
             </div>
@@ -256,7 +256,8 @@
                 @endif
             </a>
 
-            @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin())
+            <!-- Petugas: HANYA SUPERADMIN -->
+            @if(auth()->user()?->isSuperadmin())
             <a href="{{ route('karyawan.index') }}"
                @click="sidebarOpen = false"
                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('karyawan.*') ? 'active-glow' : 'inactive' }}"
@@ -269,6 +270,21 @@
             @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin())
             <div class="my-3 mx-1" style="border-top: 1px solid rgba(255,255,255,0.07);"></div>
             <p class="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.15em]" style="color: rgba(255,255,255,0.35);">Sistem</p>
+
+            <a href="{{ route('gate-pass.index') }}"
+               @click="sidebarOpen = false"
+               class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('gate-pass.*') ? 'active-glow' : 'inactive' }}"
+               style="{{ request()->routeIs('gate-pass.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+                <i class="ph-fill ph-seal-check nav-icon text-xl shrink-0"></i>
+                <span class="text-sm font-medium">Gate Pass</span>
+                @if(isset($pendingGatePassCount) && $pendingGatePassCount > 0)
+                    <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1"
+                          style="{{ request()->routeIs('gate-pass.*') ? 'background: rgba(255,255,255,0.22); color: #ffffff;' : 'background: rgba(16,185,129,0.25); color: #a7f3d0; border: 1px solid rgba(16,185,129,0.4);' }}"
+                          title="{{ $pendingGatePassCount }} Gate Pass menunggu otorisasi Manager">
+                        <span>{{ $pendingGatePassCount }}</span>
+                    </span>
+                @endif
+            </a>
 
             <a href="{{ route('laporan.index') }}"
                @click="sidebarOpen = false"
@@ -424,7 +440,7 @@
                     <h1 class="text-xs sm:text-sm lg:text-base font-bold text-gray-800 leading-tight truncate">
                         {{ $title ?? (trim($__env->yieldContent('title')) ? $__env->yieldContent('title') : 'Dashboard') }}
                     </h1>
-                    <p class="text-[10px] text-gray-400 hidden lg:block truncate">PT. South Pacific Viscose &mdash; Monitoring Staging</p>
+                    <p class="text-[10px] text-gray-400 hidden lg:block truncate">{{ $companyName ?? 'PT. South Pacific Viscose' }} &mdash; Monitoring Staging</p>
                 </div>
             </div>
 

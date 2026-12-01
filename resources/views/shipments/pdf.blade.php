@@ -445,8 +445,8 @@
             <table class="header-table">
                 <tr>
                     <td style="width: 48%;">
-                        <h1 class="brand-title">PT. SOUTH PACIFIC VISCOSE</h1>
-                        <p class="brand-subtitle">SPV-Track Logistics & Warehouse Monitoring</p>
+                        <h1 class="brand-title">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                        <p class="brand-subtitle">{{ $appName ?? 'SPV-Track' }} Logistics & Warehouse Monitoring</p>
                     </td>
                     <td class="doc-badge" style="width: 34%; padding-right: 10px;">
                         <h2 class="doc-title">Laporan Loading Evidence</h2>
@@ -594,7 +594,7 @@
         </table>
 
         <div class="footer-note">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem SPV-Track PT. South Pacific Viscose &bull; <strong>Halaman 1: Ringkasan & Detail Shipment</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 1: Ringkasan & Detail Shipment</strong>
         </div>
     </div>
 
@@ -769,7 +769,7 @@
         </table>
 
         <div class="footer-note" style="margin-top: 4px; padding-top: 2px;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem SPV-Track PT. South Pacific Viscose &bull; <strong>Halaman 2: Formulir Inspeksi Kondisi Kontainer</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Formulir Inspeksi Kondisi Kontainer</strong>
         </div>
     </div>
 
@@ -995,7 +995,7 @@
         </table>
 
         <div class="footer-note" style="margin-top: 3px; padding-top: 2px;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem SPV-Track PT. South Pacific Viscose &bull; <strong>Halaman 3: Formulir Inspeksi Kondisi Bale (Loading)</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 3: Formulir Inspeksi Kondisi Bale (Loading)</strong>
         </div>
     </div>
 
@@ -1022,8 +1022,8 @@
                 <table class="header-table">
                     <tr>
                         <td style="width: 48%;">
-                            <h1 class="brand-title">PT. SOUTH PACIFIC VISCOSE</h1>
-                            <p class="brand-subtitle">SPV-Track Evidence Documentation Gallery</p>
+                            <h1 class="brand-title">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                            <p class="brand-subtitle">{{ $appName ?? 'SPV-Track' }} Evidence Documentation Gallery</p>
                         </td>
                         <td class="doc-badge" style="width: 34%; padding-right: 10px;">
                             <h2 class="doc-title">Lampiran Foto Evidence</h2>
@@ -1047,7 +1047,7 @@
             </div>
 
             <div class="footer-note" style="margin-top: 10px;">
-                Dokumen ini dihasilkan secara otomatis oleh Sistem SPV-Track PT. South Pacific Viscose &bull; <strong>Halaman 4: Galeri Foto Evidence SOP</strong>
+                Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 4: Galeri Foto Evidence SOP</strong>
             </div>
         </div>
     @else
@@ -1061,8 +1061,8 @@
                     <table class="header-table">
                         <tr>
                             <td style="width: 48%;">
-                                <h1 class="brand-title">PT. SOUTH PACIFIC VISCOSE</h1>
-                                <p class="brand-subtitle">SPV-Track Evidence Documentation Gallery</p>
+                                <h1 class="brand-title">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                                <p class="brand-subtitle">{{ $appName ?? 'SPV-Track' }} Evidence Documentation Gallery</p>
                             </td>
                             <td class="doc-badge" style="width: 34%; padding-right: 10px;">
                                 <h2 class="doc-title">Lampiran Foto Evidence</h2>
@@ -1122,7 +1122,7 @@
                 </table>
 
                 <div class="footer-note" style="margin-top: 6px;">
-                    Dokumen ini dihasilkan secara otomatis oleh Sistem SPV-Track PT. South Pacific Viscose &bull; <strong>Halaman {{ 4 + $gIndex }}: Galeri Foto Evidence SOP (Hal. {{ $gIndex + 1 }}/{{ $totalGalleryPages }})</strong>
+                    Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman {{ 4 + $gIndex }}: Galeri Foto Evidence SOP (Hal. {{ $gIndex + 1 }}/{{ $totalGalleryPages }})</strong>
                 </div>
             </div>
         @endforeach

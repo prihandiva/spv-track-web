@@ -59,6 +59,9 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:superadmin,admin,operator'],
+            'posisi' => ['nullable', 'string', 'max:150'],
+            'departemen' => ['nullable', 'string', 'max:150'],
+            'nomor_karyawan' => ['nullable', 'string', 'max:100'],
         ], [
             'nama_warehouse.required' => 'Nama warehouse / akun pengguna wajib diisi.',
             'username.unique' => 'Username ini sudah digunakan.',
@@ -94,6 +97,9 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'password' => ['nullable', 'string', 'min:6'],
             'role' => ['required', 'in:superadmin,admin,operator'],
+            'posisi' => ['nullable', 'string', 'max:150'],
+            'departemen' => ['nullable', 'string', 'max:150'],
+            'nomor_karyawan' => ['nullable', 'string', 'max:100'],
         ], [
             'nama_warehouse.required' => 'Nama warehouse / akun pengguna wajib diisi.',
             'username.unique' => 'Username ini sudah digunakan.',
@@ -119,6 +125,9 @@ class UserController extends Controller
             'username' => !empty($validated['username']) ? $validated['username'] : $user->username,
             'email' => $validated['email'],
             'role' => $validated['role'],
+            'posisi' => $validated['posisi'] ?? null,
+            'departemen' => $validated['departemen'] ?? null,
+            'nomor_karyawan' => $validated['nomor_karyawan'] ?? null,
         ];
 
         if (! empty($validated['password'])) {

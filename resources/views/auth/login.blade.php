@@ -100,9 +100,9 @@
                      style="background: linear-gradient(135deg, #059e3d, #63c384); box-shadow: 0 10px 25px rgba(5, 158, 61, 0.4);">
                     <i class="ph-fill ph-shipping-container text-3xl sm:text-4xl text-white"></i>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">SPV-Track</h1>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{{ $appName ?? 'SPV-Track' }}</h1>
                 <p class="text-xs sm:text-sm text-emerald-200/90 mt-1 font-medium">Logistic Monitoring & SOP Staging System</p>
-                <p class="text-[11px] text-white/50 mt-0.5 font-medium">PT. South Pacific Viscose</p>
+                <p class="text-[11px] text-white/50 mt-0.5 font-medium">{{ $companyName ?? 'PT. South Pacific Viscose' }}</p>
             </div>
 
             <!-- Logout / Success Notification Alert -->
@@ -244,7 +244,7 @@
         <!-- Footer -->
         <div class="text-center mt-6 shrink-0">
             <p class="text-[11px] text-white/50 leading-relaxed font-medium">
-                &copy; {{ date('Y') }} PT. South Pacific Viscose &bull; All Rights Reserved
+                &copy; {{ date('Y') }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; All Rights Reserved
             </p>
         </div>
 

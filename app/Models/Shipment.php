@@ -27,6 +27,10 @@ class Shipment extends Model
         'waktu_kedatangan_container',
         'waktu_keberangkatan_container',
         'jenis_produk',
+        'product_variant_id',
+        'product_variant_code',
+        'product_variant_name',
+        'product_variant_spec',
         'jenis_pengiriman',
         'nomor_container_atau_plat',
         'cuaca',
@@ -250,6 +254,64 @@ class Shipment extends Model
     public function baleInspection(): HasOne
     {
         return $this->hasOne(BaleInspection::class);
+    }
+
+    public function sodiumContainerInspection(): HasOne
+    {
+        return $this->hasOne(SodiumContainerInspection::class);
+    }
+
+    public function sodiumPickingInspection(): HasOne
+    {
+        return $this->hasOne(SodiumPickingInspection::class);
+    }
+
+    public function productVariant(): BelongsTo
+    {
+        return $this->belongsTo(ProductVariant::class);
+    }
+
+    public function gatePass(): HasOne
+    {
+        return $this->hasOne(GatePass::class);
+    }
+
+    /**
+     * Commodity form resolver: menentukan formulir inspeksi fisik yang berlaku.
+     * - Fiber  : container + bale
+     * - Sodium : sodium_container (jika pakai container/export) + sodium_picking
+     */
+    public function requiredInspectionForms(): array
+    {
+        $commodity = strtolower(trim((string) $this->jenis_produk));
+
+        if ($commodity === 'sodium') {
+            $container = trim((string) ($this->nomor_container_atau_plat ?? ''));
+            $usesContainer = $this->jenis_pengiriman === 'export'
+                || ($container !== '' && $container !== '0' && strtolower($container) !== 'none');
+
+            return $usesContainer
+                ? ['sodium_container', 'sodium_picking']
+                : ['sodium_picking'];
+        }
+
+        return ['container', 'bale'];
+    }
+
+    /**
+     * Label varian ringkas untuk tampilan detail & Gate Pass.
+     */
+    public function getVariantDisplayLabelAttribute(): ?string
+    {
+        if (! $this->product_variant_code && ! $this->product_variant_name && ! $this->product_variant_spec) {
+            return null;
+        }
+
+        if ($this->product_variant_code && $this->product_variant_name) {
+            return "{$this->product_variant_code} — {$this->product_variant_name}";
+        }
+
+        return $this->product_variant_name ?: ($this->product_variant_spec ?: $this->product_variant_code);
     }
 
     public function evidenceItems(): HasMany

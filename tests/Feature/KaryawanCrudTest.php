@@ -15,8 +15,8 @@ class KaryawanCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $admin = User::factory()->create(['role' => 'admin']);
-        $this->actingAs($admin);
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $this->actingAs($superadmin);
     }
 
     public function test_it_can_render_karyawan_index_page(): void
@@ -282,5 +282,51 @@ class KaryawanCrudTest extends TestCase
         $showResponse = $this->get(route('karyawan.show', $karyawan->id));
         $showResponse->assertStatus(200);
         $showResponse->assertSee('Helper');
+    }
+
+    public function test_non_superadmin_cannot_access_karyawan_routes(): void
+    {
+        $karyawan = Karyawan::factory()->create();
+
+        foreach (['admin', 'operator'] as $role) {
+            $user = User::factory()->create(['role' => $role]);
+            $this->actingAs($user);
+
+            $this->get(route('karyawan.index'))
+                ->assertRedirect(route('dashboard'))
+                ->assertSessionHas('error');
+
+            $this->get(route('karyawan.create'))
+                ->assertRedirect(route('dashboard'))
+                ->assertSessionHas('error');
+
+            $this->post(route('karyawan.store'), [
+                'nama' => 'Test Blocked',
+                'nomor_induk' => 'BLK001',
+                'status' => 'aktif',
+            ])->assertRedirect(route('dashboard'))->assertSessionHas('error');
+
+            $this->get(route('karyawan.show', $karyawan->id))
+                ->assertRedirect(route('dashboard'))
+                ->assertSessionHas('error');
+
+            $this->get(route('karyawan.edit', $karyawan->id))
+                ->assertRedirect(route('dashboard'))
+                ->assertSessionHas('error');
+
+            $this->put(route('karyawan.update', $karyawan->id), [
+                'nama' => 'Updated Blocked',
+                'nomor_induk' => 'BLK002',
+                'status' => 'aktif',
+            ])->assertRedirect(route('dashboard'))->assertSessionHas('error');
+
+            $this->patch(route('karyawan.toggle-status', $karyawan->id))
+                ->assertRedirect(route('dashboard'))
+                ->assertSessionHas('error');
+
+            $this->delete(route('karyawan.destroy', $karyawan->id))
+                ->assertRedirect(route('dashboard'))
+                ->assertSessionHas('error');
+        }
     }
 }

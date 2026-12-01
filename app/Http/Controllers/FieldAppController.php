@@ -6,6 +6,7 @@ use App\Helpers\FormatHelper;
 use App\Models\EvidenceItem;
 use App\Models\ExternalWarehouse;
 use App\Models\Karyawan;
+use App\Models\ProductVariant;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Services\PhotoProcessingService;
@@ -34,6 +35,52 @@ class FieldAppController extends Controller
             ->all();
     }
 
+    private function getVariantsByCommodity(): array
+    {
+        return ProductVariant::active()
+            ->orderBy('sort_order')
+            ->orderBy('code')
+            ->get()
+            ->groupBy('commodity')
+            ->map(fn ($items) => $items->map(fn (ProductVariant $v) => [
+                'id' => $v->id,
+                'code' => $v->code,
+                'name' => $v->name,
+                'short_spec' => $v->short_spec,
+                'default_unit' => $v->default_unit,
+                'label' => $v->display_label,
+            ])->values()->all())
+            ->all();
+    }
+
+    private function applyVariantSnapshot(array &$validated, ?string $commodity): void
+    {
+        $variantId = ! empty($validated['product_variant_id']) ? (int) $validated['product_variant_id'] : null;
+        if (! $variantId) {
+            $validated['product_variant_id'] = null;
+            $validated['product_variant_code'] = null;
+            $validated['product_variant_name'] = null;
+            $validated['product_variant_spec'] = null;
+
+            return;
+        }
+
+        $variant = ProductVariant::find($variantId);
+        if (! $variant || ($commodity && strtolower($variant->commodity) !== strtolower($commodity))) {
+            $validated['product_variant_id'] = null;
+            $validated['product_variant_code'] = null;
+            $validated['product_variant_name'] = null;
+            $validated['product_variant_spec'] = null;
+
+            return;
+        }
+
+        $validated['product_variant_id'] = $variant->id;
+        $validated['product_variant_code'] = $variant->code;
+        $validated['product_variant_name'] = $variant->name;
+        $validated['product_variant_spec'] = $variant->short_spec;
+    }
+
     // =========================================================================
     // NAMA FUNCTION : create
     // FUNGSI        : Menampilkan halaman form staging input shipment baru (Field App)
@@ -42,6 +89,7 @@ class FieldAppController extends Controller
     {
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $externalWarehouses = $this->getExternalWarehouses();
+        $productVariantsByCommodity = $this->getVariantsByCommodity();
 
         $history = [
             'packing_list_no' => Shipment::whereNotNull('packing_list_no')->where('packing_list_no', '!=', '')->distinct()->pluck('packing_list_no')->filter()->values(),
@@ -56,7 +104,7 @@ class FieldAppController extends Controller
             'external_warehouse' => $externalWarehouses,
         ];
 
-        return view('field-app.create', compact('karyawans', 'history', 'externalWarehouses'));
+        return view('field-app.create', compact('karyawans', 'history', 'externalWarehouses', 'productVariantsByCommodity'));
     }
 
     // =========================================================================
@@ -109,16 +157,20 @@ class FieldAppController extends Controller
             ? 'required|date|after_or_equal:today'
             : 'required|date';
 
+        $commodity = strtolower(trim((string) $request->input('jenis_produk', '')));
+        $hasActiveVariants = $commodity !== '' && ProductVariant::active()->forCommodity($commodity)->exists();
+
         $validated = $request->validate([
             'jenis_produk' => 'required|string|max:100',
+            'product_variant_id' => [$hasActiveVariants ? 'required' : 'nullable', 'integer', 'exists:product_variants,id'],
             'jenis_pengiriman' => 'required|in:export,lokal',
             'packing_list_no' => 'required|numeric|digits:9',
             'shipment_group' => $request->input('jenis_pengiriman') === 'lokal' ? 'nullable|numeric|digits:9' : 'required|numeric|digits:9',
             'shipment_no' => 'required|numeric|digits:9',
             'agen_forwarding' => 'nullable|string',
-            'tujuan_pengiriman' => 'nullable|string',
+            'tujuan_pengiriman' => 'required|string|max:1000',
             'plat_nomor' => 'required|string|max:255',
-            'nama_sopir' => 'nullable|string|max:255',
+            'nama_sopir' => 'required|string|max:255',
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
             'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
@@ -132,6 +184,9 @@ class FieldAppController extends Controller
             'waktu_kedatangan_container' => 'nullable|date',
             'shipment_order_photo' => 'nullable|image|max:20480',
         ], [
+            'product_variant_id.required' => 'Varian / Production Type wajib dipilih untuk komoditas ini.',
+            'tujuan_pengiriman.required' => 'Tujuan Pengiriman (Nama Customer) wajib diisi.',
+            'nama_sopir.required' => 'Nama Sopir wajib diisi.',
             'packing_list_no.required' => 'Nomor Surat Jalan/Delivery/Packing List wajib diisi.',
             'packing_list_no.numeric' => 'Nomor Surat Jalan/Delivery/Packing List harus berupa angka.',
             'packing_list_no.digits' => 'Nomor Surat Jalan/Delivery/Packing List harus tepat 9 digit angka.',
@@ -189,6 +244,8 @@ class FieldAppController extends Controller
         } else {
             $validated['waktu_kedatangan_container'] = now('Asia/Jakarta')->toDateTimeString();
         }
+
+        $this->applyVariantSnapshot($validated, $validated['jenis_produk'] ?? null);
 
         $shipment = Shipment::create(collect($validated)->except(['shipment_order_photo', 'karyawan_ids'])->toArray());
         $shipment->karyawans()->sync($karyawanIds);
@@ -273,6 +330,7 @@ class FieldAppController extends Controller
         $shipment->load(['karyawans', 'karyawan']);
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $externalWarehouses = $this->getExternalWarehouses();
+        $productVariantsByCommodity = $this->getVariantsByCommodity();
 
         $history = [
             'packing_list_no' => Shipment::whereNotNull('packing_list_no')->where('packing_list_no', '!=', '')->distinct()->pluck('packing_list_no')->filter()->values(),
@@ -287,7 +345,7 @@ class FieldAppController extends Controller
             'external_warehouse' => $externalWarehouses,
         ];
 
-        return view('field-app.create', compact('shipment', 'karyawans', 'history', 'externalWarehouses'));
+        return view('field-app.create', compact('shipment', 'karyawans', 'history', 'externalWarehouses', 'productVariantsByCommodity'));
     }
 
     // =========================================================================
@@ -341,16 +399,20 @@ class FieldAppController extends Controller
             ]);
         }
 
+        $commodity = strtolower(trim((string) $request->input('jenis_produk', '')));
+        $hasActiveVariants = $commodity !== '' && ProductVariant::active()->forCommodity($commodity)->exists();
+
         $validated = $request->validate([
             'jenis_produk' => 'required|string|max:100',
+            'product_variant_id' => [$hasActiveVariants ? 'required' : 'nullable', 'integer', 'exists:product_variants,id'],
             'jenis_pengiriman' => 'required|in:export,lokal',
             'packing_list_no' => 'required|numeric|digits:9',
             'shipment_group' => $request->input('jenis_pengiriman') === 'lokal' ? 'nullable|numeric|digits:9' : 'required|numeric|digits:9',
             'shipment_no' => 'required|numeric|digits:9',
             'agen_forwarding' => 'nullable|string',
-            'tujuan_pengiriman' => 'nullable|string',
+            'tujuan_pengiriman' => 'required|string|max:1000',
             'plat_nomor' => 'required|string|max:255',
-            'nama_sopir' => 'nullable|string|max:255',
+            'nama_sopir' => 'required|string|max:255',
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
             'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
@@ -364,6 +426,9 @@ class FieldAppController extends Controller
             'waktu_kedatangan_container' => 'nullable|date',
             'shipment_order_photo' => 'nullable|image|max:20480',
         ], [
+            'product_variant_id.required' => 'Varian / Production Type wajib dipilih untuk komoditas ini.',
+            'tujuan_pengiriman.required' => 'Tujuan Pengiriman (Nama Customer) wajib diisi.',
+            'nama_sopir.required' => 'Nama Sopir wajib diisi.',
             'packing_list_no.required' => 'Nomor Surat Jalan/Delivery/Packing List wajib diisi.',
             'packing_list_no.numeric' => 'Nomor Surat Jalan/Delivery/Packing List harus berupa angka.',
             'packing_list_no.digits' => 'Nomor Surat Jalan/Delivery/Packing List harus tepat 9 digit angka.',
@@ -413,6 +478,8 @@ class FieldAppController extends Controller
         }
 
         // Deteksi audit diff perbedaan perubahan nilai field
+        $this->applyVariantSnapshot($validated, $validated['jenis_produk'] ?? null);
+
         $fieldLabels = [
             'packing_list_no' => 'No. Surat Jalan / Packing List',
             'shipment_group' => 'Shipment Group',
@@ -423,6 +490,7 @@ class FieldAppController extends Controller
             'agen_forwarding' => 'Agen Forwarding',
             'tujuan_pengiriman' => 'Tujuan Pengiriman',
             'jenis_produk' => 'Jenis Produk',
+            'product_variant_code' => 'Varian / ProdType',
             'jenis_pengiriman' => 'Jenis Pengiriman',
             'cuaca' => 'Cuaca',
             'waktu' => 'Shift Waktu',
@@ -756,16 +824,29 @@ class FieldAppController extends Controller
             ])->withInput();
         }
 
-        // Verifikasi Form Inspeksi Kontainer & Form Inspeksi Bale sudah diisi
-        if (! $shipment->containerInspection) {
+        // Verifikasi form inspeksi wajib sesuai komoditas produk
+        $requiredForms = $shipment->requiredInspectionForms();
+        if (in_array('container', $requiredForms, true) && ! $shipment->containerInspection) {
             return back()->withErrors([
                 'inspection' => 'Formulir Inspeksi Kondisi Kontainer wajib dilengkapi sebelum melakukan submit final.',
             ])->withInput();
         }
 
-        if (! $shipment->baleInspection) {
+        if (in_array('bale', $requiredForms, true) && ! $shipment->baleInspection) {
             return back()->withErrors([
                 'inspection' => 'Formulir Inspeksi Kondisi Bale (Loading) wajib dilengkapi sebelum melakukan submit final.',
+            ])->withInput();
+        }
+
+        if (in_array('sodium_container', $requiredForms, true) && ! $shipment->sodiumContainerInspection) {
+            return back()->withErrors([
+                'inspection' => 'Formulir Container Check List (Sodium) wajib dilengkapi sebelum melakukan submit final.',
+            ])->withInput();
+        }
+
+        if (in_array('sodium_picking', $requiredForms, true) && ! $shipment->sodiumPickingInspection) {
+            return back()->withErrors([
+                'inspection' => 'Formulir Sodium Picking & Loading Check List wajib dilengkapi sebelum melakukan submit final.',
             ])->withInput();
         }
 
@@ -805,6 +886,20 @@ class FieldAppController extends Controller
                     'loading_start_time' => $startTime,
                     'loading_finish_time' => $finishTime,
                     'loading_date' => $shipment->baleInspection->loading_date ?: $loadingDate,
+                ]);
+            }
+            if ($shipment->sodiumContainerInspection) {
+                $shipment->sodiumContainerInspection->update([
+                    'loading_start_time' => $startTime,
+                    'loading_finish_time' => $finishTime,
+                    'loading_date' => $shipment->sodiumContainerInspection->loading_date ?: $loadingDate,
+                ]);
+            }
+            if ($shipment->sodiumPickingInspection) {
+                $shipment->sodiumPickingInspection->update([
+                    'loading_start_time' => $startTime,
+                    'loading_finish_time' => $finishTime,
+                    'loading_date' => $shipment->sodiumPickingInspection->loading_date ?: $loadingDate,
                 ]);
             }
         } catch (\Throwable $e) {

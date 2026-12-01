@@ -4,10 +4,10 @@
         createModalOpen: false,
         editModalOpen: false,
         deleteModalOpen: false,
-        editUser: { id: '', nama_warehouse: '', email: '', role: 'operator', updateUrl: '' },
+        editUser: { id: '', nama_warehouse: '', email: '', role: 'operator', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
         deleteUser: { id: '', nama_warehouse: '', email: '', role: '', deleteUrl: '' },
-        openEdit(id, nama_warehouse, email, role, updateUrl) {
-            this.editUser = { id, nama_warehouse, email, role, updateUrl };
+        openEdit(id, nama_warehouse, email, role, posisi, departemen, nomor_karyawan, updateUrl) {
+            this.editUser = { id, nama_warehouse, email, role, posisi, departemen, nomor_karyawan, updateUrl };
             this.editModalOpen = true;
         },
         openDelete(id, nama_warehouse, email, role, deleteUrl) {
@@ -152,6 +152,11 @@
                                                 <span class="text-gray-300">&bull;</span>
                                                 <span>{{ $user->email }}</span>
                                             </p>
+                                            @if($user->posisi || $user->departemen || $user->nomor_karyawan)
+                                                <p class="text-[10px] text-emerald-700 mt-0.5 font-medium leading-tight">
+                                                    {{ collect([$user->posisi, $user->departemen, $user->nomor_karyawan ? 'NIK: '.$user->nomor_karyawan : null])->filter()->join(' • ') }}
+                                                </p>
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -186,7 +191,7 @@
                                 <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
                                     <div class="flex items-center justify-end gap-1">
                                         <button type="button"
-                                                @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.update', $user) }}')"
+                                                @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                                 class="p-1 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
                                                 title="Edit Pengguna">
                                             <i class="ph-bold ph-pencil-simple text-sm"></i>
@@ -273,7 +278,7 @@
 
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button"
-                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.update', $user) }}')"
+                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-spv-blue bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all flex items-center gap-1">
                                     <i class="ph-bold ph-pencil-simple text-xs"></i>
                                     <span>Edit</span>
@@ -368,6 +373,27 @@
                                         <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP & Sistem)</option>
                                     </select>
                                 </div>
+
+                                <div class="pt-3 border-t border-gray-100">
+                                    <p class="text-[11px] font-bold text-spv-blue uppercase tracking-wider mb-2.5">Profil TTD Gate Pass (Opsional / Wajib untuk Manager Approver)</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Posisi / Jabatan</label>
+                                            <input type="text" name="posisi" placeholder="Misal: Warehouse Manager"
+                                                   class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Departemen</label>
+                                            <input type="text" name="departemen" placeholder="Misal: Logistics & Warehouse"
+                                                   class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Nomor Karyawan / NIK</label>
+                                            <input type="text" name="nomor_karyawan" placeholder="Misal: SPV-MGR-001"
+                                                   class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -448,6 +474,27 @@
                                         <option value="admin">Admin Warehouse (+ Download Laporan PDF/ZIP/Excel & Audit)</option>
                                         <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP & Sistem)</option>
                                     </select>
+                                </div>
+
+                                <div class="pt-3 border-t border-gray-100">
+                                    <p class="text-[11px] font-bold text-spv-blue uppercase tracking-wider mb-2.5">Profil TTD Gate Pass (Wajib untuk Manager Approver)</p>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Posisi / Jabatan</label>
+                                            <input type="text" name="posisi" x-model="editUser.posisi" placeholder="Misal: Warehouse Manager"
+                                                   class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Departemen</label>
+                                            <input type="text" name="departemen" x-model="editUser.departemen" placeholder="Misal: Logistics & Warehouse"
+                                                   class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        </div>
+                                        <div class="sm:col-span-2">
+                                            <label class="block text-xs font-bold text-gray-700 mb-1">Nomor Karyawan / NIK</label>
+                                            <input type="text" name="nomor_karyawan" x-model="editUser.nomor_karyawan" placeholder="Misal: SPV-MGR-001"
+                                                   class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

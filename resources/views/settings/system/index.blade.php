@@ -36,6 +36,13 @@
         $aiBarcode = filter_var($settings['ai_barcode_detection']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
         $watermark = filter_var($settings['watermark_evidence']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
         $zipFormat = $settings['zip_naming_format']->value ?? '{NOMOR_CONTAINER}_EVIDENCE';
+
+        $gpFiberPrefix = $settings['gate_pass_fiber_prefix']->value ?? 'F';
+        $gpFiberNext = $settings['gate_pass_fiber_next_number']->value ?? '175452';
+        $gpFiberDigits = $settings['gate_pass_fiber_digits']->value ?? '6';
+        $gpSodiumPrefix = $settings['gate_pass_sodium_prefix']->value ?? 'S';
+        $gpSodiumNext = $settings['gate_pass_sodium_next_number']->value ?? '94704';
+        $gpSodiumDigits = $settings['gate_pass_sodium_digits']->value ?? '5';
     @endphp
 
     <form action="{{ route('settings.system.update') }}" method="POST">
@@ -135,6 +142,93 @@
                         <input type="text" name="zip_naming_format" value="{{ old('zip_naming_format', $zipFormat) }}" required
                                class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                         <p class="text-[10px] text-gray-400 mt-1">Gunakan tag variabel seperti <code class="font-bold text-spv-blue">{NOMOR_CONTAINER}</code> atau <code class="font-bold text-spv-blue">{TIMESTAMP}</code>.</p>
+                    </div>
+
+                    <!-- Master Varian Produk Link -->
+                    <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-50 to-teal-50/60 border border-emerald-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
+                                <i class="ph-bold ph-tag text-lg"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-gray-800">Master Varian &amp; Spesifikasi Produk</h4>
+                                <p class="text-[11px] text-gray-500 mt-0.5">Kelola daftar Production Type (Fiber 38 varian, Yarn, dll.) yang muncul di awal staging &amp; Gate Pass.</p>
+                            </div>
+                        </div>
+                        <a href="{{ route('settings.product-variants.index') }}"
+                           class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shrink-0 shadow-sm">
+                            <i class="ph-bold ph-sliders-horizontal"></i>
+                            <span>Kelola Varian</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2b: Penomoran Seri Auto-Generated Gate Pass -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)]">
+                <div class="flex items-center gap-3 pb-4 mb-4 border-b border-gray-100">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold">
+                        <i class="ph-fill ph-hash text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-bold text-gray-900">Penomoran Seri Gate Pass (Auto-Generate)</h3>
+                        <p class="text-[11px] text-gray-500">Atur huruf prefix dan angka urut awal/berikutnya untuk dokumen SURAT JALAN / GATE PASS per komoditas.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Fiber Serial Config -->
+                    <div class="p-4 rounded-xl bg-blue-50/40 border border-blue-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-spv-blue uppercase tracking-wider">Komoditas: FIBER</span>
+                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-blue-200 text-emerald-700">
+                                Preview: {{ $gpFiberPrefix }} {{ str_pad((string)$gpFiberNext, (int)$gpFiberDigits, '0', STR_PAD_LEFT) }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Prefix Huruf</label>
+                                <input type="text" name="gate_pass_fiber_prefix" value="{{ old('gate_pass_fiber_prefix', $gpFiberPrefix) }}" maxlength="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Angka Berikutnya</label>
+                                <input type="number" name="gate_pass_fiber_next_number" value="{{ old('gate_pass_fiber_next_number', $gpFiberNext) }}" min="1"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Digit Padding</label>
+                                <input type="number" name="gate_pass_fiber_digits" value="{{ old('gate_pass_fiber_digits', $gpFiberDigits) }}" min="1" max="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sodium Serial Config -->
+                    <div class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-emerald-800 uppercase tracking-wider">Komoditas: SODIUM (Persiapan)</span>
+                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-emerald-200 text-emerald-700">
+                                Preview: {{ $gpSodiumPrefix }} {{ str_pad((string)$gpSodiumNext, (int)$gpSodiumDigits, '0', STR_PAD_LEFT) }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Prefix Huruf</label>
+                                <input type="text" name="gate_pass_sodium_prefix" value="{{ old('gate_pass_sodium_prefix', $gpSodiumPrefix) }}" maxlength="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Angka Berikutnya</label>
+                                <input type="number" name="gate_pass_sodium_next_number" value="{{ old('gate_pass_sodium_next_number', $gpSodiumNext) }}" min="1"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Digit Padding</label>
+                                <input type="number" name="gate_pass_sodium_digits" value="{{ old('gate_pass_sodium_digits', $gpSodiumDigits) }}" min="1" max="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

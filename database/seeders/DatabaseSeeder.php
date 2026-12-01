@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserSeeder::class,
             KaryawanSeeder::class,
+            ProductVariantSeeder::class,
         ]);
 
         // 2. Seed SOP Photo Points (27 Titik SOP Standar Terkini)

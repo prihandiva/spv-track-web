@@ -231,10 +231,23 @@
                        (this.waktuKeberangkatan || '').trim().length > 0;
             },
             get isContainerComplete() {
-                return {{ $shipment->containerInspection ? 'true' : 'false' }};
+                @php $reqForms = $shipment->requiredInspectionForms(); @endphp
+                @if(in_array('sodium_container', $reqForms, true))
+                    return {{ $shipment->sodiumContainerInspection ? 'true' : 'false' }};
+                @elseif(in_array('container', $reqForms, true))
+                    return {{ $shipment->containerInspection ? 'true' : 'false' }};
+                @else
+                    return true;
+                @endif
             },
             get isBaleComplete() {
-                return {{ $shipment->baleInspection ? 'true' : 'false' }};
+                @if(in_array('sodium_picking', $reqForms, true))
+                    return {{ $shipment->sodiumPickingInspection ? 'true' : 'false' }};
+                @elseif(in_array('bale', $reqForms, true))
+                    return {{ $shipment->baleInspection ? 'true' : 'false' }};
+                @else
+                    return true;
+                @endif
             },
             get canSubmit() {
                 return this.isPhotosComplete && this.isFormComplete && this.isContainerComplete && this.isBaleComplete;
@@ -242,10 +255,10 @@
             get missingSummary() {
                 const missing = [];
                 if (!this.isContainerComplete) {
-                    missing.push('Form Inspeksi Kontainer');
+                    missing.push('{{ in_array("sodium_container", $reqForms, true) ? "Container Check List (Sodium)" : "Form Inspeksi Kontainer" }}');
                 }
                 if (!this.isBaleComplete) {
-                    missing.push('Form Inspeksi Bale');
+                    missing.push('{{ in_array("sodium_picking", $reqForms, true) ? "Sodium Picking & Loading Check List" : "Form Inspeksi Bale" }}');
                 }
                 if (!this.isPhotosComplete) {
                     const diff = this.totalMandatoryCount - this.mandatoryUploadedCount;
@@ -337,7 +350,11 @@
         </div>
     </div>
 
-    <!-- 2 Form Inspeksi Wajib (Lenzing Standards) -->
+    <!-- Form Inspeksi Wajib (Auto-Route Sesuai Komoditas) -->
+    @php
+        $requiredForms = $shipment->requiredInspectionForms();
+        $isSodiumProduct = strtolower((string) $shipment->jenis_produk) === 'sodium';
+    @endphp
     <div style="background: white; border-radius: 16px; padding: 14px 16px; border: 1.5px solid #dbeafe; box-shadow: 0 2px 10px rgba(40,84,145,0.06);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -346,14 +363,71 @@
                 </div>
                 <div>
                     <h3 style="font-size: 12px; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.04em;">Formulir Inspeksi Wajib</h3>
-                    <p style="font-size: 10px; color: #64748b; margin-top: 1px;">Standar Mutu & Audit Fisik Lenzing (Wajib dilengkapi sebelum submit)</p>
+                    <p style="font-size: 10px; color: #64748b; margin-top: 1px;">
+                        {{ $isSodiumProduct ? 'Komoditas Sodium: Lengkapi form check khusus Sodium sebelum submit' : 'Standar Mutu & Audit Fisik Lenzing (Wajib dilengkapi sebelum submit)' }}
+                    </p>
                 </div>
             </div>
             <span style="font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;">
-                2 Formulir
+                {{ count($requiredForms) }} Formulir
             </span>
         </div>
 
+        @if($isSodiumProduct)
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                @if(in_array('sodium_container', $requiredForms, true))
+                    @php $scInsp = $shipment->sodiumContainerInspection; @endphp
+                    <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $scInsp ? '#86efac' : '#fed7aa' }}; background: {{ $scInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; border-radius: 50%; background: {{ $scInsp ? '#059e3d' : '#f59e0b' }}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; shrink: 0;">
+                                {{ $scInsp ? '✓' : '1' }}
+                            </div>
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                    <span style="font-size: 12px; font-weight: 800; color: #1f2937;">Container Check List (Sodium)</span>
+                                    <span style="font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: {{ $scInsp ? '#dcfce7' : '#fee2e2' }}; color: {{ $scInsp ? '#15803d' : '#b91c1c' }};">
+                                        {{ $scInsp ? 'SELESAI: ' . strtoupper($scInsp->kesimpulan_label) : 'BELUM DIISI' }}
+                                    </span>
+                                </div>
+                                <p style="font-size: 10px; color: #64748b; margin-top: 2px;">
+                                    External/Internal Container, Weighing Truck &amp; Packaging (25/50/1000/2000 kg)
+                                </p>
+                            </div>
+                        </div>
+                        <a href="{{ route('field-app.sodium-container-inspection', $shipment->id) }}"
+                           style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; background: {{ $scInsp ? '#ffffff' : '#f59e0b' }}; color: {{ $scInsp ? '#15803d' : '#ffffff' }}; border: 1px solid {{ $scInsp ? '#86efac' : '#d97706' }};">
+                            <i class="ph-bold {{ $scInsp ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                            <span>{{ $scInsp ? 'Edit / Tinjau' : 'Isi Container Check' }}</span>
+                        </a>
+                    </div>
+                @endif
+
+                @php $spInsp = $shipment->sodiumPickingInspection; @endphp
+                <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $spInsp ? '#86efac' : '#fed7aa' }}; background: {{ $spInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: {{ $spInsp ? '#059e3d' : '#f59e0b' }}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; shrink: 0;">
+                            {{ $spInsp ? '✓' : (in_array('sodium_container', $requiredForms, true) ? '2' : '1') }}
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <span style="font-size: 12px; font-weight: 800; color: #1f2937;">Sodium Picking &amp; Loading Check List</span>
+                                <span style="font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: {{ $spInsp ? '#dcfce7' : '#fee2e2' }}; color: {{ $spInsp ? '#15803d' : '#b91c1c' }};">
+                                    {{ $spInsp ? 'SELESAI: ' . strtoupper($spInsp->kesimpulan_label) : 'BELUM DIISI' }}
+                                </span>
+                            </div>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 2px;">
+                                Jenis Truck, Jumlah Muat (Bags/Ton), Grade A/B, Timbang Kosong/Isi &amp; Tutup Terpal
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{{ route('field-app.sodium-picking-inspection', $shipment->id) }}"
+                       style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; background: {{ $spInsp ? '#ffffff' : '#285491' }}; color: {{ $spInsp ? '#15803d' : '#ffffff' }}; border: 1px solid {{ $spInsp ? '#86efac' : '#1e3a8a' }};">
+                        <i class="ph-bold {{ $spInsp ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                        <span>{{ $spInsp ? 'Edit / Tinjau' : 'Isi Picking Check' }}</span>
+                    </a>
+                </div>
+            </div>
+        @else
         <div style="display: flex; flex-direction: column; gap: 10px;">
             <!-- 1. Form Inspeksi Kontainer -->
             @php $cInsp = $shipment->containerInspection; @endphp
@@ -409,6 +483,7 @@
                 </a>
             </div>
         </div>
+        @endif
     </div>
 
     <!-- BANNER HERO: BUKA KAMERA CEPAT FULLSCREEN (PORTRAIT & LANDSCAPE SESUAI SKETSA) -->

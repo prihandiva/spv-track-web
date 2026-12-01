@@ -35,12 +35,12 @@
                         </span>
                         <span class="text-xs text-blue-100/70 hidden sm:inline">&bull;</span>
                         <span class="text-xs text-blue-100/90 font-medium flex items-center gap-1">
-                            <i class="ph-fill ph-building-office text-emerald-300"></i> PT. South Pacific Viscose
+                            <i class="ph-fill ph-building-office text-emerald-300"></i> {{ $companyName ?? 'PT. South Pacific Viscose' }}
                         </span>
                     </div>
 
                     <p class="text-xs lg:text-sm mt-3 leading-relaxed text-blue-100/80 max-w-2xl">
-                        Selamat datang pada sistem <strong class="text-white">SPV-Track</strong>. Pantau capaian KPI staging logistik, kepatuhan 27 titik foto SOP, serta status armada kontainer & truk harian, bulanan, kuartalan, hingga tahunan.
+                        Selamat datang pada sistem <strong class="text-white">{{ $appName ?? 'SPV-Track' }}</strong>. Pantau capaian KPI staging logistik, kepatuhan 27 titik foto SOP, serta status armada kontainer & truk harian, bulanan, kuartalan, hingga tahunan.
                     </p>
 
                     <!-- Quick Action Buttons -->
@@ -205,6 +205,7 @@
             </div>
 
             <!-- Card 6: Petugas Aktif -->
+            @if(auth()->user()?->isSuperadmin())
             <a href="{{ route('karyawan.index') }}"
                class="bg-white rounded-2xl p-4 lg:p-5 transition-all duration-300 hover:-translate-y-0.5 block group"
                style="border: 1px solid #e8edf3; box-shadow: 0 2px 10px rgba(40,84,145,0.04);"
@@ -226,6 +227,24 @@
                     </span>
                 </div>
             </a>
+            @else
+            <div class="bg-white rounded-2xl p-4 lg:p-5 transition-all duration-300 hover:-translate-y-0.5"
+                 style="border: 1px solid #e8edf3; box-shadow: 0 2px 10px rgba(40,84,145,0.04);">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:#f3e8ff;">
+                        <i class="ph-fill ph-users text-xl" style="color:#7e22ce;"></i>
+                    </div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#f3e8ff; color:#7e22ce;">
+                        Aktif
+                    </span>
+                </div>
+                <p class="text-[11px] font-medium text-gray-400 mb-0.5">Petugas Staging</p>
+                <div class="flex items-baseline gap-1.5">
+                    <p class="text-2xl font-extrabold text-gray-800">{{ $totalPetugas }}</p>
+                    <span class="text-[11px] text-gray-400">orang</span>
+                </div>
+            </div>
+            @endif
 
         </div>
 
@@ -833,9 +852,11 @@
                                 <p class="text-[10px] text-gray-400">Kontribusi penyelesaian shipment SOP</p>
                             </div>
                         </div>
+                        @if(auth()->user()?->isSuperadmin())
                         <a href="{{ route('karyawan.index') }}" class="text-[11px] font-bold text-spv-blue hover:underline">
                             Semua
                         </a>
+                        @endif
                     </div>
 
                     <div class="space-y-3">
@@ -880,9 +901,11 @@
 
                 <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between">
                     <span class="text-[11px] text-gray-500">Total Petugas Siap: <strong>{{ $totalPetugas }} orang</strong></span>
+                    @if(auth()->user()?->isSuperadmin())
                     <a href="{{ route('karyawan.create') }}" class="text-xs font-bold text-spv-blue hover:underline">
                         + Tambah Petugas
                     </a>
+                    @endif
                 </div>
             </div>
 

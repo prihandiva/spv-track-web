@@ -31,6 +31,13 @@
             <span>Warehouse Eksternal</span>
         </a>
 
+        <!-- Master Varian Produk -->
+        <a href="{{ route('settings.product-variants.index') }}"
+           class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'product-variants' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">
+            <i class="ph-bold ph-tag text-base"></i>
+            <span>Master Varian Produk</span>
+        </a>
+
         <!-- Parameter Sistem -->
         <a href="{{ route('settings.system.index') }}"
            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'system' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">

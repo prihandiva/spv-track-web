@@ -628,6 +628,7 @@ class PhotoProcessingService
             }
         }
 
+
         return $videoPath;
     }
 

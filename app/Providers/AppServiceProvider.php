@@ -30,14 +30,57 @@ class AppServiceProvider extends ServiceProvider
         // Bagikan jumlah shipment yang sedang dalam proses staging aktif (status = draft) secara dinamis
         View::composer('components.layout', function ($view) {
             $activeStagingCount = 0;
+            $pendingGatePassCount = 0;
             try {
                 if (Schema::hasTable('shipments')) {
                     $activeStagingCount = Shipment::where('status', 'draft')->count();
+                    if (Schema::hasTable('gate_passes')) {
+                        $pendingGatePassCount = Shipment::where('status', 'submitted')
+                            ->where(function ($q) {
+                                $q->whereDoesntHave('gatePass')
+                                    ->orWhereHas('gatePass', fn ($gq) => $gq->where('status', '!=', 'approved'));
+                            })
+                            ->count();
+                    }
                 }
             } catch (\Throwable $e) {
                 // Fail-safe jika database belum siap
             }
-            $view->with('activeStagingCount', $activeStagingCount);
+            $view->with([
+                'activeStagingCount' => $activeStagingCount,
+                'pendingGatePassCount' => $pendingGatePassCount,
+            ]);
+        });
+
+        // Bagikan parameter sistem (nama aplikasi, nama perusahaan, warehouse) secara dinamis ke seluruh view
+        View::composer('*', function ($view) {
+            try {
+                if (Schema::hasTable('system_settings')) {
+                    $appName = \App\Models\SystemSetting::get('app_name', 'SPV-Track');
+                    $companyName = \App\Models\SystemSetting::get('company_name', 'PT. South Pacific Viscose');
+                    $warehouseDefaultName = \App\Models\SystemSetting::get('warehouse_default_name', 'Warehouse A (Fiber & Sodium)');
+
+                    $locations = \App\Models\SystemSetting::get('warehouse_locations', ['Atas', 'Tengah', 'Bawah']);
+                    if (is_string($locations)) {
+                        $locations = json_decode($locations, true) ?: array_values(array_filter(array_map('trim', explode(',', $locations))));
+                    }
+
+                    $productTypes = \App\Models\SystemSetting::get('product_types', ['Fiber', 'Sodium', 'Sliver', 'Yarn']);
+                    if (is_string($productTypes)) {
+                        $productTypes = json_decode($productTypes, true) ?: array_values(array_filter(array_map('trim', explode(',', $productTypes))));
+                    }
+
+                    $view->with([
+                        'appName' => $appName,
+                        'companyName' => $companyName,
+                        'warehouseDefaultName' => $warehouseDefaultName,
+                        'systemWarehouseLocations' => $locations,
+                        'systemProductTypes' => $productTypes,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // Fail-safe jika database belum siap / migrasi
+            }
         });
     }
 }

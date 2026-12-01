@@ -312,7 +312,7 @@
         <table class="header-table">
             <tr>
                 <td style="width: 55%;">
-                    <p class="company-name">PT. SOUTH PACIFIC VISCOSE</p>
+                    <p class="company-name">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</p>
                     <p class="company-sub">Warehouse & Logistics Department &bull; Digital Evidence Monitoring System</p>
                     <p style="font-size: 7.5px; color: #64748b; margin: 1px 0 0 0;">Desa Cicadas, Kec. Purwakarta, Kab. Purwakarta, Jawa Barat - Indonesia</p>
                 </td>
