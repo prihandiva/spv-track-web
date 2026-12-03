@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\EvidenceItem;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
+use App\Services\GatePassApprovalService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -15,7 +16,12 @@ class ShipmentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Shipment::with(['karyawan', 'karyawans', 'user', 'evidenceItems'])->latest();
+        $isSuperadmin = (bool) auth()->user()?->isSuperadmin();
+        $showingTrashed = $isSuperadmin && $request->boolean('trashed');
+
+        $query = ($showingTrashed ? Shipment::onlyTrashed() : Shipment::query())
+            ->with(['karyawan', 'karyawans', 'user', 'evidenceItems'])
+            ->latest();
 
         if ($search = $request->input('search')) {
             $term = '%'.strtolower($search).'%';
@@ -52,23 +58,45 @@ class ShipmentController extends Controller
             ->latest()
             ->get();
 
-        return view('shipments.index', compact('shipments', 'activeStagingShipments'));
+        $trashedCount = $isSuperadmin ? Shipment::onlyTrashed()->count() : 0;
+
+        return view('shipments.index', compact('shipments', 'activeStagingShipments', 'showingTrashed', 'trashedCount'));
     }
 
     public function show(Shipment $shipment)
     {
-        $shipment->load([
-            'karyawan',
-            'karyawans',
-            'user',
-            'evidenceItems.sopPhotoPoint',
-            'containerInspection',
-            'baleInspection.items',
-            'activities' => fn ($q) => $q->latest(),
-        ]);
+        $this->loadDetailRelations($shipment, includeActivities: true);
         $points = SopPhotoPoint::orderBy('urutan')->get();
 
         return view('shipments.show', compact('shipment', 'points'));
+    }
+
+    /**
+     * Eager load seluruh relasi form inspeksi lintas komoditas, varian, dan Gate Pass.
+     */
+    protected function loadDetailRelations(Shipment $shipment, bool $includeActivities = false): void
+    {
+        $relations = [
+            'karyawan',
+            'karyawans',
+            'user',
+            'productVariant',
+            'evidenceItems.sopPhotoPoint',
+            'containerInspection',
+            'baleInspection.items',
+            'truckChecklist',
+            'sodiumContainerInspection',
+            'sodiumPickingInspection',
+            'yarnPicklist.items',
+            'sliverPicklist.items',
+            'gatePass.approver',
+        ];
+
+        if ($includeActivities) {
+            $relations['activities'] = fn ($q) => $q->latest();
+        }
+
+        $shipment->load($relations);
     }
 
     // =========================================================================
@@ -125,7 +153,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Hapus shipment beserta seluruh relasi dan file fisiknya (Hanya Superadmin).
+     * Arsipkan (soft delete) shipment tanpa menghapus file evidence & histori (Hanya Superadmin).
      */
     public function destroy(Shipment $shipment)
     {
@@ -135,36 +163,40 @@ class ShipmentController extends Controller
 
         $identitas = $shipment->packing_list_no ?: ($shipment->nomor_container_atau_plat ?: ('Shipment #'.$shipment->id));
 
-        // Hapus folder penyimpanan file foto fisik di storage
-        $storageDir = storage_path("app/public/shipments/{$shipment->id}");
-        if (File::isDirectory($storageDir)) {
-            File::deleteDirectory($storageDir);
-        }
+        $shipment->logActivity(
+            action: 'soft_deleted',
+            title: 'Dokumen Diarsipkan (Soft Delete)',
+            description: "Diarsipkan oleh Superadmin (".(auth()->user()?->nama_warehouse ?? 'Superadmin').")",
+        );
 
-        // Hapus file ZIP dan PDF yang mungkin tersimpan di cache
-        $cacheZipFiles = glob(storage_path("app/zip_cache/{$shipment->id}_*"));
-        if ($cacheZipFiles) {
-            foreach ($cacheZipFiles as $f) {
-                @unlink($f);
-            }
-        }
-        $cachePdfFiles = glob(storage_path("app/pdf_cache/{$shipment->id}_*"));
-        if ($cachePdfFiles) {
-            foreach ($cachePdfFiles as $f) {
-                @unlink($f);
-            }
-        }
-
-        // Hapus relasi
-        $shipment->karyawans()->detach();
-        $shipment->evidenceItems()->delete();
-        $shipment->activities()->delete();
-
-        // Hapus record shipment
         $shipment->delete();
 
         return redirect()->route('shipments.index')
-            ->with('success', "Shipment {$identitas} berhasil dihapus permanen oleh Superadmin.");
+            ->with('success', "Shipment {$identitas} berhasil diarsipkan (soft delete) oleh Superadmin.");
+    }
+
+    /**
+     * Pulihkan shipment yang diarsipkan (Hanya Superadmin).
+     */
+    public function restore(int $id)
+    {
+        if (! auth()->user()?->isSuperadmin()) {
+            abort(403, 'Hanya Superadmin yang memiliki hak akses untuk memulihkan shipment.');
+        }
+
+        $shipment = Shipment::onlyTrashed()->findOrFail($id);
+        $shipment->restore();
+
+        $shipment->logActivity(
+            action: 'restored',
+            title: 'Dokumen Dipulihkan dari Arsip',
+            description: "Dipulihkan oleh Superadmin (".(auth()->user()?->nama_warehouse ?? 'Superadmin').")",
+        );
+
+        $identitas = $shipment->packing_list_no ?: ($shipment->nomor_container_atau_plat ?: ('Shipment #'.$shipment->id));
+
+        return redirect()->route('shipments.index')
+            ->with('success', "Shipment {$identitas} berhasil dipulihkan dari arsip.");
     }
 
     /**
@@ -655,46 +687,25 @@ class ShipmentController extends Controller
     /**
      * Tampilan pratinjau laporan PDF / cetak browser (screen preview & @media print).
      */
-    public function printReport(Shipment $shipment)
+    public function printReport(Shipment $shipment, GatePassApprovalService $gatePassService)
     {
-        $shipment->load(['karyawan', 'karyawans', 'user', 'evidenceItems.sopPhotoPoint', 'containerInspection', 'baleInspection.items']);
+        $this->loadDetailRelations($shipment);
 
-        $photoItems = collect();
+        $shipmentPhotos = $this->collectReportPhotos($shipment, forPdf: false);
+        $gatePassStampDataUri = $gatePassService->resolveStampDataUri($shipment->gatePass);
 
-        foreach ($shipment->evidenceItems as $ev) {
-            $ext = strtolower(pathinfo($ev->file_path, PATHINFO_EXTENSION));
-            // Hanya ambil FOTO (tanpa video)
-            if ($ev->tipe_item !== 'foto' || in_array($ext, ['mp4', 'mov', 'webm', '3gp', 'avi', 'm4v'])) {
-                continue;
-            }
-
-            $fullPath = storage_path('app/public/'.$ev->file_path);
-            if (file_exists($fullPath)) {
-                $photoItems->push([
-                    'point_no' => $ev->sopPhotoPoint?->urutan,
-                    'point_name' => $ev->sopPhotoPoint?->nama_titik ?? 'Bukti Loading',
-                    'is_extra' => (bool) $ev->is_tambahan,
-                    'tipe_item' => 'foto',
-                    'timestamp_wib' => $ev->captured_at ? $ev->captured_at->format('d/m/Y H:i:s \W\I\B') : ($ev->created_at ? $ev->created_at->format('d/m/Y H:i:s \W\I\B') : '-'),
-                    'image_src' => asset('storage/'.$ev->file_path),
-                ]);
-            }
-        }
-
-        $shipmentPhotos = $photoItems->sortBy(fn ($item) => $item['point_no'] ?? 999)->values();
-
-        return view('shipments.pdf', compact('shipment', 'shipmentPhotos') + ['isPdf' => false]);
+        return view('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri') + ['isPdf' => false]);
     }
 
     /**
      * Download dokumen laporan lengkap evidence dalam format PDF (.pdf).
      */
-    public function downloadPdf(Shipment $shipment)
+    public function downloadPdf(Shipment $shipment, GatePassApprovalService $gatePassService)
     {
         @ini_set('memory_limit', '512M');
         @set_time_limit(180);
 
-        $shipment->load(['karyawan', 'karyawans', 'user', 'evidenceItems.sopPhotoPoint', 'containerInspection', 'baleInspection.items']);
+        $this->loadDetailRelations($shipment);
 
         $packingList = trim((string) ($shipment->packing_list_no ?? ''));
         $pdfBase = $packingList !== '' ? $packingList : ($shipment->shipment_no ?: ('shipment-'.$shipment->id));
@@ -705,7 +716,20 @@ class ShipmentController extends Controller
             File::makeDirectory($cacheDir, 0755, true);
         }
 
-        $cacheToken = md5(($shipment->updated_at?->timestamp ?? '0').'_'.$shipment->evidenceItems()->count());
+        $cacheSignature = implode('_', [
+            (string) @filemtime(resource_path('views/shipments/pdf.blade.php')),
+            $shipment->updated_at?->timestamp ?? '0',
+            $shipment->evidenceItems->count(),
+            $shipment->containerInspection?->updated_at?->timestamp ?? '0',
+            $shipment->baleInspection?->updated_at?->timestamp ?? '0',
+            $shipment->truckChecklist?->updated_at?->timestamp ?? '0',
+            $shipment->sodiumContainerInspection?->updated_at?->timestamp ?? '0',
+            $shipment->sodiumPickingInspection?->updated_at?->timestamp ?? '0',
+            $shipment->yarnPicklist?->updated_at?->timestamp ?? '0',
+            $shipment->sliverPicklist?->updated_at?->timestamp ?? '0',
+            $shipment->gatePass?->updated_at?->timestamp ?? '0',
+        ]);
+        $cacheToken = md5($cacheSignature);
         $cachedPdfPath = $cacheDir.DIRECTORY_SEPARATOR."{$shipment->id}_{$cacheToken}_{$safePdfName}";
 
         if (file_exists($cachedPdfPath) && filesize($cachedPdfPath) > 0) {
@@ -714,33 +738,10 @@ class ShipmentController extends Controller
             ]);
         }
 
-        $photoItems = collect();
+        $shipmentPhotos = $this->collectReportPhotos($shipment, forPdf: true);
+        $gatePassStampDataUri = $gatePassService->resolveStampDataUri($shipment->gatePass);
 
-        foreach ($shipment->evidenceItems as $ev) {
-            $ext = strtolower(pathinfo($ev->file_path, PATHINFO_EXTENSION));
-            if ($ev->tipe_item !== 'foto' || in_array($ext, ['mp4', 'mov', 'webm', '3gp', 'avi', 'm4v'])) {
-                continue;
-            }
-
-            $fullPath = storage_path('app/public/'.$ev->file_path);
-            if (file_exists($fullPath)) {
-                $base64 = $this->prepareImageBase64ForPdf($fullPath);
-                if ($base64) {
-                    $photoItems->push([
-                        'point_no' => $ev->sopPhotoPoint?->urutan,
-                        'point_name' => $ev->sopPhotoPoint?->nama_titik ?? 'Bukti Loading',
-                        'is_extra' => (bool) $ev->is_tambahan,
-                        'tipe_item' => 'foto',
-                        'timestamp_wib' => $ev->captured_at ? $ev->captured_at->format('d/m/Y H:i:s \W\I\B') : ($ev->created_at ? $ev->created_at->format('d/m/Y H:i:s \W\I\B') : '-'),
-                        'image_src' => $base64,
-                    ]);
-                }
-            }
-        }
-
-        $shipmentPhotos = $photoItems->sortBy(fn ($item) => $item['point_no'] ?? 999)->values();
-
-        $pdf = Pdf::loadView('shipments.pdf', compact('shipment', 'shipmentPhotos') + ['isPdf' => true])
+        $pdf = Pdf::loadView('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri') + ['isPdf' => true])
             ->setPaper('a4', 'portrait')
             ->setOption([
                 'isRemoteEnabled' => true,
@@ -753,6 +754,45 @@ class ShipmentController extends Controller
         return response()->download($cachedPdfPath, $safePdfName, [
             'Content-Type' => 'application/pdf',
         ]);
+    }
+
+    /**
+     * Kumpulkan item foto evidence untuk laporan print / DomPDF.
+     */
+    protected function collectReportPhotos(Shipment $shipment, bool $forPdf)
+    {
+        $photoItems = collect();
+
+        foreach ($shipment->evidenceItems as $ev) {
+            $ext = strtolower(pathinfo($ev->file_path, PATHINFO_EXTENSION));
+            if ($ev->tipe_item !== 'foto' || in_array($ext, ['mp4', 'mov', 'webm', '3gp', 'avi', 'm4v'])) {
+                continue;
+            }
+
+            $fullPath = storage_path('app/public/'.$ev->file_path);
+            if (! file_exists($fullPath)) {
+                continue;
+            }
+
+            $src = $forPdf
+                ? $this->prepareImageBase64ForPdf($fullPath)
+                : asset('storage/'.$ev->file_path);
+
+            if (! $src) {
+                continue;
+            }
+
+            $photoItems->push([
+                'point_no' => $ev->sopPhotoPoint?->urutan,
+                'point_name' => $ev->sopPhotoPoint?->nama_titik ?? 'Bukti Loading',
+                'is_extra' => (bool) $ev->is_tambahan,
+                'tipe_item' => 'foto',
+                'timestamp_wib' => $ev->captured_at ? $ev->captured_at->format('d/m/Y H:i:s \W\I\B') : ($ev->created_at ? $ev->created_at->format('d/m/Y H:i:s \W\I\B') : '-'),
+                'image_src' => $src,
+            ]);
+        }
+
+        return $photoItems->sortBy(fn ($item) => $item['point_no'] ?? 999)->values();
     }
 
     /**

@@ -21,7 +21,7 @@ class LaporanController extends Controller
      */
     public function index(Request $request): View
     {
-        $allPetugas = Karyawan::orderBy('nama')->get();
+        $allPetugas = Karyawan::withTrashed()->orderBy('nama')->get();
         $allShipments = $this->getEnrichedShipments($request);
 
         // Ekstraksi Tab Aktif (rekap, audit, petugas)
@@ -338,7 +338,7 @@ class LaporanController extends Controller
         if ($karyawanId && $karyawanId !== 'all') {
             $query->where(function ($q) use ($karyawanId) {
                 $q->where('karyawan_id', $karyawanId)
-                    ->orWhereHas('karyawans', fn ($sq) => $sq->where('karyawans.id', $karyawanId));
+                    ->orWhereHas('karyawans', fn ($sq) => $sq->withTrashed()->where('karyawans.id', $karyawanId));
             });
         }
 

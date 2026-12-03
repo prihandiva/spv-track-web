@@ -170,7 +170,7 @@ class ExternalWarehouseTest extends TestCase
             ->delete(route('settings.external-warehouses.destroy', $wh->id));
 
         $response->assertRedirect(route('settings.external-warehouses.index'));
-        $this->assertDatabaseMissing('external_warehouses', [
+        $this->assertSoftDeleted('external_warehouses', [
             'id' => $wh->id,
         ]);
     }

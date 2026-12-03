@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
+use App\Models\Emkl;
 use App\Models\EvidenceItem;
 use App\Models\Karyawan;
+use App\Models\ProductVariant;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Models\User;
@@ -74,6 +77,8 @@ class MobileApiController extends Controller
         // Produk & Jenis
         $fiberCount = Shipment::where('jenis_produk', 'fiber')->count();
         $sodiumCount = Shipment::where('jenis_produk', 'sodium')->count();
+        $yarnCount = Shipment::where('jenis_produk', 'yarn')->count();
+        $sliverCount = Shipment::where('jenis_produk', 'sliver')->count();
         $exportCount = Shipment::where('jenis_pengiriman', 'export')->count();
         $lokalCount = Shipment::where('jenis_pengiriman', 'lokal')->count();
 
@@ -90,6 +95,8 @@ class MobileApiController extends Controller
                 'jenis_produk' => [
                     'fiber' => $fiberCount,
                     'sodium' => $sodiumCount,
+                    'yarn' => $yarnCount,
+                    'sliver' => $sliverCount,
                 ],
                 'jenis_pengiriman' => [
                     'export' => $exportCount,
@@ -148,7 +155,7 @@ class MobileApiController extends Controller
      */
     public function shipmentDetail(Shipment $shipment): JsonResponse
     {
-        $shipment->load(['karyawan', 'karyawans', 'evidenceItems.sopPhotoPoint', 'photos']);
+        $shipment->load(['karyawan', 'karyawans', 'productVariant', 'evidenceItems.sopPhotoPoint']);
 
         $evidenceList = $shipment->evidenceItems->map(function ($ev) {
             return [
@@ -171,6 +178,8 @@ class MobileApiController extends Controller
             'data' => [
                 'shipment' => $shipment,
                 'evidence_items' => $evidenceList,
+                'required_inspection_forms' => $shipment->requiredInspectionForms(),
+                'variant_display_label' => $shipment->variant_display_label,
             ],
         ]);
     }
@@ -187,9 +196,10 @@ class MobileApiController extends Controller
         $validated = $request->validate([
             'user_id' => 'nullable|exists:users,id',
             'jenis_produk' => 'required|string|max:100',
+            'product_variant_id' => 'nullable|exists:product_variants,id',
             'jenis_pengiriman' => 'required|in:export,lokal',
             'packing_list_no' => 'required|numeric|digits:9',
-            'shipment_group' => 'required|numeric|digits:9',
+            'shipment_group' => 'required_if:jenis_pengiriman,export|nullable|numeric|digits:9',
             'shipment_no' => 'required|numeric|digits:9',
             'agen_forwarding' => 'nullable|string',
             'tujuan_pengiriman' => 'nullable|string',
@@ -198,11 +208,22 @@ class MobileApiController extends Controller
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
             'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
-            'waktu' => 'required|in:siang,sore,malam',
+            'waktu' => 'required|in:pagi,siang,sore,malam',
             'tanggal_staging' => 'required|date',
-            'warehouse_lokasi' => 'required|in:atas,tengah,bawah',
+            'warehouse_lokasi' => 'required|string|max:50',
             'karyawan_ids' => 'required|array|min:1',
         ]);
+
+        $validated['jenis_produk'] = strtolower(trim((string) $validated['jenis_produk']));
+
+        if (! empty($validated['product_variant_id'])) {
+            $variant = ProductVariant::find($validated['product_variant_id']);
+            if ($variant) {
+                $validated['product_variant_code'] = $variant->code;
+                $validated['product_variant_name'] = $variant->name;
+                $validated['product_variant_spec'] = $variant->short_spec;
+            }
+        }
 
         $karyawanIds = array_values(array_unique(array_filter((array) $validated['karyawan_ids'])));
         $validated['karyawan_id'] = $karyawanIds[0] ?? null;
@@ -234,7 +255,8 @@ class MobileApiController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Shipment draft berhasil dibuat',
-            'data' => $shipment->load('karyawans'),
+            'data' => $shipment->load(['karyawans', 'productVariant']),
+            'required_inspection_forms' => $shipment->requiredInspectionForms(),
         ], 201);
     }
 
@@ -510,6 +532,55 @@ class MobileApiController extends Controller
         return response()->json([
             'success' => true,
             'data' => $points,
+        ]);
+    }
+
+    /**
+     * Daftar Master Varian & Spesifikasi Produk Aktif (Fiber, Sodium, Yarn, Sliver).
+     */
+    public function getProductVariants(Request $request): JsonResponse
+    {
+        $query = ProductVariant::where('is_active', true)
+            ->orderBy('commodity')
+            ->orderBy('sort_order')
+            ->orderBy('code');
+
+        if ($commodity = $request->input('commodity')) {
+            $query->where('commodity', strtolower(trim((string) $commodity)));
+        }
+
+        $variants = $query->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $variants,
+            'grouped' => $variants->groupBy('commodity'),
+        ]);
+    }
+
+    /**
+     * Daftar Master EMKL & Agen Forwarding Aktif.
+     */
+    public function getEmkls(): JsonResponse
+    {
+        $emkls = Emkl::active()
+            ->orderBy('nama')
+            ->get(['id', 'nama']);
+
+        return response()->json([
+            'success' => true,
+            'data' => $emkls,
+        ]);
+    }
+
+    /**
+     * Daftar Master Customer Aktif (deduplicated Name untuk dropdown).
+     */
+    public function getCustomers(): JsonResponse
+    {
+        return response()->json([
+            'success' => true,
+            'data' => Customer::getDropdownOptions(),
         ]);
     }
 

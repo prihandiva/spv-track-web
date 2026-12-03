@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\ProductVariant;
+use App\Services\MasterExcelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class ProductVariantController extends Controller
 {
@@ -18,7 +20,11 @@ class ProductVariantController extends Controller
             $commodity = 'fiber';
         }
 
-        $query = ProductVariant::where('commodity', $commodity)->orderBy('sort_order')->orderBy('code');
+        $showingTrashed = $request->boolean('trashed');
+        $query = ($showingTrashed ? ProductVariant::onlyTrashed() : ProductVariant::query())
+            ->where('commodity', $commodity)
+            ->orderBy('sort_order')
+            ->orderBy('code');
 
         if ($search = trim((string) $request->input('search'))) {
             $query->where(function ($q) use ($search) {
@@ -28,7 +34,7 @@ class ProductVariantController extends Controller
             });
         }
 
-        if ($status = $request->input('status')) {
+        if (! $showingTrashed && ($status = $request->input('status'))) {
             if ($status === 'aktif') {
                 $query->where('is_active', true);
             } elseif ($status === 'nonaktif') {
@@ -44,8 +50,9 @@ class ProductVariantController extends Controller
             'yarn' => ProductVariant::where('commodity', 'yarn')->count(),
             'sliver' => ProductVariant::where('commodity', 'sliver')->count(),
         ];
+        $totalTerhapus = ProductVariant::onlyTrashed()->where('commodity', $commodity)->count();
 
-        return view('settings.product-variants.index', compact('variants', 'commodity', 'countsByCommodity'));
+        return view('settings.product-variants.index', compact('variants', 'commodity', 'countsByCommodity', 'showingTrashed', 'totalTerhapus'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -59,7 +66,7 @@ class ProductVariantController extends Controller
                 'required',
                 'string',
                 'max:100',
-                Rule::unique('product_variants', 'code')->where(fn ($q) => $q->where('commodity', $commodity)),
+                Rule::unique('product_variants', 'code')->where(fn ($q) => $q->where('commodity', $commodity)->whereNull('deleted_at')),
             ],
             'name' => ['required', 'string', 'max:255'],
             'short_spec' => ['nullable', 'string', 'max:100'],
@@ -108,7 +115,7 @@ class ProductVariantController extends Controller
                 'string',
                 'max:100',
                 Rule::unique('product_variants', 'code')
-                    ->where(fn ($q) => $q->where('commodity', $commodity))
+                    ->where(fn ($q) => $q->where('commodity', $commodity)->whereNull('deleted_at'))
                     ->ignore($productVariant->id),
             ],
             'name' => ['required', 'string', 'max:255'],
@@ -162,6 +169,138 @@ class ProductVariantController extends Controller
         $productVariant->delete();
 
         return redirect()->route('settings.product-variants.index', ['commodity' => $commodity])
-            ->with('success', "Varian {$code} berhasil dihapus dari master data.");
+            ->with('success', "Varian {$code} berhasil diarsipkan (soft delete).");
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $variant = ProductVariant::onlyTrashed()->findOrFail($id);
+        $variant->restore();
+
+        return redirect()->route('settings.product-variants.index', ['commodity' => $variant->commodity])
+            ->with('success', "Varian {$variant->code} berhasil dipulihkan dari arsip.");
+    }
+
+    public static function excelColumns(): array
+    {
+        return [
+            'commodity' => 'Komoditas',
+            'code' => 'Kode',
+            'name' => 'Nama Varian',
+            'short_spec' => 'Spek Singkat',
+            'default_unit' => 'Unit Default',
+            'sd_mat_a_grade' => 'SD Mat A Grade',
+            'sd_mat_sl' => 'SD Mat SL',
+            'sd_mat_lg' => 'SD Mat LG',
+            'sort_order' => 'Urutan',
+            'status' => 'Status',
+        ];
+    }
+
+    public function downloadTemplate(Request $request, MasterExcelService $excel)
+    {
+        if ($request->input('format') === 'csv') {
+            return $excel->downloadTemplateCsv('Template_Master_Varian_Produk', self::excelColumns());
+        }
+
+        return $excel->downloadTemplateXlsx('Template_Master_Varian_Produk', self::excelColumns());
+    }
+
+    public function exportExcel(Request $request, MasterExcelService $excel)
+    {
+        $query = ProductVariant::orderBy('commodity')->orderBy('sort_order')->orderBy('code');
+        if ($c = $request->input('commodity')) {
+            $query->where('commodity', strtolower(trim((string) $c)));
+        }
+
+        $rows = $query->get()->map(function (ProductVariant $v) {
+            $attrs = is_array($v->attributes) ? $v->attributes : [];
+
+            return [
+                'commodity' => $v->commodity,
+                'code' => $v->code,
+                'name' => $v->name,
+                'short_spec' => $v->short_spec ?? '',
+                'default_unit' => $v->default_unit,
+                'sd_mat_a_grade' => $attrs['sd_mat_a_grade'] ?? '',
+                'sd_mat_sl' => $attrs['sd_mat_sl'] ?? '',
+                'sd_mat_lg' => $attrs['sd_mat_lg'] ?? '',
+                'sort_order' => (string) $v->sort_order,
+                'status' => $v->is_active ? 'aktif' : 'nonaktif',
+            ];
+        });
+
+        return $excel->downloadDataXlsx('Master_Varian_Produk_'.now('Asia/Jakarta')->format('Ymd'), self::excelColumns(), $rows);
+    }
+
+    public function importExcel(Request $request, MasterExcelService $excel): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
+        ]);
+
+        try {
+            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['commodity', 'code', 'name']);
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updateExisting = $request->boolean('update_existing', true);
+        $allowedCommodities = ['fiber', 'sodium', 'yarn', 'sliver'];
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($parsed['rows'] as $row) {
+            $commodity = strtolower(trim($row['commodity'] ?? ''));
+            $code = strtoupper(trim($row['code'] ?? ''));
+            $name = trim($row['name'] ?? '');
+
+            if (! in_array($commodity, $allowedCommodities, true) || $code === '' || $name === '') {
+                $skipped++;
+                continue;
+            }
+
+            $attrs = array_filter([
+                'sd_mat_a_grade' => trim((string) ($row['sd_mat_a_grade'] ?? '')) ?: null,
+                'sd_mat_sl' => trim((string) ($row['sd_mat_sl'] ?? '')) ?: null,
+                'sd_mat_lg' => trim((string) ($row['sd_mat_lg'] ?? '')) ?: null,
+            ], fn ($v) => $v !== null);
+
+            $isActive = strtolower(trim($row['status'] ?? 'aktif')) !== 'nonaktif';
+
+            $payload = [
+                'commodity' => $commodity,
+                'code' => $code,
+                'name' => $name,
+                'short_spec' => trim((string) ($row['short_spec'] ?? '')) ?: null,
+                'default_unit' => trim((string) ($row['default_unit'] ?? '')) ?: 'Bale',
+                'attributes' => ! empty($attrs) ? $attrs : null,
+                'sort_order' => is_numeric($row['sort_order'] ?? '') ? (int) $row['sort_order'] : 0,
+                'is_active' => $isActive,
+            ];
+
+            $existing = ProductVariant::withTrashed()
+                ->where('commodity', $commodity)
+                ->where('code', $code)
+                ->first();
+
+            if ($existing) {
+                if (! $updateExisting && ! $existing->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update($payload);
+                $updated++;
+            } else {
+                ProductVariant::create($payload);
+                $created++;
+            }
+        }
+
+        return back()->with('success', "Import Varian Produk selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
     }
 }

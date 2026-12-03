@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Customer;
+use App\Models\Emkl;
 use App\Models\ExternalWarehouse;
+use App\Models\ProductVariant;
 use App\Models\Role;
 use App\Models\SopPhotoPoint;
 use App\Models\SystemSetting;
@@ -29,6 +32,14 @@ class SettingController extends Controller
         $totalExternalWarehouses = ExternalWarehouse::count();
         $totalExternalWarehousesActive = ExternalWarehouse::where('status', 'aktif')->count();
 
+        $totalCustomers = Customer::count();
+        $totalCustomersActive = Customer::where('status', 'aktif')->count();
+
+        $totalEmkls = Emkl::count();
+        $totalEmklsActive = Emkl::where('status', 'aktif')->count();
+
+        $totalProductVariants = ProductVariant::count();
+
         $settings = SystemSetting::all();
 
         return view('settings.index', compact(
@@ -42,6 +53,11 @@ class SettingController extends Controller
             'totalSopVideo',
             'totalExternalWarehouses',
             'totalExternalWarehousesActive',
+            'totalCustomers',
+            'totalCustomersActive',
+            'totalEmkls',
+            'totalEmklsActive',
+            'totalProductVariants',
             'settings'
         ));
     }

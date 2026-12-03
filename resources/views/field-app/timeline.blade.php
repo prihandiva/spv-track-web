@@ -234,6 +234,8 @@
                 @php $reqForms = $shipment->requiredInspectionForms(); @endphp
                 @if(in_array('sodium_container', $reqForms, true))
                     return {{ $shipment->sodiumContainerInspection ? 'true' : 'false' }};
+                @elseif(in_array('truck_checklist', $reqForms, true))
+                    return {{ $shipment->truckChecklist ? 'true' : 'false' }};
                 @elseif(in_array('container', $reqForms, true))
                     return {{ $shipment->containerInspection ? 'true' : 'false' }};
                 @else
@@ -243,6 +245,10 @@
             get isBaleComplete() {
                 @if(in_array('sodium_picking', $reqForms, true))
                     return {{ $shipment->sodiumPickingInspection ? 'true' : 'false' }};
+                @elseif(in_array('yarn_picklist', $reqForms, true))
+                    return {{ $shipment->yarnPicklist ? 'true' : 'false' }};
+                @elseif(in_array('sliver_picklist', $reqForms, true))
+                    return {{ $shipment->sliverPicklist ? 'true' : 'false' }};
                 @elseif(in_array('bale', $reqForms, true))
                     return {{ $shipment->baleInspection ? 'true' : 'false' }};
                 @else
@@ -255,16 +261,16 @@
             get missingSummary() {
                 const missing = [];
                 if (!this.isContainerComplete) {
-                    missing.push('{{ in_array("sodium_container", $reqForms, true) ? "Container Check List (Sodium)" : "Form Inspeksi Kontainer" }}');
+                    missing.push('{{ in_array("sodium_container", $reqForms, true) ? "Container Check List (Sodium)" : (in_array("truck_checklist", $reqForms, true) ? "Truck Check List" : "Form Inspeksi Kontainer") }}');
                 }
                 if (!this.isBaleComplete) {
-                    missing.push('{{ in_array("sodium_picking", $reqForms, true) ? "Sodium Picking & Loading Check List" : "Form Inspeksi Bale" }}');
+                    missing.push('{{ in_array("sodium_picking", $reqForms, true) ? "Sodium Picking & Loading Check List" : (in_array("yarn_picklist", $reqForms, true) ? "Picklist Yarn Allocation" : (in_array("sliver_picklist", $reqForms, true) ? "Picklist Sliver Allocation" : "Form Inspeksi Bale")) }}');
                 }
                 if (!this.isPhotosComplete) {
                     const diff = this.totalMandatoryCount - this.mandatoryUploadedCount;
                     missing.push(diff + ' foto wajib');
                 }
-                if (!(this.waktuKedatangan || '').trim()) missing.push('Waktu Mulai Staging');
+                if (!(this.waktuKedatangan || '').trim()) missing.push('Waktu Awal Staging');
                 if (!(this.waktuKeberangkatan || '').trim()) missing.push('Waktu Akhir Staging');
                 return missing;
             }
@@ -353,7 +359,10 @@
     <!-- Form Inspeksi Wajib (Auto-Route Sesuai Komoditas) -->
     @php
         $requiredForms = $shipment->requiredInspectionForms();
-        $isSodiumProduct = strtolower((string) $shipment->jenis_produk) === 'sodium';
+        $commodityLower = strtolower((string) $shipment->jenis_produk);
+        $isSodiumProduct = $commodityLower === 'sodium';
+        $isYarnProduct = $commodityLower === 'yarn';
+        $isSliverProduct = $commodityLower === 'sliver';
     @endphp
     <div style="background: white; border-radius: 16px; padding: 14px 16px; border: 1.5px solid #dbeafe; box-shadow: 0 2px 10px rgba(40,84,145,0.06);">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
@@ -364,7 +373,7 @@
                 <div>
                     <h3 style="font-size: 12px; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.04em;">Formulir Inspeksi Wajib</h3>
                     <p style="font-size: 10px; color: #64748b; margin-top: 1px;">
-                        {{ $isSodiumProduct ? 'Komoditas Sodium: Lengkapi form check khusus Sodium sebelum submit' : 'Standar Mutu & Audit Fisik Lenzing (Wajib dilengkapi sebelum submit)' }}
+                        {{ $isSodiumProduct ? 'Komoditas Sodium: Lengkapi form check khusus Sodium sebelum submit' : ($isYarnProduct ? 'Komoditas Yarn: Lengkapi Picklist Yarn Allocation sebelum submit' : ($isSliverProduct ? 'Komoditas Sliver: Lengkapi Picklist Sliver Allocation sebelum submit' : 'Standar Mutu & Audit Fisik Lenzing (Wajib dilengkapi sebelum submit)')) }}
                     </p>
                 </div>
             </div>
@@ -429,6 +438,7 @@
             </div>
         @else
         <div style="display: flex; flex-direction: column; gap: 10px;">
+            @if(in_array('container', $requiredForms, true))
             <!-- 1. Form Inspeksi Kontainer -->
             @php $cInsp = $shipment->containerInspection; @endphp
             <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $cInsp ? '#86efac' : '#fed7aa' }}; background: {{ $cInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
@@ -455,8 +465,85 @@
                     <span>{{ $cInsp ? 'Edit / Tinjau' : 'Isi Form Kontainer' }}</span>
                 </a>
             </div>
+            @elseif(in_array('truck_checklist', $requiredForms, true))
+            @php $tcInsp = $shipment->truckChecklist; @endphp
+            <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $tcInsp ? '#86efac' : '#fed7aa' }}; background: {{ $tcInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: {{ $tcInsp ? '#059e3d' : '#f59e0b' }}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; shrink: 0;">
+                        {{ $tcInsp ? '✓' : '1' }}
+                    </div>
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                            <span style="font-size: 12px; font-weight: 800; color: #1f2937;">Truck Check List (Non-Kontainer)</span>
+                            <span style="font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: {{ $tcInsp ? '#dcfce7' : '#fee2e2' }}; color: {{ $tcInsp ? '#15803d' : '#b91c1c' }};">
+                                {{ $tcInsp ? 'SELESAI: ' . strtoupper($tcInsp->kesimpulan_label) : 'BELUM DIISI' }}
+                            </span>
+                        </div>
+                        <p style="font-size: 10px; color: #64748b; margin-top: 2px;">
+                            Kondisi Bak Kayu/Besi, Terpal, Timbang Kosong/Isi &amp; Kesobekan Bale
+                        </p>
+                    </div>
+                </div>
+                <a href="{{ route('field-app.truck-checklist', $shipment->id) }}"
+                   style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; background: {{ $tcInsp ? '#ffffff' : '#f59e0b' }}; color: {{ $tcInsp ? '#15803d' : '#ffffff' }}; border: 1px solid {{ $tcInsp ? '#86efac' : '#d97706' }};">
+                    <i class="ph-bold {{ $tcInsp ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                    <span>{{ $tcInsp ? 'Edit / Tinjau' : 'Isi Truck Check' }}</span>
+                </a>
+            </div>
+            @endif
 
-            <!-- 2. Form Inspeksi Bale -->
+            @if($isYarnProduct)
+                @php $ypInsp = $shipment->yarnPicklist; @endphp
+                <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $ypInsp ? '#86efac' : '#fed7aa' }}; background: {{ $ypInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: {{ $ypInsp ? '#059e3d' : '#f59e0b' }}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; shrink: 0;">
+                            {{ $ypInsp ? '✓' : (in_array('container', $requiredForms, true) ? '2' : '1') }}
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <span style="font-size: 12px; font-weight: 800; color: #1f2937;">Picklist - Yarn Allocation</span>
+                                <span style="font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: {{ $ypInsp ? '#dcfce7' : '#fee2e2' }}; color: {{ $ypInsp ? '#15803d' : '#b91c1c' }};">
+                                    {{ $ypInsp ? 'SELESAI: ' . strtoupper($ypInsp->kesimpulan_label) : 'BELUM DIISI' }}
+                                </span>
+                            </div>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 2px;">
+                                Allocation Ring, OE, MVS, Off Grade, Black Yarn Misty (Pallet, Karung, Cones, Nett)
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{{ route('field-app.yarn-picklist', $shipment->id) }}"
+                       style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; background: {{ $ypInsp ? '#ffffff' : '#285491' }}; color: {{ $ypInsp ? '#15803d' : '#ffffff' }}; border: 1px solid {{ $ypInsp ? '#86efac' : '#1e3a8a' }};">
+                        <i class="ph-bold {{ $ypInsp ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                        <span>{{ $ypInsp ? 'Edit / Tinjau' : 'Isi Picklist Yarn' }}</span>
+                    </a>
+                </div>
+            @elseif($isSliverProduct)
+                @php $slInsp = $shipment->sliverPicklist; @endphp
+                <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $slInsp ? '#86efac' : '#fed7aa' }}; background: {{ $slInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 32px; height: 32px; border-radius: 50%; background: {{ $slInsp ? '#059e3d' : '#f59e0b' }}; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 13px; shrink: 0;">
+                            {{ $slInsp ? '✓' : (in_array('container', $requiredForms, true) ? '2' : '1') }}
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <span style="font-size: 12px; font-weight: 800; color: #1f2937;">Picklist - Sliver Allocation</span>
+                                <span style="font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: {{ $slInsp ? '#dcfce7' : '#fee2e2' }}; color: {{ $slInsp ? '#15803d' : '#b91c1c' }};">
+                                    {{ $slInsp ? 'SELESAI: ' . strtoupper($slInsp->kesimpulan_label) : 'BELUM DIISI' }}
+                                </span>
+                            </div>
+                            <p style="font-size: 10px; color: #64748b; margin-top: 2px;">
+                                Sliver Type, Total Bags &amp; Kgs, serta rincian Production Bags
+                            </p>
+                        </div>
+                    </div>
+                    <a href="{{ route('field-app.sliver-picklist', $shipment->id) }}"
+                       style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-decoration: none; background: {{ $slInsp ? '#ffffff' : '#285491' }}; color: {{ $slInsp ? '#15803d' : '#ffffff' }}; border: 1px solid {{ $slInsp ? '#86efac' : '#1e3a8a' }};">
+                        <i class="ph-bold {{ $slInsp ? 'ph-pencil-simple' : 'ph-plus-circle' }}"></i>
+                        <span>{{ $slInsp ? 'Edit / Tinjau' : 'Isi Picklist Sliver' }}</span>
+                    </a>
+                </div>
+            @else
+            <!-- 2. Form Inspeksi Bale (Fiber) -->
             @php $bInsp = $shipment->baleInspection; @endphp
             <div style="border-radius: 12px; padding: 12px; border: 1.5px solid {{ $bInsp ? '#86efac' : '#fed7aa' }}; background: {{ $bInsp ? '#f0fdf4' : '#fffbeb' }}; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
                 <div style="display: flex; align-items: center; gap: 10px;">
@@ -482,6 +569,7 @@
                     <span>{{ $bInsp ? 'Edit / Tinjau' : 'Isi Form Bale' }}</span>
                 </a>
             </div>
+            @endif
         </div>
         @endif
     </div>
@@ -808,7 +896,7 @@
 
                 <div style="grid-column: span 2; background:#f0fdf4; padding:8px 10px; border-radius:8px; border:1px solid #bbf7d0; display:flex; align-items:center; justify-content:space-between;">
                     <div>
-                        <span style="color:#166534; font-size:10px; font-weight:600; display:block;">Waktu Mulai Staging Container (Diisi di Form Awal):</span>
+                        <span style="color:#166534; font-size:10px; font-weight:600; display:block;">Waktu Awal Staging (Diisi di Form Awal):</span>
                         <strong style="color:#15803d; font-size:12px; font-family:monospace;" x-text="waktuKedatangan ? waktuKedatangan + ' WIB' : '{{ $shipment->waktu_kedatangan_container ? $shipment->waktu_kedatangan_container->format('d/m/Y H:i') . ' WIB' : '-' }}'">
                             {{ $shipment->waktu_kedatangan_container ? $shipment->waktu_kedatangan_container->format('d/m/Y H:i') . ' WIB' : '-' }}
                         </strong>
@@ -821,7 +909,7 @@
         </div>
 
         <!-- ═══════════════════════════════════════════════════════════ -->
-        <!-- WAKTU SELESAI STAGING (AKHIR FORM UNGGAH EVIDENCE)         -->
+        <!-- WAKTU AKHIR STAGING (AKHIR FORM UNGGAH EVIDENCE)           -->
         <!-- ═══════════════════════════════════════════════════════════ -->
         <div class="section-card">
             <div class="section-card-header" style="background: linear-gradient(90deg, rgba(40,84,145,0.08), transparent);">
@@ -830,10 +918,10 @@
                 </div>
                 <div style="flex: 1;">
                     <div style="display: flex; align-items: center; justify-content: space-between;">
-                        <p style="font-size: 13px; font-weight: 700; color: #1f2937;">Waktu Pelaksanaan Staging Container — Selesai</p>
+                        <p style="font-size: 13px; font-weight: 700; color: #1f2937;">Waktu Akhir Staging</p>
                         <span style="font-size: 10px; font-weight: 700; color: #285491; background:#e0ecfb; border:1px solid #bfcfe8; border-radius: 6px; padding: 1px 7px;">⏱ AKHIR FORM</span>
                     </div>
-                    <p style="font-size: 10px; color: #64748b;">Dicatat saat seluruh muatan barang selesai dimuat (otomatis terisi saat ini &amp; dapat diedit)</p>
+                    <p style="font-size: 10px; color: #64748b;">Dicatat saat seluruh muatan barang selesai staging (otomatis terisi saat ini &amp; dapat diedit)</p>
                 </div>
             </div>
             <div class="section-card-body" style="padding: 14px;">
@@ -842,7 +930,7 @@
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
                         <label class="field-label" style="margin-bottom:0; display:flex; align-items:center; gap:5px; font-weight:700; color:#1e293b;">
                             <i class="ph-bold ph-flag-checkered" style="color:#285491; font-size:16px;"></i>
-                            Waktu Selesai Staging <span style="color:#ef4444;">*</span>
+                            Waktu Akhir Staging <span style="color:#ef4444;">*</span>
                             <span style="font-size:10px; font-weight:700; color:#285491; background:#e0ecfb; border:1px solid #bfcfe8; border-radius:6px; padding:1px 6px; margin-left:4px;">
                                 Format 24 Jam
                             </span>
@@ -865,7 +953,7 @@
                             <i class="ph-bold ph-calendar-blank" style="font-size:17px;"></i>
                         </div>
                     </div>
-                    <p style="font-size:10px; color:#64748b; margin-top:4px;">Waktu saat proses pemuatan selesai dan container siap diberangkatkan (format 24 jam: 00:00 - 23:59 WIB). Terisi otomatis dan dapat diedit.</p>
+                    <p style="font-size:10px; color:#64748b; margin-top:4px;">Waktu akhir selesainya proses staging (format 24 jam: 00:00 - 23:59 WIB). Terisi otomatis dan dapat diedit.</p>
                 </div>
             </div>
         </div>

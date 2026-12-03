@@ -15,7 +15,12 @@
     }
 
     $commodityKey = strtolower((string) ($gatePass?->commodity ?: ($shipment->jenis_produk ?: 'fiber')));
-    $defaultPrefix = $commodityKey === 'sodium' ? 'S' : 'F';
+    $defaultPrefix = match ($commodityKey) {
+        'sodium' => 'S',
+        'yarn' => 'Y',
+        'sliver' => 'SL',
+        default => 'F',
+    };
     $defaultDigits = $commodityKey === 'sodium' ? 5 : 6;
     $prefix = $gatePass?->serial_prefix ?: \App\Models\SystemSetting::get("gate_pass_{$commodityKey}_prefix", $defaultPrefix);
     $digits = (int) \App\Models\SystemSetting::get("gate_pass_{$commodityKey}_digits", $defaultDigits);
@@ -46,7 +51,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 10mm 11mm 10mm 11mm;
+            margin: 6mm 9mm 6mm 9mm;
         }
         * {
             box-sizing: border-box;
@@ -55,12 +60,12 @@
         }
         body {
             font-family: 'DejaVu Sans', Arial, Helvetica, sans-serif;
-            font-size: 9pt;
+            font-size: 8.4pt;
             color: #111827;
             background: {{ $isPdf ? '#ffffff' : '#f1f5f9' }};
             margin: 0;
             padding: 0;
-            line-height: 1.25;
+            line-height: 1.2;
         }
         .toolbar {
             background: #1e293b;
@@ -82,22 +87,32 @@
             border: none;
         }
         .page-sheet {
-            width: {{ $isPdf ? '100%' : '210mm' }};
-            margin: {{ $isPdf ? '0' : '16px auto' }};
+            width: 100%;
+            margin: 0;
+            padding: 0;
             background: #ffffff;
-            padding: {{ $isPdf ? '0' : '10mm 11mm' }};
-            {{ $isPdf ? '' : 'box-shadow: 0 4px 20px rgba(0,0,0,0.1);' }}
         }
+        @if(! $isPdf)
+        @media screen {
+            .page-sheet {
+                width: 210mm;
+                min-height: 297mm;
+                margin: 16px auto;
+                padding: 6mm 9mm;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            }
+        }
+        @endif
         .top-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .top-table td {
             vertical-align: top;
         }
         .doc-heading {
-            font-size: 15pt;
+            font-size: 14.5pt;
             font-weight: bold;
             letter-spacing: 0.4px;
             text-align: center;
@@ -105,16 +120,16 @@
         }
         .serial-row {
             text-align: center;
-            margin-top: 6px;
+            margin-top: 4px;
         }
         .serial-prefix {
-            font-size: 15pt;
+            font-size: 14.5pt;
             font-weight: bold;
             color: #15803d;
-            margin-right: 18px;
+            margin-right: 16px;
         }
         .serial-num {
-            font-size: 14pt;
+            font-size: 13.5pt;
             font-weight: bold;
             letter-spacing: 1px;
             color: #111827;
@@ -122,21 +137,29 @@
         .info-grid {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 10px;
+            margin-bottom: 8px;
         }
         .info-grid td {
             vertical-align: top;
         }
+        .info-label {
+            width: 102px;
+            white-space: nowrap;
+            font-size: 8.5pt;
+            vertical-align: top;
+        }
         .field-line {
             border-bottom: 1px dashed #4b5563;
-            padding: 2px 4px 2px 0;
-            min-height: 17px;
-            font-size: 9pt;
+            padding: 1.5px 4px 2px 0;
+            min-height: 16px;
+            font-size: 8.5pt;
             font-weight: bold;
+            word-wrap: break-word;
+            line-height: 1.25;
         }
         .factory-box {
-            font-size: 7.5pt;
-            line-height: 1.3;
+            font-size: 7.4pt;
+            line-height: 1.26;
         }
         .factory-label {
             font-weight: bold;
@@ -147,61 +170,64 @@
         .checklist-table {
             width: 100%;
             border-collapse: collapse;
-            margin: 8px 0 10px 0;
+            margin: 6px 0 8px 0;
         }
         .checklist-table td {
-            padding: 3px 4px;
-            font-size: 8.5pt;
+            padding: 2.5px 3px;
+            font-size: 8.4pt;
             vertical-align: middle;
         }
         .cb-box {
             display: inline-block;
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             border: 1.2px solid #111827;
             text-align: center;
-            line-height: 13px;
-            font-size: 10pt;
+            line-height: 12px;
+            font-size: 9.5pt;
             font-weight: bold;
-            margin-right: 6px;
+            margin-right: 5px;
             vertical-align: middle;
         }
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
         }
         .items-table th, .items-table td {
             border: 1px solid #111827;
-            padding: 4px 6px;
-            font-size: 8.8pt;
+            padding: 2.5px 6px;
+            font-size: 8.5pt;
+            word-wrap: break-word;
+            line-height: 1.22;
         }
         .items-table th {
             background-color: #f8fafc;
             font-weight: bold;
             text-align: center;
-            font-size: 9pt;
+            font-size: 8.7pt;
+            padding: 3.5px 6px;
         }
         .items-table td {
-            height: 19px;
+            height: 22px;
             vertical-align: middle;
         }
         .purpose-wrap {
-            margin: 8px 0 10px 0;
-            font-size: 9pt;
+            margin: 5px 0 6px 0;
+            font-size: 8.6pt;
         }
         .sig-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
         .sig-table td {
             border: 1px solid #111827;
             width: 33.33%;
-            height: 78px;
+            height: 88px;
             vertical-align: top;
-            padding: 4px 6px;
-            font-size: 8pt;
+            padding: 3.5px 6px;
+            font-size: 7.6pt;
             position: relative;
         }
         .sig-header {
@@ -212,19 +238,20 @@
             border: none !important;
             height: auto !important;
             padding: 0 !important;
-            font-size: 7.8pt;
+            font-size: 7.5pt;
+            white-space: nowrap;
         }
         .sig-name-footer {
-            margin-top: 38px;
-            font-size: 7.5pt;
+            margin-top: 44px;
+            font-size: 7.3pt;
         }
         .stamp-wrap {
-            margin-top: 3px;
+            margin-top: 2px;
             text-align: left;
         }
         .stamp-img {
             max-width: 100%;
-            height: 54px;
+            height: 58px;
             width: auto;
             display: block;
         }
@@ -232,34 +259,35 @@
             width: 100%;
             border-collapse: collapse;
             font-size: 7pt;
-            line-height: 1.3;
+            line-height: 1.24;
         }
         .footer-note-table td {
             vertical-align: top;
         }
         .form-code {
-            font-size: 7.5pt;
+            font-size: 7.4pt;
             font-weight: bold;
-            margin-top: 5px;
+            margin-top: 4px;
         }
         .head-office {
-            font-size: 6.4pt;
+            font-size: 6.3pt;
             color: #374151;
-            margin-top: 3px;
-            line-height: 1.25;
+            margin-top: 2px;
+            line-height: 1.22;
         }
         @media print {
             body {
-                background: #ffffff;
+                background: #ffffff !important;
             }
             .no-print {
                 display: none !important;
             }
             .page-sheet {
-                width: 100%;
-                margin: 0;
-                padding: 0;
-                box-shadow: none;
+                width: 100% !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
             }
         }
     </style>
@@ -295,7 +323,7 @@
                         <div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">Innovative by nature</div>
                     @endif
                 </td>
-                <td style="width: 66%; padding-top: 6px;">
+                <td style="width: 66%; padding-top: 4px;">
                     <div class="doc-heading">SURAT JALAN / GATE PASS</div>
                     <div class="serial-row">
                         <span class="serial-prefix">{{ $prefix }}</span>
@@ -308,30 +336,32 @@
         <!-- Info Header: To, Truck, Driver + Factory Info -->
         <table class="info-grid">
             <tr>
-                <td style="width: 55%; padding-right: 18px;">
+                <td style="width: 56%; padding-right: 16px;">
                     <table style="width:100%; border-collapse:collapse;">
                         <tr>
-                            <td style="width: 96px; padding-top: 3px; font-size: 9pt;">To :</td>
+                            <td class="info-label" style="padding-top: 2px;">To :</td>
                             <td>
                                 <div class="field-line">{{ $toVal }}</div>
-                                <div class="field-line">&nbsp;</div>
+                                @if(mb_strlen((string) $toVal) < 55)
+                                    <div class="field-line">&nbsp;</div>
+                                @endif
                             </td>
                         </tr>
                         <tr>
-                            <td style="padding-top: 8px; font-size: 9pt;">Truck / Car No. :</td>
-                            <td style="padding-top: 6px;">
+                            <td class="info-label" style="padding-top: 6px;">Truck / Car No. :</td>
+                            <td style="padding-top: 5px;">
                                 <div class="field-line">{{ $truckVal }}</div>
                             </td>
                         </tr>
                         <tr>
-                            <td style="padding-top: 8px; font-size: 9pt;">Name of Driver :</td>
-                            <td style="padding-top: 6px;">
+                            <td class="info-label" style="padding-top: 6px;">Name of Driver :</td>
+                            <td style="padding-top: 5px;">
                                 <div class="field-line">{{ $driverVal }}</div>
                             </td>
                         </tr>
                     </table>
                 </td>
-                <td style="width: 45%; padding-top: 2px;">
+                <td style="width: 44%; padding-top: 2px;">
                     <table class="factory-box" style="width:100%; border-collapse:collapse;">
                         <tr>
                             <td style="width: 60px; font-weight: bold; vertical-align: top;">FACTORY</td>
@@ -392,6 +422,9 @@
         </table>
 
         <!-- Items Table -->
+        @php
+            $itemRowStyle = $totalRows > 13 ? 'height: 18px; padding: 1.5px 6px; font-size: 8pt;' : '';
+        @endphp
         <table class="items-table">
             <thead>
                 <tr>
@@ -404,10 +437,10 @@
             <tbody>
                 @for($i = 0; $i < $totalRows; $i++)
                     <tr>
-                        <td style="text-align: center; font-weight: bold;">{{ $i === 0 && $qtyVal !== null ? $qtyVal : '' }}</td>
-                        <td style="text-align: center; font-weight: bold;">{{ $i === 0 ? $unitVal : '' }}</td>
-                        <td style="font-weight: bold;">{{ $descLines[$i] ?? '' }}</td>
-                        <td>{{ $remarksLines[$i] ?? '' }}</td>
+                        <td style="text-align: center; font-weight: bold; {{ $itemRowStyle }}">{{ $i === 0 && $qtyVal !== null ? $qtyVal : '' }}</td>
+                        <td style="text-align: center; font-weight: bold; {{ $itemRowStyle }}">{{ $i === 0 ? $unitVal : '' }}</td>
+                        <td style="font-weight: bold; {{ $itemRowStyle }}">{{ $descLines[$i] ?? '' }}</td>
+                        <td style="{{ $itemRowStyle }}">{{ $remarksLines[$i] ?? '' }}</td>
                     </tr>
                 @endfor
             </tbody>
@@ -424,6 +457,10 @@
         </div>
 
         <!-- Signature Grid (2x3) -->
+        @php
+            $gpEmkl = trim((string) ($shipment->agen_forwarding ?: ''));
+            $gpDriver = trim((string) ($driverVal ?: ($shipment->nama_sopir ?: '')));
+        @endphp
         <table class="sig-table">
             <tr>
                 <td>
@@ -450,6 +487,10 @@
                             <td>Carrier</td>
                         </tr>
                     </table>
+                    <div style="margin-top: 8px; font-size: 7.4pt; color: #374151;">Vendor :</div>
+                    <div style="margin-top: 3px; font-size: 8.2pt; font-weight: bold; color: #111827; line-height: 1.25; word-wrap: break-word;">
+                        {{ $gpEmkl !== '' ? $gpEmkl : '-' }}
+                    </div>
                 </td>
             </tr>
             <tr>
@@ -466,7 +507,7 @@
                             <img src="{{ $stampDataUri }}" class="stamp-img" alt="QR Approval Stamp">
                         </div>
                     @else
-                        <div style="margin-top: 22px; font-size: 7.5pt; color: #9ca3af; font-style: italic;">(Menunggu QR Approval Manager)</div>
+                        <div style="margin-top: 24px; font-size: 7.5pt; color: #9ca3af; font-style: italic;">(Menunggu QR Approval Manager)</div>
                         <div class="sig-name-footer" style="margin-top: 12px;">Name</div>
                     @endif
                 </td>
@@ -477,7 +518,7 @@
                             <td style="text-align:right;">Date<br>Time</td>
                         </tr>
                     </table>
-                    <div class="sig-name-footer" style="margin-top: 32px;">Name</div>
+                    <div class="sig-name-footer" style="margin-top: 35px;">Name</div>
                 </td>
                 <td>
                     <table class="sig-header">
@@ -486,7 +527,7 @@
                             <td style="text-align:right;">Date<br>Time</td>
                         </tr>
                     </table>
-                    <div class="sig-name-footer" style="margin-top: 32px;">Name</div>
+                    <div class="sig-name-footer" style="margin-top: 35px;">Name : <strong style="color: #111827;">{{ $gpDriver !== '' ? $gpDriver : '-' }}</strong></div>
                 </td>
             </tr>
         </table>

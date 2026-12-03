@@ -221,15 +221,15 @@ class KaryawanCrudTest extends TestCase
 
         $response->assertRedirect(route('karyawan.index'));
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('karyawans', ['id' => $karyawan->id]);
+        $this->assertSoftDeleted('karyawans', ['id' => $karyawan->id]);
     }
 
-    public function test_it_prevents_deleting_karyawan_with_shipments(): void
+    public function test_it_soft_deletes_karyawan_with_shipments_while_preserving_history(): void
     {
-        $karyawan = Karyawan::factory()->create();
+        $karyawan = Karyawan::factory()->create(['nama' => 'Petugas Arsip']);
         $user = User::factory()->create();
 
-        Shipment::create([
+        $shipment = Shipment::create([
             'user_id' => $user->id,
             'karyawan_id' => $karyawan->id,
             'jenis_produk' => 'fiber',
@@ -244,8 +244,10 @@ class KaryawanCrudTest extends TestCase
 
         $response = $this->delete(route('karyawan.destroy', $karyawan->id));
 
-        $response->assertSessionHas('error');
-        $this->assertDatabaseHas('karyawans', ['id' => $karyawan->id]);
+        $response->assertRedirect(route('karyawan.index'));
+        $response->assertSessionHas('success');
+        $this->assertSoftDeleted('karyawans', ['id' => $karyawan->id]);
+        $this->assertEquals('PETUGAS ARSIP', $shipment->fresh()->karyawan?->nama);
     }
 
     public function test_it_can_store_karyawan_with_position(): void

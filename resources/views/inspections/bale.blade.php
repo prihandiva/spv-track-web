@@ -1340,15 +1340,15 @@
                     Sumber Bale
                 </h2>
                 <div class="space-y-2">
-                    <label class="flex items-start gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                    <label class="flex items-start gap-2 text-xs font-bold text-gray-800 cursor-pointer">
                         <input type="radio" name="sumber_bale" value="inspeksi_join_checking" {{ old('sumber_bale', $inspection->sumber_bale) === 'inspeksi_join_checking' ? 'checked' : '' }} class="mt-0.5 text-spv-blue focus:ring-spv-blue">
                         <span>Hasil inspeksi & join checking (FGW-TCS – QPD – PDP)</span>
                     </label>
-                    <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                    <label class="flex items-center gap-2 text-xs font-bold text-gray-800 cursor-pointer">
                         <input type="radio" name="sumber_bale" value="produksi_baru" {{ old('sumber_bale', $inspection->sumber_bale) === 'produksi_baru' ? 'checked' : '' }} class="text-spv-blue focus:ring-spv-blue">
                         <span>Bale produksi baru</span>
                     </label>
-                    <label class="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer">
+                    <label class="flex items-center gap-2 text-xs font-bold text-gray-800 cursor-pointer">
                         <input type="radio" name="sumber_bale" value="lainnya" {{ old('sumber_bale', $inspection->sumber_bale) === 'lainnya' ? 'checked' : '' }} class="text-spv-blue focus:ring-spv-blue">
                         <span>Lainnya</span>
                     </label>
@@ -1392,7 +1392,7 @@
                     <label class="block text-[11px] font-bold text-gray-600 mb-1">Cuaca: <span class="text-red-500">*</span></label>
                     <div class="grid grid-cols-2 gap-1.5">
                         @foreach(['kering' => 'Kering', 'mendung' => 'Mendung', 'gerimis' => 'Gerimis', 'hujan' => 'Hujan'] as $cVal => $cLbl)
-                        <label class="flex items-center gap-1.5 text-xs font-medium text-gray-700 cursor-pointer">
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-gray-800 cursor-pointer">
                             <input type="radio" name="cuaca" value="{{ $cVal }}" {{ old('cuaca', $inspection->cuaca ?? 'kering') === $cVal ? 'checked' : '' }} required class="text-spv-blue focus:ring-spv-blue">
                             <span>{{ $cLbl }}</span>
                         </label>
@@ -1400,11 +1400,11 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Waktu: <span class="text-red-500">*</span></label>
-                    <div class="flex items-center gap-3">
-                        @foreach(['siang' => 'Siang', 'sore' => 'Sore', 'malam' => 'Malam'] as $wVal => $wLbl)
-                        <label class="flex items-center gap-1.5 text-xs font-medium text-gray-700 cursor-pointer">
-                            <input type="radio" name="waktu" value="{{ $wVal }}" {{ old('waktu', $inspection->waktu ?? 'siang') === $wVal ? 'checked' : '' }} required class="text-spv-blue focus:ring-spv-blue">
+                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Waktu / Shift: <span class="text-red-500">*</span></label>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                        @foreach(\App\Models\Shipment::WAKTU_OPTIONS as $wVal => $wLbl)
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-gray-800 cursor-pointer">
+                            <input type="radio" name="waktu" value="{{ $wVal }}" {{ old('waktu', $inspection->waktu ?? \App\Models\Shipment::resolveShiftByTime()) === $wVal ? 'checked' : '' }} required class="text-spv-blue focus:ring-spv-blue">
                             <span>{{ $wLbl }}</span>
                         </label>
                         @endforeach

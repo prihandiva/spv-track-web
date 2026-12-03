@@ -4,6 +4,7 @@
         createModalOpen: false,
         editModalOpen: false,
         deleteModalOpen: false,
+        importModalOpen: false,
         editWh: { id: '', nama: '', kode: '', alamat: '', pic_nama: '', pic_kontak: '', status: 'aktif', catatan: '', updateUrl: '' },
         deleteWh: { id: '', nama: '', deleteUrl: '' },
         openEdit(id, nama, kode, alamat, pic_nama, pic_kontak, status, catatan, updateUrl) {
@@ -32,9 +33,14 @@
                     <h1 class="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Master Data Warehouse Eksternal</h1>
                     <p class="text-xs text-gray-500 mt-1">Kelola daftar rekanan PT pergudangan luar, kontak PIC, dan opsi dropdown otomatis untuk aplikasi lapangan (Field App).</p>
                 </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <button type="button" @click="importModalOpen = true"
+                            class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(5,158,61,0.25)] transition-all flex-1 sm:flex-none">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                        Template &amp; Import Excel
+                    </button>
                     <button type="button" @click="createModalOpen = true"
-                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
+                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all flex-1 sm:flex-none">
                         <i class="ph-bold ph-plus-circle text-base"></i>
                         Tambah Warehouse Eksternal
                     </button>
@@ -45,40 +51,39 @@
         <!-- Navigation Tabs -->
         @include('settings.tabs', ['active' => 'external-warehouses'])
 
-        <!-- Metric Stat Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <!-- Total Warehouse -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #285491, #3568b0); color: white;">
-                    <i class="ph-fill ph-warehouse text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Total Rekanan Gudang</p>
-                    <p class="text-xl font-extrabold text-gray-800 mt-0.5">{{ $totalWarehouses }}</p>
-                </div>
-            </div>
+        <!-- Metric Stat Cards (Clickable Filter) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <x-stat-card
+                label="Total Rekanan"
+                :value="$totalWarehouses"
+                icon="ph-fill ph-warehouse"
+                theme="blue"
+                :href="route('settings.external-warehouses.index', array_filter(['search' => request('search')]))"
+                :active="empty($showingTrashed) && !request('status')" />
 
-            <!-- Gudang Aktif -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #059e3d, #63c384); color: white;">
-                    <i class="ph-fill ph-check-circle text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Status Aktif (Tampil di Form)</p>
-                    <p class="text-xl font-extrabold text-emerald-600 mt-0.5">{{ $totalAktif }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Status Aktif"
+                :value="$totalAktif"
+                icon="ph-fill ph-check-circle"
+                theme="emerald"
+                :href="route('settings.external-warehouses.index', array_filter(['status' => 'aktif', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('status') === 'aktif'" />
 
-            <!-- Gudang Nonaktif -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #ef4444, #f87171); color: white;">
-                    <i class="ph-fill ph-prohibit text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Nonaktif</p>
-                    <p class="text-xl font-extrabold text-red-500 mt-0.5">{{ $totalNonaktif }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Nonaktif"
+                :value="$totalNonaktif"
+                icon="ph-fill ph-prohibit"
+                theme="rose"
+                :href="route('settings.external-warehouses.index', array_filter(['status' => 'nonaktif', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('status') === 'nonaktif'" />
+
+            <x-stat-card
+                label="Arsip"
+                :value="$totalTerhapus ?? 0"
+                icon="ph-fill ph-archive"
+                theme="slate"
+                :href="route('settings.external-warehouses.index', ['trashed' => 1, 'search' => request('search')])"
+                :active="!empty($showingTrashed)" />
         </div>
 
         <!-- Main Table Card -->
@@ -94,16 +99,20 @@
 
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
                     <a href="{{ route('settings.external-warehouses.index', array_filter(['search' => request('search')])) }}"
-                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ !request('status') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
+                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && !request('status') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
                         Semua ({{ $totalWarehouses }})
                     </a>
-                    <a href="{{ route('settings.external-warehouses.index', array_merge(request()->query(), ['status' => 'aktif'])) }}"
-                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ request('status') === 'aktif' ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
+                    <a href="{{ route('settings.external-warehouses.index', array_merge(request()->except('trashed'), ['status' => 'aktif'])) }}"
+                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('status') === 'aktif' ? 'bg-emerald-600 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
                         Aktif ({{ $totalAktif }})
                     </a>
-                    <a href="{{ route('settings.external-warehouses.index', array_merge(request()->query(), ['status' => 'nonaktif'])) }}"
-                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ request('status') === 'nonaktif' ? 'bg-red-500 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
+                    <a href="{{ route('settings.external-warehouses.index', array_merge(request()->except('trashed'), ['status' => 'nonaktif'])) }}"
+                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('status') === 'nonaktif' ? 'bg-red-500 text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
                         Nonaktif ({{ $totalNonaktif }})
+                    </a>
+                    <a href="{{ route('settings.external-warehouses.index', ['trashed' => 1, 'search' => request('search')]) }}"
+                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ !empty($showingTrashed) ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
+                        Arsip ({{ $totalTerhapus ?? 0 }})
                     </a>
                 </div>
             </form>
@@ -183,37 +192,46 @@
                                     </form>
                                 </td>
                                 <td class="py-3.5 px-4 text-right">
-                                    <div class="flex items-center justify-end gap-1.5">
-                                        <!-- Tombol Edit -->
-                                        <button type="button"
-                                                @click="openEdit(
-                                                    '{{ $wh->id }}',
-                                                    '{{ addslashes($wh->nama) }}',
-                                                    '{{ addslashes($wh->kode ?? '') }}',
-                                                    '{{ addslashes($wh->alamat ?? '') }}',
-                                                    '{{ addslashes($wh->pic_nama ?? '') }}',
-                                                    '{{ addslashes($wh->pic_kontak ?? '') }}',
-                                                    '{{ $wh->status }}',
-                                                    '{{ addslashes($wh->catatan ?? '') }}',
-                                                    '{{ route('settings.external-warehouses.update', $wh->id) }}'
-                                                )"
-                                                class="p-1.5 rounded-lg text-spv-blue hover:bg-blue-50 transition-colors"
-                                                title="Edit data warehouse">
-                                            <i class="ph-bold ph-pencil-simple text-base"></i>
-                                        </button>
+                                    @if(!empty($showingTrashed))
+                                        <form action="{{ route('settings.external-warehouses.restore', $wh->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold">
+                                                <i class="ph-bold ph-arrow-counter-clockwise"></i> Pulihkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <!-- Tombol Edit -->
+                                            <button type="button"
+                                                    @click="openEdit(
+                                                        '{{ $wh->id }}',
+                                                        '{{ addslashes($wh->nama) }}',
+                                                        '{{ addslashes($wh->kode ?? '') }}',
+                                                        '{{ addslashes($wh->alamat ?? '') }}',
+                                                        '{{ addslashes($wh->pic_nama ?? '') }}',
+                                                        '{{ addslashes($wh->pic_kontak ?? '') }}',
+                                                        '{{ $wh->status }}',
+                                                        '{{ addslashes($wh->catatan ?? '') }}',
+                                                        '{{ route('settings.external-warehouses.update', $wh->id) }}'
+                                                    )"
+                                                    class="p-1.5 rounded-lg text-spv-blue hover:bg-blue-50 transition-colors"
+                                                    title="Edit data warehouse">
+                                                <i class="ph-bold ph-pencil-simple text-base"></i>
+                                            </button>
 
-                                        <!-- Tombol Hapus -->
-                                        <button type="button"
-                                                @click="openDelete(
-                                                    '{{ $wh->id }}',
-                                                    '{{ addslashes($wh->nama) }}',
-                                                    '{{ route('settings.external-warehouses.destroy', $wh->id) }}'
-                                                )"
-                                                class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
-                                                title="Hapus warehouse">
-                                            <i class="ph-bold ph-trash text-base"></i>
-                                        </button>
-                                    </div>
+                                            <!-- Tombol Hapus -->
+                                            <button type="button"
+                                                    @click="openDelete(
+                                                        '{{ $wh->id }}',
+                                                        '{{ addslashes($wh->nama) }}',
+                                                        '{{ route('settings.external-warehouses.destroy', $wh->id) }}'
+                                                    )"
+                                                    class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors"
+                                                    title="Arsipkan warehouse (Soft Delete)">
+                                                <i class="ph-bold ph-trash text-base"></i>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -517,6 +535,14 @@
                 </div>
             </div>
         </div>
+
+        <x-master-import-modal
+            openVar="importModalOpen"
+            title="Master Warehouse Eksternal"
+            :columns="\App\Http\Controllers\ExternalWarehouseController::excelColumns()"
+            :templateUrl="route('settings.external-warehouses.template')"
+            :exportUrl="route('settings.external-warehouses.export-excel')"
+            :importUrl="route('settings.external-warehouses.import-excel')" />
 
     </div>
 

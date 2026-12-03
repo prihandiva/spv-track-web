@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\SopPhotoPoint;
+use App\Services\MasterExcelService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 class SopSettingController extends Controller
 {
@@ -15,7 +17,10 @@ class SopSettingController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = SopPhotoPoint::withCount('evidenceItems')->ordered();
+        $showingTrashed = $request->boolean('trashed');
+        $query = ($showingTrashed ? SopPhotoPoint::onlyTrashed() : SopPhotoPoint::query())
+            ->withCount('evidenceItems')
+            ->ordered();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -53,6 +58,7 @@ class SopSettingController extends Controller
         $totalAiBarcode = SopPhotoPoint::where('perlu_deteksi_barcode', true)->count();
 
         $maxUrutan = (int) SopPhotoPoint::max('urutan');
+        $totalTerhapus = SopPhotoPoint::onlyTrashed()->count();
 
         return view('settings.sop.index', compact(
             'points',
@@ -64,6 +70,8 @@ class SopSettingController extends Controller
             'totalOcr',
             'totalAiPerson',
             'totalAiBarcode',
+            'totalTerhapus',
+            'showingTrashed',
             'maxUrutan'
         ));
     }
@@ -209,23 +217,128 @@ class SopSettingController extends Controller
     }
 
     /**
-     * Remove the specified SOP point.
+     * Soft delete the specified SOP point (historical evidence stays intact via withTrashed).
      */
     public function destroy(SopPhotoPoint $sopPhotoPoint): RedirectResponse
     {
-        $evidenceCount = $sopPhotoPoint->evidenceItems()->count();
-
-        if ($evidenceCount > 0) {
-            return redirect()->route('settings.sop.index')
-                ->with('error', "Titik SOP ini tidak dapat dihapus karena sudah memiliki {$evidenceCount} bukti foto staging tersimpan. Anda dapat mengubah statusnya menjadi tidak wajib jika tidak lagi diperlukan.");
-        }
-
         $nama = $sopPhotoPoint->nama_titik;
         $urutan = $sopPhotoPoint->urutan;
         $sopPhotoPoint->delete();
 
         return redirect()->route('settings.sop.index')
-            ->with('success', "Titik SOP #{$urutan} ({$nama}) berhasil dihapus dari database.");
+            ->with('success', "Titik SOP #{$urutan} ({$nama}) berhasil diarsipkan (soft delete).");
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $point = SopPhotoPoint::onlyTrashed()->findOrFail($id);
+        $point->restore();
+
+        return redirect()->route('settings.sop.index')
+            ->with('success', "Titik SOP #{$point->urutan} ({$point->nama_titik}) berhasil dipulihkan dari arsip.");
+    }
+
+    public static function excelColumns(): array
+    {
+        return [
+            'urutan' => 'Urutan',
+            'nama_titik' => 'Nama Titik',
+            'deskripsi' => 'Deskripsi',
+            'jenis_pengiriman' => 'Jenis Pengiriman',
+            'tipe_item' => 'Tipe Item',
+            'wajib' => 'Wajib',
+        ];
+    }
+
+    public function downloadTemplate(Request $request, MasterExcelService $excel)
+    {
+        if ($request->input('format') === 'csv') {
+            return $excel->downloadTemplateCsv('Template_Master_SOP', self::excelColumns());
+        }
+
+        return $excel->downloadTemplateXlsx('Template_Master_SOP', self::excelColumns());
+    }
+
+    public function exportExcel(MasterExcelService $excel)
+    {
+        $rows = SopPhotoPoint::ordered()->get()->map(fn (SopPhotoPoint $p) => [
+            'urutan' => (string) $p->urutan,
+            'nama_titik' => $p->nama_titik,
+            'deskripsi' => $p->deskripsi ?? '',
+            'jenis_pengiriman' => $p->jenis_pengiriman,
+            'tipe_item' => $p->tipe_item,
+            'wajib' => $p->wajib ? 'ya' : 'tidak',
+        ]);
+
+        return $excel->downloadDataXlsx('Master_SOP_'.now('Asia/Jakarta')->format('Ymd'), self::excelColumns(), $rows);
+    }
+
+    public function importExcel(Request $request, MasterExcelService $excel): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
+        ]);
+
+        try {
+            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['urutan', 'nama_titik']);
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updateExisting = $request->boolean('update_existing', true);
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($parsed['rows'] as $row) {
+            $urutan = is_numeric($row['urutan'] ?? '') ? (int) $row['urutan'] : 0;
+            $namaTitik = trim((string) ($row['nama_titik'] ?? ''));
+            if ($urutan <= 0 || $namaTitik === '') {
+                $skipped++;
+                continue;
+            }
+
+            $jenis = strtolower(trim((string) ($row['jenis_pengiriman'] ?? 'both')));
+            if (! in_array($jenis, ['both', 'export', 'lokal'], true)) {
+                $jenis = 'both';
+            }
+
+            $tipe = strtolower(trim((string) ($row['tipe_item'] ?? 'foto')));
+            if (! in_array($tipe, ['foto', 'dokumen', 'video'], true)) {
+                $tipe = 'foto';
+            }
+
+            $wajibRaw = strtolower(trim((string) ($row['wajib'] ?? 'ya')));
+            $wajib = ! in_array($wajibRaw, ['0', 'false', 'tidak', 'no', 'opsional'], true);
+
+            $payload = [
+                'urutan' => $urutan,
+                'nama_titik' => $namaTitik,
+                'deskripsi' => trim((string) ($row['deskripsi'] ?? '')) ?: null,
+                'jenis_pengiriman' => $jenis,
+                'tipe_item' => $tipe,
+                'wajib' => $wajib,
+            ];
+
+            $existing = SopPhotoPoint::withTrashed()->where('urutan', $urutan)->first();
+            if ($existing) {
+                if (! $updateExisting && ! $existing->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update($payload);
+                $updated++;
+            } else {
+                SopPhotoPoint::create($payload);
+                $created++;
+            }
+        }
+
+        return redirect()->route('settings.sop.index')
+            ->with('success', "Import Master SOP selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
     }
 
     /**
@@ -236,10 +349,15 @@ class SopSettingController extends Controller
         $defaultPoints = SopPhotoPoint::defaultPoints();
 
         foreach ($defaultPoints as $item) {
-            SopPhotoPoint::updateOrCreate(
-                ['urutan' => $item['urutan']],
-                $item
-            );
+            $existing = SopPhotoPoint::withTrashed()->where('urutan', $item['urutan'])->first();
+            if ($existing) {
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update($item);
+            } else {
+                SopPhotoPoint::create($item);
+            }
         }
 
         return redirect()->route('settings.sop.index')

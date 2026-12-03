@@ -1,17 +1,21 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmklController;
 use App\Http\Controllers\ExternalWarehouseController;
 use App\Http\Controllers\FieldAppController;
 use App\Http\Controllers\GatePassController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\PicklistController;
 use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\SodiumInspectionController;
+use App\Http\Controllers\TruckChecklistController;
 use App\Http\Controllers\SopSettingController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\UserController;
@@ -26,6 +30,9 @@ Route::middleware('guest')->group(function () {
 
 // Logout Route (POST & GET fallback)
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Public Gate Pass QR Verification (untuk Security / Eksternal tanpa login)
+Route::get('/verify/gate-pass/{token}', [GatePassController::class, 'verify'])->name('gate-pass.verify');
 
 // Protected Routes (Session Required)
 Route::middleware('auth')->group(function () {
@@ -65,6 +72,10 @@ Route::middleware('auth')->group(function () {
 
     // 3b. Petugas Lapangan / Karyawan (Hanya Superadmin)
     Route::middleware('role:superadmin')->group(function () {
+        Route::get('/karyawan/template', [KaryawanController::class, 'downloadTemplate'])->name('karyawan.template');
+        Route::get('/karyawan/export-excel', [KaryawanController::class, 'exportExcel'])->name('karyawan.export-excel');
+        Route::post('/karyawan/import-excel', [KaryawanController::class, 'importExcel'])->name('karyawan.import-excel');
+        Route::post('/karyawan/{id}/restore', [KaryawanController::class, 'restore'])->name('karyawan.restore')->whereNumber('id');
         Route::patch('/karyawan/{karyawan}/toggle-status', [KaryawanController::class, 'toggleStatus'])->name('karyawan.toggle-status');
         Route::resource('karyawan', KaryawanController::class);
     });
@@ -72,6 +83,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show')->whereNumber('shipment');
     Route::get('/shipments/{shipment}/evidence/{evidence}', [ShipmentController::class, 'serveEvidence'])->name('shipments.evidence.show')->whereNumber('shipment')->whereNumber('evidence');
     Route::delete('/shipments/{shipment}', [ShipmentController::class, 'destroy'])->name('shipments.destroy')->whereNumber('shipment')->middleware('role:superadmin');
+    Route::post('/shipments/{id}/restore', [ShipmentController::class, 'restore'])->name('shipments.restore')->whereNumber('id')->middleware('role:superadmin');
 
     // 4. Create & Edit Shipment (Form Staging Input)
     Route::middleware('role:operator,superadmin')->group(function () {
@@ -113,12 +125,33 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{shipment}/sodium-picking-inspection/print', [SodiumInspectionController::class, 'printPicking'])->name('shipments.sodium-picking-inspection.print');
     Route::get('/shipments/{shipment}/sodium-picking-inspection/pdf', [SodiumInspectionController::class, 'downloadPickingPdf'])->name('shipments.sodium-picking-inspection.pdf');
 
+    // 5d. Form Khusus Komoditas Yarn & Sliver (Picklist Allocation)
+    Route::get('/field-app/{shipment}/yarn-picklist', [PicklistController::class, 'editYarn'])->name('field-app.yarn-picklist');
+    Route::post('/field-app/{shipment}/yarn-picklist', [PicklistController::class, 'saveYarn'])->name('field-app.yarn-picklist.save');
+    Route::get('/shipments/{shipment}/yarn-picklist/print', [PicklistController::class, 'printYarn'])->name('shipments.yarn-picklist.print');
+    Route::get('/shipments/{shipment}/yarn-picklist/pdf', [PicklistController::class, 'downloadYarnPdf'])->name('shipments.yarn-picklist.pdf');
+
+    Route::get('/field-app/{shipment}/sliver-picklist', [PicklistController::class, 'editSliver'])->name('field-app.sliver-picklist');
+    Route::post('/field-app/{shipment}/sliver-picklist', [PicklistController::class, 'saveSliver'])->name('field-app.sliver-picklist.save');
+    Route::get('/shipments/{shipment}/sliver-picklist/print', [PicklistController::class, 'printSliver'])->name('shipments.sliver-picklist.print');
+    Route::get('/shipments/{shipment}/sliver-picklist/pdf', [PicklistController::class, 'downloadSliverPdf'])->name('shipments.sliver-picklist.pdf');
+
+    // 5e. Truck Check List (Fiber Lokal Non-Kontainer)
+    Route::get('/field-app/{shipment}/truck-checklist', [TruckChecklistController::class, 'edit'])->name('field-app.truck-checklist');
+    Route::post('/field-app/{shipment}/truck-checklist', [TruckChecklistController::class, 'save'])->name('field-app.truck-checklist.save');
+    Route::get('/shipments/{shipment}/truck-checklist/print', [TruckChecklistController::class, 'print'])->name('shipments.truck-checklist.print');
+    Route::get('/shipments/{shipment}/truck-checklist/pdf', [TruckChecklistController::class, 'downloadPdf'])->name('shipments.truck-checklist.pdf');
+
     // 6. Pengaturan & Master Data (HANYA SUPERADMIN)
     Route::prefix('pengaturan')->name('settings.')->middleware('role:superadmin')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
 
         // Pengguna (User Management)
         Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+        Route::get('/pengguna/template', [UserController::class, 'downloadTemplate'])->name('users.template');
+        Route::get('/pengguna/export-excel', [UserController::class, 'exportExcel'])->name('users.export-excel');
+        Route::post('/pengguna/import-excel', [UserController::class, 'importExcel'])->name('users.import-excel');
+        Route::post('/pengguna/{id}/restore', [UserController::class, 'restore'])->name('users.restore')->whereNumber('id');
         Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
         Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
@@ -128,6 +161,10 @@ Route::middleware('auth')->group(function () {
 
         // Master SOP 27 Titik
         Route::get('/sop', [SopSettingController::class, 'index'])->name('sop.index');
+        Route::get('/sop/template', [SopSettingController::class, 'downloadTemplate'])->name('sop.template');
+        Route::get('/sop/export-excel', [SopSettingController::class, 'exportExcel'])->name('sop.export-excel');
+        Route::post('/sop/import-excel', [SopSettingController::class, 'importExcel'])->name('sop.import-excel');
+        Route::post('/sop/{id}/restore', [SopSettingController::class, 'restore'])->name('sop.restore')->whereNumber('id');
         Route::post('/sop', [SopSettingController::class, 'store'])->name('sop.store');
         Route::put('/sop/{sopPhotoPoint}', [SopSettingController::class, 'update'])->name('sop.update');
         Route::patch('/sop/{sopPhotoPoint}/toggle', [SopSettingController::class, 'toggle'])->name('sop.toggle');
@@ -135,7 +172,33 @@ Route::middleware('auth')->group(function () {
         Route::delete('/sop/{sopPhotoPoint}', [SopSettingController::class, 'destroy'])->name('sop.destroy');
         Route::post('/sop/reset-defaults', [SopSettingController::class, 'resetDefaults'])->name('sop.reset-defaults');
 
-        // Master Warehouse Eksternal (Hanya aksi yang digunakan di view modal: index, store, update, destroy, toggle-status)
+        // Master Customer (Tujuan Pengiriman)
+        Route::get('/customer/template', [CustomerController::class, 'downloadTemplate'])->name('customers.template');
+        Route::get('/customer/export-excel', [CustomerController::class, 'exportExcel'])->name('customers.export-excel');
+        Route::post('/customer/import-excel', [CustomerController::class, 'importExcel'])->name('customers.import-excel');
+        Route::post('/customer/{id}/restore', [CustomerController::class, 'restore'])->name('customers.restore')->whereNumber('id');
+        Route::patch('/customer/{customer}/toggle-status', [CustomerController::class, 'toggleStatus'])->name('customers.toggle-status');
+        Route::resource('customer', CustomerController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->names('customers')
+            ->parameters(['customer' => 'customer']);
+
+        // Master EMKL (Agen Forwarding)
+        Route::get('/emkl/template', [EmklController::class, 'downloadTemplate'])->name('emkl.template');
+        Route::get('/emkl/export-excel', [EmklController::class, 'exportExcel'])->name('emkl.export-excel');
+        Route::post('/emkl/import-excel', [EmklController::class, 'importExcel'])->name('emkl.import-excel');
+        Route::post('/emkl/{id}/restore', [EmklController::class, 'restore'])->name('emkl.restore')->whereNumber('id');
+        Route::patch('/emkl/{emkl}/toggle-status', [EmklController::class, 'toggleStatus'])->name('emkl.toggle-status');
+        Route::resource('emkl', EmklController::class)
+            ->only(['index', 'store', 'update', 'destroy'])
+            ->names('emkl')
+            ->parameters(['emkl' => 'emkl']);
+
+        // Master Warehouse Eksternal
+        Route::get('/warehouse-eksternal/template', [ExternalWarehouseController::class, 'downloadTemplate'])->name('external-warehouses.template');
+        Route::get('/warehouse-eksternal/export-excel', [ExternalWarehouseController::class, 'exportExcel'])->name('external-warehouses.export-excel');
+        Route::post('/warehouse-eksternal/import-excel', [ExternalWarehouseController::class, 'importExcel'])->name('external-warehouses.import-excel');
+        Route::post('/warehouse-eksternal/{id}/restore', [ExternalWarehouseController::class, 'restore'])->name('external-warehouses.restore')->whereNumber('id');
         Route::patch('/warehouse-eksternal/{externalWarehouse}/toggle-status', [ExternalWarehouseController::class, 'toggleStatus'])->name('external-warehouses.toggle-status');
         Route::resource('warehouse-eksternal', ExternalWarehouseController::class)
             ->only(['index', 'store', 'update', 'destroy'])
@@ -143,6 +206,10 @@ Route::middleware('auth')->group(function () {
             ->parameters(['warehouse-eksternal' => 'externalWarehouse']);
 
         // Master Varian & Spesifikasi Produk (Fiber, Sodium, Yarn, Sliver)
+        Route::get('/varian-produk/template', [ProductVariantController::class, 'downloadTemplate'])->name('product-variants.template');
+        Route::get('/varian-produk/export-excel', [ProductVariantController::class, 'exportExcel'])->name('product-variants.export-excel');
+        Route::post('/varian-produk/import-excel', [ProductVariantController::class, 'importExcel'])->name('product-variants.import-excel');
+        Route::post('/varian-produk/{id}/restore', [ProductVariantController::class, 'restore'])->name('product-variants.restore')->whereNumber('id');
         Route::patch('/varian-produk/{productVariant}/toggle-status', [ProductVariantController::class, 'toggleStatus'])->name('product-variants.toggle-status');
         Route::resource('varian-produk', ProductVariantController::class)
             ->only(['index', 'store', 'update', 'destroy'])

@@ -38,6 +38,20 @@
             <span>Master Varian Produk</span>
         </a>
 
+        <!-- Master Customer -->
+        <a href="{{ route('settings.customers.index') }}"
+           class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'customers' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">
+            <i class="ph-bold ph-users-three text-base"></i>
+            <span>Master Customer</span>
+        </a>
+
+        <!-- Master EMKL -->
+        <a href="{{ route('settings.emkl.index') }}"
+           class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'emkl' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">
+            <i class="ph-bold ph-buildings text-base"></i>
+            <span>Master EMKL</span>
+        </a>
+
         <!-- Parameter Sistem -->
         <a href="{{ route('settings.system.index') }}"
            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'system' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">

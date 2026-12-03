@@ -4,10 +4,14 @@
         createModalOpen: false,
         editModalOpen: false,
         deleteModalOpen: false,
-        editUser: { id: '', nama_warehouse: '', email: '', role: 'operator', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
+        importModalOpen: false,
+        showCreatePassword: false,
+        showEditPassword: false,
+        editUser: { id: '', nama_warehouse: '', username: '', email: '', role: 'operator', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
         deleteUser: { id: '', nama_warehouse: '', email: '', role: '', deleteUrl: '' },
-        openEdit(id, nama_warehouse, email, role, posisi, departemen, nomor_karyawan, updateUrl) {
-            this.editUser = { id, nama_warehouse, email, role, posisi, departemen, nomor_karyawan, updateUrl };
+        openEdit(id, nama_warehouse, username, email, role, posisi, departemen, nomor_karyawan, updateUrl) {
+            this.showEditPassword = false;
+            this.editUser = { id, nama_warehouse, username, email, role, posisi, departemen, nomor_karyawan, updateUrl };
             this.editModalOpen = true;
         },
         openDelete(id, nama_warehouse, email, role, deleteUrl) {
@@ -23,9 +27,14 @@
                     <h1 class="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Manajemen Pengguna</h1>
                     <p class="text-xs text-gray-500 mt-1">Kelola data akun login warehouse, kredensial pengguna, dan penetapan role hak akses.</p>
                 </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <button type="button" @click="importModalOpen = true"
+                            class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(5,158,61,0.25)] transition-all flex-1 sm:flex-none">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                        Template &amp; Import Excel
+                    </button>
                     <button type="button" @click="createModalOpen = true"
-                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
+                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all flex-1 sm:flex-none">
                         <i class="ph-bold ph-user-plus text-base"></i>
                         Tambah Pengguna
                     </button>
@@ -36,51 +45,39 @@
         <!-- Navigation Tabs -->
         @include('settings.tabs', ['active' => 'users'])
 
-        <!-- Metric Stat Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <!-- Total Pengguna -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #285491, #3568b0); color: white;">
-                    <i class="ph-fill ph-users text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Total Pengguna</p>
-                    <p class="text-xl font-extrabold text-gray-800 mt-0.5">{{ $totalUsers }}</p>
-                </div>
-            </div>
+        <!-- Metric Stat Cards (Clickable Filter) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <x-stat-card
+                label="Total Pengguna"
+                :value="$totalUsers"
+                icon="ph-fill ph-users"
+                theme="blue"
+                :href="route('settings.users.index', array_filter(['search' => request('search')]))"
+                :active="empty($showingTrashed) && !request('role')" />
 
-            <!-- Superadmin -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white;">
-                    <i class="ph-fill ph-crown text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Superadmin</p>
-                    <p class="text-xl font-extrabold text-purple-600 mt-0.5">{{ $totalSuperadmin }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Superadmin"
+                :value="$totalSuperadmin"
+                icon="ph-fill ph-crown"
+                theme="purple"
+                :href="route('settings.users.index', array_filter(['role' => 'superadmin', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'superadmin'" />
 
-            <!-- Admin Warehouse -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #0d5950, #285491); color: white;">
-                    <i class="ph-fill ph-shield-check text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Admin</p>
-                    <p class="text-xl font-extrabold text-spv-blue mt-0.5">{{ $totalAdmin }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Admin"
+                :value="$totalAdmin"
+                icon="ph-fill ph-shield-check"
+                theme="teal"
+                :href="route('settings.users.index', array_filter(['role' => 'admin', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'admin'" />
 
-            <!-- Operator Lapangan -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #059e3d, #63c384); color: white;">
-                    <i class="ph-fill ph-hard-hat text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Operator</p>
-                    <p class="text-xl font-extrabold text-emerald-600 mt-0.5">{{ $totalOperator }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Operator"
+                :value="$totalOperator"
+                icon="ph-fill ph-hard-hat"
+                theme="emerald"
+                :href="route('settings.users.index', array_filter(['role' => 'operator', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'operator'" />
         </div>
 
         <!-- Main User Table Card -->
@@ -108,8 +105,12 @@
                         Admin ({{ $totalAdmin }})
                     </a>
                     <a href="{{ route('settings.users.index', array_filter(['role' => 'operator', 'search' => request('search')])) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ request('role') === 'operator' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
+                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'operator' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
                         Operator ({{ $totalOperator }})
+                    </a>
+                    <a href="{{ route('settings.users.index', ['trashed' => 1, 'search' => request('search')]) }}"
+                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ !empty($showingTrashed) ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
+                        Arsip ({{ $totalTerhapus ?? 0 }})
                     </a>
                 </div>
             </form>
@@ -189,21 +190,30 @@
 
                                 <!-- Aksi -->
                                 <td class="py-2.5 px-3.5 text-right whitespace-nowrap">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <button type="button"
-                                                @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
-                                                class="p-1 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
-                                                title="Edit Pengguna">
-                                            <i class="ph-bold ph-pencil-simple text-sm"></i>
-                                        </button>
+                                    @if(!empty($showingTrashed))
+                                        <form action="{{ route('settings.users.restore', $user->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold">
+                                                <i class="ph-bold ph-arrow-counter-clockwise"></i> Pulihkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="flex items-center justify-end gap-1">
+                                            <button type="button"
+                                                    @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
+                                                    class="p-1 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
+                                                    title="Edit Pengguna">
+                                                <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                            </button>
 
-                                        <button type="button"
-                                                @click="openDelete('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.destroy', $user) }}')"
-                                                class="p-1 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
-                                                title="Hapus Pengguna">
-                                            <i class="ph-bold ph-trash text-sm"></i>
-                                        </button>
-                                    </div>
+                                            <button type="button"
+                                                    @click="openDelete('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.destroy', $user) }}')"
+                                                    class="p-1 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                                                    title="Arsipkan Pengguna (Soft Delete)">
+                                                <i class="ph-bold ph-trash text-sm"></i>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -278,7 +288,7 @@
 
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button"
-                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
+                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-spv-blue bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all flex items-center gap-1">
                                     <i class="ph-bold ph-pencil-simple text-xs"></i>
                                     <span>Edit</span>
@@ -352,16 +362,31 @@
                                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                                 </div>
 
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
-                                    <input type="email" name="email" required placeholder="contoh: user@spvtrack.com"
-                                           class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Username (Login) <span class="text-gray-400 font-normal">(Opsional)</span></label>
+                                        <input type="text" name="username" autocomplete="off" placeholder="contoh: budi.santoso"
+                                               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono no-uppercase focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
+                                        <input type="email" name="email" autocomplete="off" required placeholder="contoh: user@spvtrack.com"
+                                               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                    </div>
                                 </div>
 
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">Kata Sandi (Password) <span class="text-red-500">*</span></label>
-                                    <input type="password" name="password" required minlength="6" placeholder="Minimal 6 karakter"
-                                           class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                    <div class="relative">
+                                        <input :type="showCreatePassword ? 'text' : 'password'" name="password" autocomplete="new-password" required minlength="6" placeholder="Minimal 6 karakter"
+                                               class="w-full pl-3.5 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs no-uppercase focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        <button type="button"
+                                                @click="showCreatePassword = !showCreatePassword"
+                                                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-spv-blue transition-colors"
+                                                :title="showCreatePassword ? 'Sembunyikan password' : 'Lihat password'">
+                                            <i class="ph-bold text-base" :class="showCreatePassword ? 'ph-eye-slash' : 'ph-eye'"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div>
@@ -452,18 +477,33 @@
                                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                                 </div>
 
-                                <div>
-                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
-                                    <input type="email" name="email" x-model="editUser.email" required
-                                           class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Username (Login)</label>
+                                        <input type="text" name="username" x-model="editUser.username" placeholder="contoh: budi.santoso"
+                                               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono no-uppercase focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Alamat Email <span class="text-red-500">*</span></label>
+                                        <input type="email" name="email" x-model="editUser.email" required
+                                               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                    </div>
                                 </div>
 
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">
                                         Kata Sandi Baru <span class="text-gray-400 font-normal">(Kosongkan jika tidak ingin mengubah)</span>
                                     </label>
-                                    <input type="password" name="password" minlength="6" placeholder="Biarkan kosong jika tetap"
-                                           class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                    <div class="relative">
+                                        <input :type="showEditPassword ? 'text' : 'password'" name="password" autocomplete="new-password" minlength="6" placeholder="Biarkan kosong jika tetap"
+                                               class="w-full pl-3.5 pr-10 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs no-uppercase focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        <button type="button"
+                                                @click="showEditPassword = !showEditPassword"
+                                                class="absolute inset-y-0 right-0 px-3 flex items-center text-gray-400 hover:text-spv-blue transition-colors"
+                                                :title="showEditPassword ? 'Sembunyikan password' : 'Lihat password'">
+                                            <i class="ph-bold text-base" :class="showEditPassword ? 'ph-eye-slash' : 'ph-eye'"></i>
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div>
@@ -560,6 +600,15 @@
                 </div>
             </div>
         </div>
+
+        <x-master-import-modal
+            openVar="importModalOpen"
+            title="Master Pengguna"
+            :columns="\App\Http\Controllers\UserController::excelColumns()"
+            :templateUrl="route('settings.users.template')"
+            :exportUrl="route('settings.users.export-excel')"
+            :importUrl="route('settings.users.import-excel')"
+            notes="Kolom <strong>Role</strong>: <code>operator</code>, <code>admin</code>, atau <code>superadmin</code>. Untuk pengguna baru, <strong>Password</strong> minimal 6 karakter." />
 
     </div>
 

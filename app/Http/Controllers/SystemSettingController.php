@@ -37,6 +37,12 @@ class SystemSettingController extends Controller
             'gate_pass_sodium_prefix' => ['nullable', 'string', 'max:10'],
             'gate_pass_sodium_next_number' => ['nullable', 'integer', 'min:1'],
             'gate_pass_sodium_digits' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'gate_pass_yarn_prefix' => ['nullable', 'string', 'max:10'],
+            'gate_pass_yarn_next_number' => ['nullable', 'integer', 'min:1'],
+            'gate_pass_yarn_digits' => ['nullable', 'integer', 'min:1', 'max:10'],
+            'gate_pass_sliver_prefix' => ['nullable', 'string', 'max:10'],
+            'gate_pass_sliver_next_number' => ['nullable', 'integer', 'min:1'],
+            'gate_pass_sliver_digits' => ['nullable', 'integer', 'min:1', 'max:10'],
         ], [
             'app_name.required' => 'Nama aplikasi wajib diisi.',
             'company_name.required' => 'Nama perusahaan wajib diisi.',
@@ -60,11 +66,6 @@ class SystemSettingController extends Controller
         $products = array_values(array_filter(array_map('trim', explode(',', $validated['product_types']))));
         SystemSetting::set('product_types', $products);
 
-        // AI & OCR toggles
-        SystemSetting::set('ocr_auto_validation', $request->has('ocr_auto_validation') ? '1' : '0');
-        SystemSetting::set('ai_person_detection', $request->has('ai_person_detection') ? '1' : '0');
-        SystemSetting::set('ai_barcode_detection', $request->has('ai_barcode_detection') ? '1' : '0');
-
         // Evidence & Watermark
         SystemSetting::set('watermark_evidence', $request->has('watermark_evidence') ? '1' : '0');
 
@@ -72,23 +73,16 @@ class SystemSettingController extends Controller
         SystemSetting::set('zip_naming_format', $validated['zip_naming_format']);
 
         // Gate Pass serial number settings per commodity
-        if ($request->filled('gate_pass_fiber_prefix')) {
-            SystemSetting::set('gate_pass_fiber_prefix', strtoupper(trim($validated['gate_pass_fiber_prefix'])));
-        }
-        if ($request->filled('gate_pass_fiber_next_number')) {
-            SystemSetting::set('gate_pass_fiber_next_number', (int) $validated['gate_pass_fiber_next_number']);
-        }
-        if ($request->filled('gate_pass_fiber_digits')) {
-            SystemSetting::set('gate_pass_fiber_digits', (int) $validated['gate_pass_fiber_digits']);
-        }
-        if ($request->filled('gate_pass_sodium_prefix')) {
-            SystemSetting::set('gate_pass_sodium_prefix', strtoupper(trim($validated['gate_pass_sodium_prefix'])));
-        }
-        if ($request->filled('gate_pass_sodium_next_number')) {
-            SystemSetting::set('gate_pass_sodium_next_number', (int) $validated['gate_pass_sodium_next_number']);
-        }
-        if ($request->filled('gate_pass_sodium_digits')) {
-            SystemSetting::set('gate_pass_sodium_digits', (int) $validated['gate_pass_sodium_digits']);
+        foreach (['fiber', 'sodium', 'yarn', 'sliver'] as $gpCommodity) {
+            if ($request->filled("gate_pass_{$gpCommodity}_prefix")) {
+                SystemSetting::set("gate_pass_{$gpCommodity}_prefix", strtoupper(trim($validated["gate_pass_{$gpCommodity}_prefix"])));
+            }
+            if ($request->filled("gate_pass_{$gpCommodity}_next_number")) {
+                SystemSetting::set("gate_pass_{$gpCommodity}_next_number", (int) $validated["gate_pass_{$gpCommodity}_next_number"]);
+            }
+            if ($request->filled("gate_pass_{$gpCommodity}_digits")) {
+                SystemSetting::set("gate_pass_{$gpCommodity}_digits", (int) $validated["gate_pass_{$gpCommodity}_digits"]);
+            }
         }
 
         return redirect()->route('settings.system.index')

@@ -350,6 +350,27 @@
                         <span>Warehouse Eksternal</span>
                     </a>
 
+                    <a href="{{ route('settings.product-variants.index') }}"
+                       @click="sidebarOpen = false"
+                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all {{ request()->routeIs('settings.product-variants.*') ? 'text-white font-bold bg-white/20 shadow-sm' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                        <i class="ph-bold ph-tag text-sm shrink-0"></i>
+                        <span>Varian Produk</span>
+                    </a>
+
+                    <a href="{{ route('settings.customers.index') }}"
+                       @click="sidebarOpen = false"
+                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all {{ request()->routeIs('settings.customers.*') ? 'text-white font-bold bg-white/20 shadow-sm' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                        <i class="ph-bold ph-users-three text-sm shrink-0"></i>
+                        <span>Master Customer</span>
+                    </a>
+
+                    <a href="{{ route('settings.emkl.index') }}"
+                       @click="sidebarOpen = false"
+                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all {{ request()->routeIs('settings.emkl.*') ? 'text-white font-bold bg-white/20 shadow-sm' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                        <i class="ph-bold ph-buildings text-sm shrink-0"></i>
+                        <span>Master EMKL</span>
+                    </a>
+
                     <a href="{{ route('settings.system.index') }}"
                        @click="sidebarOpen = false"
                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all {{ request()->routeIs('settings.system.*') ? 'text-white font-bold bg-white/20 shadow-sm' : 'text-white/60 hover:text-white hover:bg-white/10' }}">

@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Helpers\FormatHelper;
 use App\Models\ExternalWarehouse;
 use App\Models\Shipment;
+use App\Services\MasterExcelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class ExternalWarehouseController extends Controller
 {
@@ -16,7 +19,8 @@ class ExternalWarehouseController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = ExternalWarehouse::latest();
+        $showingTrashed = $request->boolean('trashed');
+        $query = ($showingTrashed ? ExternalWarehouse::onlyTrashed() : ExternalWarehouse::query())->latest();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
@@ -27,7 +31,7 @@ class ExternalWarehouseController extends Controller
             });
         }
 
-        if ($status = $request->input('status')) {
+        if (! $showingTrashed && ($status = $request->input('status'))) {
             if (in_array($status, ['aktif', 'nonaktif'], true)) {
                 $query->where('status', $status);
             }
@@ -38,12 +42,15 @@ class ExternalWarehouseController extends Controller
         $totalWarehouses = ExternalWarehouse::count();
         $totalAktif = ExternalWarehouse::where('status', 'aktif')->count();
         $totalNonaktif = ExternalWarehouse::where('status', 'nonaktif')->count();
+        $totalTerhapus = ExternalWarehouse::onlyTrashed()->count();
 
         return view('settings.external-warehouses.index', compact(
             'warehouses',
             'totalWarehouses',
             'totalAktif',
-            'totalNonaktif'
+            'totalNonaktif',
+            'totalTerhapus',
+            'showingTrashed'
         ));
     }
 
@@ -57,7 +64,7 @@ class ExternalWarehouseController extends Controller
         }
 
         $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:external_warehouses,nama'],
+            'nama' => ['required', 'string', 'max:255', Rule::unique('external_warehouses', 'nama')->whereNull('deleted_at')],
             'kode' => ['nullable', 'string', 'max:50'],
             'alamat' => ['nullable', 'string'],
             'pic_nama' => ['nullable', 'string', 'max:150'],
@@ -87,7 +94,7 @@ class ExternalWarehouseController extends Controller
         }
 
         $validated = $request->validate([
-            'nama' => ['required', 'string', 'max:255', 'unique:external_warehouses,nama,'.$externalWarehouse->id],
+            'nama' => ['required', 'string', 'max:255', Rule::unique('external_warehouses', 'nama')->whereNull('deleted_at')->ignore($externalWarehouse->id)],
             'kode' => ['nullable', 'string', 'max:50'],
             'alamat' => ['nullable', 'string'],
             'pic_nama' => ['nullable', 'string', 'max:150'],
@@ -130,28 +137,116 @@ class ExternalWarehouseController extends Controller
     }
 
     /**
-     * Remove the specified external warehouse from storage.
+     * Soft delete the specified external warehouse (shipments.warehouse_lokasi string stays intact).
      */
     public function destroy(ExternalWarehouse $externalWarehouse): RedirectResponse
     {
         $nama = $externalWarehouse->nama;
-
-        // Cek apakah pernah digunakan pada shipment
-        $usageCount = Shipment::where('warehouse_type', 'external')
-            ->where('warehouse_lokasi', $nama)
-            ->count();
-
-        if ($usageCount > 0) {
-            // Jika ada shipment terkait, nonaktifkan alih-alih menghapus fisik untuk menjaga integritas data audit
-            $externalWarehouse->update(['status' => 'nonaktif']);
-
-            return redirect()->route('settings.external-warehouses.index')
-                ->with('success', "Warehouse Eksternal \"{$nama}\" sedang digunakan pada {$usageCount} riwayat shipment. Statusnya berhasil dialihkan menjadi NONAKTIF agar tidak mengganggu histori laporan.");
-        }
-
         $externalWarehouse->delete();
 
         return redirect()->route('settings.external-warehouses.index')
-            ->with('success', "Warehouse Eksternal \"{$nama}\" berhasil dihapus dari master data.");
+            ->with('success', "Warehouse Eksternal \"{$nama}\" berhasil diarsipkan (soft delete).");
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $warehouse = ExternalWarehouse::onlyTrashed()->findOrFail($id);
+        $warehouse->restore();
+
+        return redirect()->route('settings.external-warehouses.index')
+            ->with('success', "Warehouse Eksternal \"{$warehouse->nama}\" berhasil dipulihkan dari arsip.");
+    }
+
+    public static function excelColumns(): array
+    {
+        return [
+            'nama' => 'Nama',
+            'kode' => 'Kode',
+            'alamat' => 'Alamat',
+            'pic_nama' => 'PIC Nama',
+            'pic_kontak' => 'PIC Kontak',
+            'status' => 'Status',
+            'catatan' => 'Catatan',
+        ];
+    }
+
+    public function downloadTemplate(Request $request, MasterExcelService $excel)
+    {
+        if ($request->input('format') === 'csv') {
+            return $excel->downloadTemplateCsv('Template_Master_Warehouse_Eksternal', self::excelColumns());
+        }
+
+        return $excel->downloadTemplateXlsx('Template_Master_Warehouse_Eksternal', self::excelColumns());
+    }
+
+    public function exportExcel(MasterExcelService $excel)
+    {
+        $rows = ExternalWarehouse::orderBy('nama')->get()->map(fn (ExternalWarehouse $w) => [
+            'nama' => $w->nama,
+            'kode' => $w->kode ?? '',
+            'alamat' => $w->alamat ?? '',
+            'pic_nama' => $w->pic_nama ?? '',
+            'pic_kontak' => $w->pic_kontak ?? '',
+            'status' => $w->status ?: 'aktif',
+            'catatan' => $w->catatan ?? '',
+        ]);
+
+        return $excel->downloadDataXlsx('Master_Warehouse_Eksternal_'.now('Asia/Jakarta')->format('Ymd'), self::excelColumns(), $rows);
+    }
+
+    public function importExcel(Request $request, MasterExcelService $excel): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
+        ]);
+
+        try {
+            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['nama']);
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updateExisting = $request->boolean('update_existing', true);
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($parsed['rows'] as $row) {
+            $nama = FormatHelper::toUpper($row['nama'] ?? '');
+            if ($nama === '') {
+                $skipped++;
+                continue;
+            }
+
+            $status = strtolower(trim($row['status'] ?? 'aktif')) === 'nonaktif' ? 'nonaktif' : 'aktif';
+            $payload = [
+                'nama' => $nama,
+                'kode' => trim((string) ($row['kode'] ?? '')) ?: null,
+                'alamat' => trim((string) ($row['alamat'] ?? '')) ?: null,
+                'pic_nama' => trim((string) ($row['pic_nama'] ?? '')) ?: null,
+                'pic_kontak' => trim((string) ($row['pic_kontak'] ?? '')) ?: null,
+                'status' => $status,
+                'catatan' => trim((string) ($row['catatan'] ?? '')) ?: null,
+            ];
+
+            $existing = ExternalWarehouse::withTrashed()->where('nama', $nama)->first();
+            if ($existing) {
+                if (! $updateExisting && ! $existing->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update($payload);
+                $updated++;
+            } else {
+                ExternalWarehouse::create($payload);
+                $created++;
+            }
+        }
+
+        return redirect()->route('settings.external-warehouses.index')
+            ->with('success', "Import Warehouse Eksternal selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
     }
 }

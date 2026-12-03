@@ -101,53 +101,57 @@
         .info-table td {
             padding: 2px 4px;
             vertical-align: top;
+            word-wrap: break-word;
         }
         .check-box {
             display: inline-block;
-            width: 10px;
-            height: 10px;
-            border: 1px solid #000;
+            width: 8.5px;
+            height: 8.5px;
+            border: 1.2px solid #000;
+            color: #000000;
             margin-right: 2px;
             vertical-align: middle;
-            line-height: 9px;
+            line-height: 7.5px;
             text-align: center;
-            font-size: 7pt;
+            font-size: 6.5pt;
             font-weight: bold;
         }
         .table-bale {
             width: 100%;
             border-collapse: collapse;
-            font-size: 7pt;
+            font-size: 6.8pt;
+            line-height: 1.22;
             margin-bottom: 4px;
         }
         .table-bale th {
             border: 1px solid #000;
             background: #f3f4f6;
-            padding: 2px 3px;
+            padding: 3px 4px;
             text-align: center;
             font-weight: bold;
         }
         .table-bale td {
             border: 1px solid #000;
-            padding: 2px 3px;
+            padding: 1.8px 4px;
             vertical-align: middle;
         }
         .rule-note {
             font-size: 7pt;
             font-weight: bold;
             color: #00994d;
-            margin: 2px 0 4px 0;
+            margin: 2px 0 3px 0;
         }
         .grid-2col {
             width: 100%;
             border-collapse: collapse;
-            font-size: 7pt;
-            margin-bottom: 4px;
+            font-size: 6.7pt;
+            line-height: 1.28;
+            margin-bottom: 2px;
         }
         .grid-2col td {
             vertical-align: top;
             border: 1px solid #000;
-            padding: 3px 5px;
+            padding: 3.5px 6px;
         }
         .sign-line {
             border-bottom: 1px solid #000;
@@ -163,17 +167,20 @@
             font-size: 7.5pt;
             margin-top: 3px;
         }
+        .sheet { width: 100%; margin: 0; padding: 0; background: #fff; }
+        @if(!($isPdf ?? false))
         @media screen {
-            body { background: #f3f4f6; padding: 20px; }
+            body { background: #e2e8f0; padding: 20px; }
             .sheet {
                 background: #fff;
-                max-width: 210mm;
+                width: 210mm;
+                min-height: 297mm;
                 margin: 0 auto;
-                padding: 10mm 12mm;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                padding: 6mm 7mm;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.12);
             }
             .action-bar {
-                max-width: 210mm;
+                width: 210mm;
                 margin: 0 auto 12px auto;
                 display: flex;
                 justify-content: space-between;
@@ -192,9 +199,11 @@
             }
             .btn-primary { background: #00994d; color: #fff; border-color: #00994d; }
         }
+        @endif
         @media print {
+            body { background: #fff !important; }
             .action-bar { display: none !important; }
-            .sheet { padding: 0 !important; box-shadow: none !important; }
+            .sheet { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
         }
     </style>
 </head>
@@ -265,17 +274,21 @@
                 </td>
                 <td style="width: 50%;">
                     &bull; Nomor Kontainer / Truk Lokal : <strong>{{ $inspection?->nomor_kontainer_truk ?: ($shipment->nomor_container_atau_plat ?: ($shipment->plat_nomor ?? '-')) }}</strong><br>
-                    &bull; Jenis Bale (&#10003;) : 
-                    <span class="check-box">{!! in_array('tx_ecovero', $jBale) ? '&#10003;' : '&nbsp;' !!}</span> TX ECOVERO™ &nbsp;
-                    <span class="check-box">{!! in_array('tx_non_ecovero', $jBale) ? '&#10003;' : '&nbsp;' !!}</span> TX Non-ECOVERO™ &nbsp;
-                    <span class="check-box">{!! in_array('nw', $jBale) ? '&#10003;' : '&nbsp;' !!}</span> NW<br>
-                    &bull; Jenis Sticker (&#10003;) : 
-                    <span class="check-box">{!! in_array('tanpa_label', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> Tanpa Sticker &nbsp;
-                    <span class="check-box">{!! in_array('fsc', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> FSC &nbsp;
-                    <span class="check-box">{!! in_array('isi', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> ISI &nbsp;
-                    <span class="check-box">{!! in_array('n', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> N &nbsp;
-                    <span class="check-box">{!! in_array('o', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> O &nbsp;
-                    <span class="check-box">{!! in_array('a', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> A
+                    &bull; Jenis Bale (&#10004;) :
+                    <span style="font-weight: bold; color: #000; font-size: 6.8pt;">
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box">{!! in_array('tx_ecovero', $jBale) ? '&#10004;' : '&nbsp;' !!}</span> TX ECOVERO™</span>
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box">{!! in_array('tx_non_ecovero', $jBale) ? '&#10004;' : '&nbsp;' !!}</span> TX Non-ECOVERO™</span>
+                        <span style="white-space: nowrap;"><span class="check-box">{!! in_array('nw', $jBale) ? '&#10004;' : '&nbsp;' !!}</span> NW</span>
+                    </span><br>
+                    &bull; Jenis Sticker (&#10004;) :
+                    <span style="font-weight: bold; color: #000; font-size: 6.8pt;">
+                        <span style="white-space: nowrap; margin-right: 3px;"><span class="check-box">{!! in_array('tanpa_label', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> Tanpa Sticker</span>
+                        <span style="white-space: nowrap; margin-right: 3px;"><span class="check-box">{!! in_array('fsc', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> FSC</span>
+                        <span style="white-space: nowrap; margin-right: 3px;"><span class="check-box">{!! in_array('isi', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> ISI</span>
+                        <span style="white-space: nowrap; margin-right: 3px;"><span class="check-box">{!! in_array('n', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> N</span>
+                        <span style="white-space: nowrap; margin-right: 3px;"><span class="check-box">{!! in_array('o', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> O</span>
+                        <span style="white-space: nowrap;"><span class="check-box">{!! in_array('a', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> A</span>
+                    </span>
                 </td>
             </tr>
         </table>
@@ -289,14 +302,14 @@
         <table class="table-bale">
             <thead>
                 <tr>
-                    <th style="width: 18px;">No</th>
-                    <th style="width: 130px; text-align: left;">Jenis Ketidaksesuaian</th>
-                    <th style="width: 22px;">Ada (&#10003;)</th>
-                    <th style="width: 22px;">Tidak (&#10003;)</th>
-                    <th style="width: 38px;">Jumlah Bale</th>
-                    <th style="width: 180px; text-align: left;">Tindakan Perbaikan (&#10003;)</th>
-                    <th style="width: 75px;">Nomor Bale Awal</th>
-                    <th style="width: 75px;">Nomor Bale Pengganti</th>
+                    <th style="width: 20px;">No</th>
+                    <th style="width: 142px; text-align: left;">Jenis Ketidaksesuaian</th>
+                    <th style="width: 24px;">Ada (&#10004;)</th>
+                    <th style="width: 24px;">Tidak (&#10004;)</th>
+                    <th style="width: 36px;">Jumlah Bale</th>
+                    <th style="width: 193px; text-align: left;">Tindakan Perbaikan (&#10004;)</th>
+                    <th style="width: 78px;">Nomor Bale Awal</th>
+                    <th style="width: 78px;">Nomor Bale Pengganti</th>
                 </tr>
             </thead>
             <tbody>
@@ -323,17 +336,17 @@
                 <tr>
                     <td style="text-align: center; font-weight: bold;">{{ $idx }}</td>
                     <td><strong>{{ $label }}</strong></td>
-                    <td style="text-align: center;"><span class="check-box">{!! $ada ? '&#10003;' : '&nbsp;' !!}</span></td>
-                    <td style="text-align: center;"><span class="check-box">{!! !$ada ? '&#10003;' : '&nbsp;' !!}</span></td>
+                    <td style="text-align: center;"><span class="check-box" style="width: 9px; height: 9px; line-height: 8px; font-size: 6.8pt; color: #000;">{!! $ada ? '&#10004;' : '&nbsp;' !!}</span></td>
+                    <td style="text-align: center;"><span class="check-box" style="width: 9px; height: 9px; line-height: 8px; font-size: 6.8pt; color: #000;">{!! !$ada ? '&#10004;' : '&nbsp;' !!}</span></td>
                     <td style="text-align: center; font-weight: bold;">{{ $ada && $it?->jumlah_bale ? $it->jumlah_bale : '-' }}</td>
-                    <td style="font-size: 6pt; padding: 2px 4px; line-height: 1.25;">
-                        <div style="margin-bottom: 1.5px; white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'diganti') ? '&#10003;' : '&nbsp;' !!}</span> Diganti</div>
-                        <div style="margin-bottom: 1.5px; white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'diperbaiki') ? '&#10003;' : '&nbsp;' !!}</span> Diperbaiki / ditambal / dibersihkan</div>
-                        <div style="margin-bottom: 1.5px; white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'ganti_label') ? '&#10003;' : '&nbsp;' !!}</span> Ganti label (EV / Non-EV)</div>
-                        <div style="white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'lainnya') ? '&#10003;' : '&nbsp;' !!}</span> Lainnya{{ ($ada && $tind === 'lainnya' && !empty($it?->tindakan_lainnya)) ? ': ' . $it->tindakan_lainnya : '' }}</div>
+                    <td style="font-size: 5.8pt; padding: 1.8px 4px; line-height: 1.14; font-weight: bold; color: #000;">
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'diganti') ? '&#10004;' : '&nbsp;' !!}</span> Diganti<br>
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'diperbaiki') ? '&#10004;' : '&nbsp;' !!}</span> Diperbaiki / ditambal / dibersihkan<br>
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'ganti_label') ? '&#10004;' : '&nbsp;' !!}</span> Ganti label (EV / Non-EV)<br>
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'lainnya') ? '&#10004;' : '&nbsp;' !!}</span> Lainnya{{ ($ada && $tind === 'lainnya' && !empty($it?->tindakan_lainnya)) ? ': ' . $it->tindakan_lainnya : '' }}
                     </td>
-                    <td style="text-align: center; font-family: monospace;">{{ $ada ? ($it?->nomor_bale_awal ?: '-') : '-' }}</td>
-                    <td style="text-align: center; font-family: monospace;">{{ $ada ? ($it?->nomor_bale_pengganti ?: '-') : '-' }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold;">{{ $ada ? ($it?->nomor_bale_awal ?: '-') : '-' }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold;">{{ $ada ? ($it?->nomor_bale_pengganti ?: '-') : '-' }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -360,20 +373,20 @@
                         &bull; Tanda Tangan & Tanggal : <span class="sign-line">{{ $inspection?->first_eye_tanggal ? $inspection->first_eye_tanggal->format('d/m/Y') : now()->format('d/m/Y') }}</span>
                     </div>
 
-                    <div style="font-weight: bold; margin-top: 5px;">2. Pemeriksa Kedua (Second Eye / Verifikator)</div>
-                    <div style="font-size: 6.5pt; color: #4b5563; font-style: italic;">
+                    <div style="font-weight: bold; margin-top: 3px;">2. Pemeriksa Kedua (Second Eye / Verifikator)</div>
+                    <div style="font-size: 6pt; color: #4b5563; font-style: italic;">
                         Saya telah melakukan verifikasi independen terhadap hasil inspeksi dan menyetujui / menolak hasil serta tindakan perbaikan.
                     </div>
                     @php
                         $secStat = $inspection?->second_eye_status ?? 'disetujui';
                     @endphp
-                    <div style="margin-top: 2px;">
-                        Status Verifikasi (&#10003;):<br>
-                        <span class="check-box">{!! $secStat === 'disetujui' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Disetujui</strong> &nbsp;
-                        <span class="check-box">{!! $secStat === 'perlu_perbaikan' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Perlu Perbaikan Tambahan</strong> &nbsp;
-                        <span class="check-box">{!! $secStat === 'tidak_disetujui' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Tidak Disetujui</strong>
+                    <div style="margin-top: 1.5px;">
+                        Status Verifikasi (&#10004;):<br>
+                        <span class="check-box">{!! $secStat === 'disetujui' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Disetujui</strong> &nbsp;
+                        <span class="check-box">{!! $secStat === 'perlu_perbaikan' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Perlu Perbaikan</strong> &nbsp;
+                        <span class="check-box">{!! $secStat === 'tidak_disetujui' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Tidak Disetujui</strong>
                     </div>
-                    <div style="margin-top: 2px;">
+                    <div style="margin-top: 1.5px;">
                         &bull; Catatan Verifikator : <span class="sign-line">{{ $inspection?->second_eye_catatan ?: '-' }}</span><br>
                         &bull; Nama : <span class="sign-line">{{ $inspection?->second_eye_nama ?: ($shipment->allKaryawans()->count() > 1 ? $shipment->allKaryawans()[1]->nama : 'Supervisor Warehouse') }}</span><br>
                         &bull; Jabatan / Unit : <span class="sign-line">{{ $inspection?->second_eye_jabatan ?: 'Verifikator / SPV' }}</span><br>
@@ -384,52 +397,63 @@
                 <!-- Column Right: D, E, F -->
                 <td style="width: 50%;">
                     <!-- D. Sumber Bale -->
-                    <div style="font-weight: bold; text-transform: uppercase;">D. Sumber Bale (&#10003;)</div>
+                    <div style="font-weight: bold; text-transform: uppercase;">D. Sumber Bale (&#10004;)</div>
                     @php $sb = $inspection?->sumber_bale ?? 'inspeksi_join_checking'; @endphp
-                    <div style="margin-top: 1px;">
-                        <span class="check-box">{!! $sb === 'inspeksi_join_checking' ? '&#10003;' : '&nbsp;' !!}</span> Bale hasil inspeksi & join checking (FGW-TCS – QPD – PDP)<br>
-                        <span class="check-box">{!! $sb === 'produksi_baru' ? '&#10003;' : '&nbsp;' !!}</span> Bale produksi baru<br>
-                        <span class="check-box">{!! $sb === 'lainnya' ? '&#10003;' : '&nbsp;' !!}</span> Lainnya: {{ $sb === 'lainnya' ? ($inspection?->sumber_bale_lainnya ?: '-') : '' }}
+                    <div style="margin-top: 1px; font-weight: bold; color: #000;">
+                        <span class="check-box">{!! $sb === 'inspeksi_join_checking' ? '&#10004;' : '&nbsp;' !!}</span> Bale hasil inspeksi & join checking (FGW-TCS – QPD – PDP)<br>
+                        <span class="check-box">{!! $sb === 'produksi_baru' ? '&#10004;' : '&nbsp;' !!}</span> Bale produksi baru &nbsp;
+                        <span class="check-box">{!! $sb === 'lainnya' ? '&#10004;' : '&nbsp;' !!}</span> Lainnya{{ $sb === 'lainnya' ? ': ' . ($inspection?->sumber_bale_lainnya ?: '-') : '' }}
                     </div>
 
                     <!-- E. Lokasi Stagging -->
-                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 4px;">E. Lokasi Stagging (&#10003;)</div>
+                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 3px;">E. Lokasi Stagging (&#10004;)</div>
                     <div>
-                        Pastikan Bale dikumpulkan dalam satu lokasi stagging dengan 2 Rubber Cone:<br>
-                        <span class="check-box">{!! ($inspection?->stagging_2_rubber_cone ?? true) ? '&#10003;' : '&nbsp;' !!}</span> Ya &nbsp;&nbsp;
-                        <span class="check-box">{!! !($inspection?->stagging_2_rubber_cone ?? true) ? '&#10003;' : '&nbsp;' !!}</span> Tidak<br>
-                        Lokasi Stagging : <span class="sign-line">{{ $inspection?->lokasi_stagging ?: $shipment->warehouse_label }}</span>
+                        Bale dikumpulkan dalam satu lokasi stagging dengan 2 Rubber Cone:<br>
+                        <span style="font-weight: bold; color: #000;">
+                            <span class="check-box">{!! ($inspection?->stagging_2_rubber_cone ?? true) ? '&#10004;' : '&nbsp;' !!}</span> Ya &nbsp;&nbsp;
+                            <span class="check-box">{!! !($inspection?->stagging_2_rubber_cone ?? true) ? '&#10004;' : '&nbsp;' !!}</span> Tidak
+                        </span> &bull;
+                        Lokasi : <span class="sign-line" style="min-width: 90px;">{{ $inspection?->lokasi_stagging ?: $shipment->warehouse_label }}</span>
                     </div>
 
                     <!-- F. Kondisi Loading -->
-                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 4px;">F. Kondisi Proses Pemuatan / Loading (&#10003;)</div>
+                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 3px;">F. Kondisi Proses Pemuatan / Loading (&#10004;)</div>
                     @php
                         $cuaca = $inspection?->cuaca ?: ($shipment->cuaca ?: 'kering');
-                        $waktu = $inspection?->waktu ?: ($shipment->waktu ?: 'siang');
+                        $waktu = $inspection?->waktu ?: ($shipment->waktu ?: \App\Models\Shipment::resolveShiftByTime());
                     @endphp
                     <div>
                         &bull; Cuaca : 
-                        <span class="check-box">{!! $cuaca === 'kering' ? '&#10003;' : '&nbsp;' !!}</span> Kering &nbsp;
-                        <span class="check-box">{!! $cuaca === 'mendung' ? '&#10003;' : '&nbsp;' !!}</span> Mendung &nbsp;
-                        <span class="check-box">{!! $cuaca === 'gerimis' ? '&#10003;' : '&nbsp;' !!}</span> Gerimis &nbsp;
-                        <span class="check-box">{!! $cuaca === 'hujan' ? '&#10003;' : '&nbsp;' !!}</span> Hujan<br>
-                        &bull; Waktu : 
-                        <span class="check-box">{!! $waktu === 'siang' ? '&#10003;' : '&nbsp;' !!}</span> Siang &nbsp;
-                        <span class="check-box">{!! $waktu === 'sore' ? '&#10003;' : '&nbsp;' !!}</span> Sore &nbsp;
-                        <span class="check-box">{!! $waktu === 'malam' ? '&#10003;' : '&nbsp;' !!}</span> Malam
+                        <span style="font-weight: bold; color: #000;">
+                            <span class="check-box">{!! $cuaca === 'kering' ? '&#10004;' : '&nbsp;' !!}</span> Kering &nbsp;
+                            <span class="check-box">{!! $cuaca === 'mendung' ? '&#10004;' : '&nbsp;' !!}</span> Mendung &nbsp;
+                            <span class="check-box">{!! $cuaca === 'gerimis' ? '&#10004;' : '&nbsp;' !!}</span> Gerimis &nbsp;
+                            <span class="check-box">{!! $cuaca === 'hujan' ? '&#10004;' : '&nbsp;' !!}</span> Hujan
+                        </span><br>
+                        &bull; Waktu :
+                        <div style="margin-left: 8px; margin-top: 2.5px; font-size: 6pt; line-height: 1.38; font-weight: bold; color: #000;">
+                            <div style="margin-bottom: 1.5px;">
+                                <span style="display: inline-block; width: 115px; white-space: nowrap;"><span class="check-box">{!! $waktu === 'pagi' ? '&#10004;' : '&nbsp;' !!}</span> Pagi (06.30 - 11.59)</span>
+                                <span style="display: inline-block; white-space: nowrap;"><span class="check-box">{!! $waktu === 'siang' ? '&#10004;' : '&nbsp;' !!}</span> Siang (12.00 - 17.00)</span>
+                            </div>
+                            <div>
+                                <span style="display: inline-block; width: 115px; white-space: nowrap;"><span class="check-box">{!! $waktu === 'sore' ? '&#10004;' : '&nbsp;' !!}</span> Sore (17.01 - 20.00)</span>
+                                <span style="display: inline-block; white-space: nowrap;"><span class="check-box">{!! $waktu === 'malam' ? '&#10004;' : '&nbsp;' !!}</span> Malam (20.01 - 06.29)</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Kesimpulan Akhir -->
-                    <div class="conclusion-box">
-                        <div style="font-weight: bold; text-transform: uppercase; margin-bottom: 2px;">Kesimpulan Akhir</div>
-                        <div style="font-size: 6.5pt; color: #374151; margin-bottom: 3px;">
-                            Berdasarkan hasil inspeksi dan verifikasi 4 eyes, seluruh bale yang tercantum dalam surat jalan dinyatakan (&#10003;):
+                    <div class="conclusion-box" style="font-size: 6.7pt; margin-top: 3px; padding: 2.5px 5px; line-height: 1.26;">
+                        <div style="font-weight: bold; text-transform: uppercase; margin-bottom: 1px;">Kesimpulan Akhir</div>
+                        <div style="font-size: 6pt; color: #374151; margin-bottom: 1.5px;">
+                            Berdasarkan hasil inspeksi &amp; verifikasi 4 eyes, seluruh bale dinyatakan (&#10004;):
                         </div>
                         @php $fin = $inspection?->kesimpulan_akhir ?? 'layak'; @endphp
-                        <div>
-                            <span class="check-box">{!! $fin === 'layak' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Layak untuk proses loading / stuffing</strong><br>
-                            <span class="check-box">{!! $fin === 'layak_dengan_catatan' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Layak dengan catatan (lihat bagian C.2)</strong><br>
-                            <span class="check-box">{!! $fin === 'tidak_layak' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Tidak layak (ditunda / diganti)</strong>
+                        <div style="color: #000;">
+                            <span class="check-box">{!! $fin === 'layak' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Layak untuk proses loading / stuffing</strong><br>
+                            <span class="check-box">{!! $fin === 'layak_dengan_catatan' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Layak dengan catatan (lihat bagian C.2)</strong><br>
+                            <span class="check-box">{!! $fin === 'tidak_layak' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Tidak layak (ditunda / diganti)</strong>
                         </div>
                     </div>
                 </td>

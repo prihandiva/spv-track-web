@@ -183,8 +183,8 @@
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-gray-400 shrink-0">Lokasi &amp; Shift:</span>
-                                        <span class="font-medium text-gray-700 text-right truncate max-w-[150px]">
-                                            {{ $staging->warehouse_label }} &bull; {{ ucfirst($staging->waktu ?? 'Siang') }}
+                                        <span class="font-medium text-gray-700 text-right truncate max-w-[180px]" title="{{ $staging->warehouse_label }} &bull; {{ $staging->waktu_label }}">
+                                            {{ $staging->warehouse_label }} &bull; {{ $staging->waktu_label }}
                                         </span>
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
@@ -261,11 +261,14 @@
             </div>
             
             <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-thin -mx-1 px-1">
-                <a href="{{ route('shipments.index') }}" class="text-[10px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap {{ !request('type') && !request('status') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">Semua</a>
-                <a href="{{ route('shipments.index', ['type' => 'export']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap {{ request('type') === 'export' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">Export</a>
-                <a href="{{ route('shipments.index', ['type' => 'lokal']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap {{ request('type') === 'lokal' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">Lokal</a>
-                <a href="{{ route('shipments.index', ['status' => 'draft']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap border {{ request('status') === 'draft' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'text-amber-600 border-amber-200 hover:bg-amber-50' }}">Draft</a>
-                <a href="{{ route('shipments.index', ['status' => 'submitted']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap border {{ request('status') === 'submitted' ? 'bg-green-600 text-white border-green-600 shadow-sm' : 'text-green-600 border-green-200 hover:bg-green-50' }}">Submitted</a>
+                <a href="{{ route('shipments.index') }}" class="text-[10px] sm:text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && !request('type') && !request('status') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">Semua</a>
+                <a href="{{ route('shipments.index', ['type' => 'export']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('type') === 'export' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">Export</a>
+                <a href="{{ route('shipments.index', ['type' => 'lokal']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('type') === 'lokal' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">Lokal</a>
+                <a href="{{ route('shipments.index', ['status' => 'draft']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap border {{ empty($showingTrashed) && request('status') === 'draft' ? 'bg-amber-500 text-white border-amber-500 shadow-sm' : 'text-amber-600 border-amber-200 hover:bg-amber-50' }}">Draft</a>
+                <a href="{{ route('shipments.index', ['status' => 'submitted']) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap border {{ empty($showingTrashed) && request('status') === 'submitted' ? 'bg-green-600 text-white border-green-600 shadow-sm' : 'text-green-600 border-green-200 hover:bg-green-50' }}">Submitted</a>
+                @if(auth()->user()?->isSuperadmin())
+                    <a href="{{ route('shipments.index', ['trashed' => 1]) }}" class="text-[10px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full whitespace-nowrap border {{ !empty($showingTrashed) ? 'bg-slate-700 text-white border-slate-700 shadow-sm' : 'text-slate-600 border-slate-200 hover:bg-slate-50' }}">Arsip ({{ $trashedCount ?? 0 }})</a>
+                @endif
             </div>
         </form>
 
@@ -399,10 +402,17 @@
                                         @endif
                                     @endif
 
-                                    @if(auth()->user()?->isSuperadmin())
+                                    @if(!empty($showingTrashed) && auth()->user()?->isSuperadmin())
+                                        <form method="POST" action="{{ route('shipments.restore', $shipment->id) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold">
+                                                <i class="ph-bold ph-arrow-counter-clockwise"></i> Pulihkan
+                                            </button>
+                                        </form>
+                                    @elseif(auth()->user()?->isSuperadmin())
                                         <button type="button"
                                                 @click="confirmDelete('{{ route('shipments.destroy', $shipment->id) }}', '{{ $shipment->packing_list_no ?: ($shipment->nomor_container_atau_plat ?: 'Shipment #' . $shipment->id) }}')"
-                                                title="Hapus Shipment (Superadmin)"
+                                                title="Arsipkan Shipment (Soft Delete)"
                                                 class="p-1 rounded-lg transition-all text-gray-400 hover:text-red-600 hover:bg-red-50 cursor-pointer">
                                             <i class="ph-bold ph-trash text-sm"></i>
                                         </button>
@@ -979,10 +989,10 @@
             <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-3xl mx-auto mb-4 ring-8 ring-red-50/50">
                 <i class="ph-bold ph-trash"></i>
             </div>
-            <h3 class="text-base font-bold text-gray-800">Hapus Dokumen Shipment?</h3>
+            <h3 class="text-base font-bold text-gray-800">Arsipkan Dokumen Shipment?</h3>
             <p class="text-xs text-gray-500 mt-2 leading-relaxed">
-                Apakah Anda yakin ingin menghapus shipment <strong class="text-gray-700" x-text="deleteShipmentName"></strong>?
-                Seluruh berkas bukti foto evidence dan data terkait akan dihapus permanen dari server.
+                Apakah Anda yakin ingin mengarsipkan (soft delete) shipment <strong class="text-gray-700" x-text="deleteShipmentName"></strong>?
+                Berkas bukti foto evidence dan riwayat tetap tersimpan aman di server dan dapat dipulihkan oleh Superadmin.
             </p>
 
             <form method="POST" :action="deleteActionUrl" class="mt-6 flex items-center gap-3">

@@ -88,9 +88,10 @@
 
         $productOptionsData = [];
         $seenProducts = [];
-        $baseProducts = ['Fiber', 'Sodium', 'Sliver', 'Yarn'];
-        $mergedProducts = array_merge($baseProducts, is_array($systemProductTypes ?? null) ? $systemProductTypes : []);
-        foreach ($mergedProducts as $ptype) {
+        $dbProducts = is_array($systemProductTypes ?? null) && ! empty($systemProductTypes)
+            ? $systemProductTypes
+            : ['Fiber', 'Sodium', 'Sliver', 'Yarn'];
+        foreach ($dbProducts as $ptype) {
             $val = strtolower(trim((string) $ptype));
             if ($val !== '' && $val !== 'others' && ! in_array($val, $seenProducts, true)) {
                 $seenProducts[] = $val;
@@ -117,6 +118,32 @@
             $whExternalOptionsData[] = ['value' => $extWh, 'label' => $extWh];
         }
         $whExternalOptionsData[] = ['value' => '__custom__', 'label' => '➕ Lainnya (Ketik Nama PT Baru)'];
+
+        $initAgenForwarding = strtoupper(trim((string) old('agen_forwarding', $shipment->agen_forwarding ?? '')));
+        $emklList = $emkls ?? \App\Models\Emkl::active()->orderBy('nama')->pluck('nama')->all();
+        $emklOptionsData = [];
+        $seenEmkl = [];
+        foreach ($emklList as $emklName) {
+            $cleanEmkl = strtoupper(trim((string) $emklName));
+            if ($cleanEmkl !== '' && ! in_array($cleanEmkl, $seenEmkl, true)) {
+                $seenEmkl[] = $cleanEmkl;
+                $emklOptionsData[] = ['value' => $cleanEmkl, 'label' => $cleanEmkl];
+            }
+        }
+        if ($initAgenForwarding !== '' && ! in_array($initAgenForwarding, $seenEmkl, true)) {
+            $emklOptionsData[] = ['value' => $initAgenForwarding, 'label' => $initAgenForwarding];
+        }
+
+        $initTujuanPengiriman = strtoupper(trim((string) old('tujuan_pengiriman', $shipment->tujuan_pengiriman ?? '')));
+        $customerOptionsData = $customers ?? \App\Models\Customer::getDropdownOptions();
+        $seenCustomerVals = array_column($customerOptionsData, 'value');
+        if ($initTujuanPengiriman !== '' && ! in_array($initTujuanPengiriman, $seenCustomerVals, true)) {
+            $customerOptionsData[] = [
+                'value' => $initTujuanPengiriman,
+                'label' => $initTujuanPengiriman,
+                'search' => $initTujuanPengiriman,
+            ];
+        }
     @endphp
 
     <script>
@@ -125,8 +152,8 @@
             nomorContainer: {{ Js::from((string) old('nomor_container_atau_plat', $shipment->nomor_container_atau_plat ?? '')) }},
             shipmentGroup: {{ Js::from((string) old('shipment_group', $shipment->shipment_group ?? '')) }},
             shipmentNo: {{ Js::from((string) old('shipment_no', $shipment->shipment_no ?? '')) }},
-            agenForwarding: {{ Js::from((string) old('agen_forwarding', $shipment->agen_forwarding ?? '')) }},
-            tujuanPengiriman: {{ Js::from((string) old('tujuan_pengiriman', $shipment->tujuan_pengiriman ?? '')) }},
+            agenForwarding: {{ Js::from($initAgenForwarding) }},
+            tujuanPengiriman: {{ Js::from($initTujuanPengiriman) }},
             platNomor: {{ Js::from((string) old('plat_nomor', $shipment->plat_nomor ?? '')) }},
             namaSopir: {{ Js::from((string) old('nama_sopir', $shipment->nama_sopir ?? '')) }},
             nomorSeal: {{ Js::from((string) old('nomor_seal', $shipment->nomor_seal ?? '')) }},
@@ -148,12 +175,47 @@
                 { value: 'gerimis', label: '🌦️ Gerimis' }
             ],
             waktuOptions: [
-                { value: 'siang', label: '🌤️ Siang' },
-                { value: 'sore', label: '🌅 Sore' },
-                { value: 'malam', label: '🌙 Malam' }
+                { value: 'pagi', label: '🌅 Pagi (06.30 - 11.59)' },
+                { value: 'siang', label: '☀️ Siang (12.00 - 17.00)' },
+                { value: 'sore', label: '🌇 Sore (17.01 - 20.00)' },
+                { value: 'malam', label: '🌙 Malam (20.01 - 06.29)' }
             ],
             whInternalOptions: {{ Js::from($whInternalOptionsData) }},
             whExternalOptions: {{ Js::from($whExternalOptionsData) }},
+            emklOptions: {{ Js::from($emklOptionsData) }},
+            setAgenForwardingValue(raw) {
+                const clean = String(raw || '').toUpperCase().trim();
+                if (!clean) {
+                    this.agenForwarding = '';
+                    return;
+                }
+                const matched = this.emklOptions.find(o => o.value === clean)
+                    || this.emklOptions.find(o => clean.includes(o.value) || o.value.includes(clean));
+                if (matched) {
+                    this.agenForwarding = matched.value;
+                    return;
+                }
+                this.emklOptions = [...this.emklOptions, { value: clean, label: clean }];
+                this.agenForwarding = clean;
+            },
+            customerOptions: {{ Js::from($customerOptionsData) }},
+            customerManualMode: {{ Js::from(count($customerOptionsData) === 0) }},
+            setTujuanPengirimanValue(raw) {
+                const clean = String(raw || '').toUpperCase().trim();
+                if (!clean) {
+                    this.tujuanPengiriman = '';
+                    return;
+                }
+                const matched = this.customerOptions.find(o => o.value === clean)
+                    || this.customerOptions.find(o => clean.includes(o.value) || o.value.includes(clean));
+                if (matched) {
+                    this.tujuanPengiriman = matched.value;
+                    this.customerManualMode = false;
+                    return;
+                }
+                this.customerOptions = [...this.customerOptions, { value: clean, label: clean, search: clean }];
+                this.tujuanPengiriman = clean;
+            },
             get currentVariants() {
                 const key = (this.productChoice || '').toLowerCase();
                 return this.variantsByCommodity[key] || [];
@@ -239,7 +301,7 @@
             // ── Field Tambahan Form ────────────────────────────────
             jenisPengiriman: {{ Js::from(old('jenis_pengiriman', $shipment->jenis_pengiriman ?? 'export')) }},
             cuaca: {{ Js::from(old('cuaca', $shipment->cuaca ?? 'kering')) }},
-            waktu: {{ Js::from(old('waktu', $shipment->waktu ?? 'siang')) }},
+            waktu: {{ Js::from(old('waktu', $shipment->waktu ?? \App\Models\Shipment::resolveShiftByTime())) }},
             tanggalStaging: {{ Js::from(old('tanggal_staging', isset($shipment) && $shipment->tanggal_staging ? $shipment->tanggal_staging->format('Y-m-d') : date('Y-m-d'))) }},
 
             // ── Google Form-Style Real-time Auto-Save (LocalStorage) ─
@@ -349,7 +411,7 @@
                     if (draft.platNomor) this.platNomor = this.formatPlatNomor(draft.platNomor);
                     if (draft.namaSopir) this.namaSopir = draft.namaSopir.toUpperCase();
                     if (draft.nomorSeal) this.nomorSeal = draft.nomorSeal.toUpperCase();
-                    if (draft.agenForwarding) this.agenForwarding = draft.agenForwarding.toUpperCase();
+                    if (draft.agenForwarding) this.setAgenForwardingValue(draft.agenForwarding);
                     if (draft.tujuanPengiriman) this.tujuanPengiriman = draft.tujuanPengiriman.toUpperCase();
                     if (draft.productChoice) this.productChoice = draft.productChoice;
                     if (draft.customProductText) this.customProductText = draft.customProductText;
@@ -613,8 +675,8 @@
                             extractedItems.push('Seal: ' + data.nomor_seal);
                         }
                         if (data.agen_forwarding) {
-                            this.agenForwarding = data.agen_forwarding;
-                            extractedItems.push('Forwarder: ' + data.agen_forwarding);
+                            this.setAgenForwardingValue(data.agen_forwarding);
+                            extractedItems.push('Forwarder: ' + this.agenForwarding);
                         }
                         if (data.tujuan_pengiriman) {
                             this.tujuanPengiriman = data.tujuan_pengiriman;
@@ -1251,20 +1313,20 @@
                         <p style="font-size: 13px; font-weight: 700; color: #1f2937; margin: 0;">1. Detail Data Staging</p>
                         <span style="font-size: 10px; font-weight: 700; color: #059e3d; background: #e1f8eb; border: 1px solid #bbf7d0; border-radius: 6px; padding: 1px 7px;">Tahap Awal</span>
                     </div>
-                    <p style="font-size: 10px; color: #64748b; margin: 2px 0 0;">Jenis pengiriman, produk, waktu mulai staging, cuaca &amp; lokasi warehouse</p>
+                    <p style="font-size: 10px; color: #64748b; margin: 2px 0 0;">Jenis pengiriman, produk, waktu awal staging, cuaca &amp; lokasi warehouse</p>
                 </div>
                 <i class="ph-bold" :class="open ? 'ph-caret-up' : 'ph-caret-down'" style="font-size: 14px; color: #9ca3af;"></i>
             </div>
 
             <div class="section-card-body" x-show="open" style="display: flex; flex-direction: column; gap: 14px; overflow: visible !important;">
 
-                <!-- 1. Waktu Mulai Staging (Container Tiba) -->
+                <!-- 1. Waktu Awal Staging -->
                 <div style="background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 12px; transition: all 0.2s;"
                      :style="waktuKedatangan ? 'border-color: #86efac; background: #f0fdf4;' : ''">
                     <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
                         <label class="field-label" style="margin-bottom:0; display:flex; align-items:center; gap:5px; font-weight:700; color:#1e293b;">
                             <i class="ph-bold ph-calendar-check" style="color:#059e3d; font-size:16px;"></i>
-                            Waktu Mulai Staging <span style="color:#ef4444;">*</span>
+                            Waktu Awal Staging <span style="color:#ef4444;">*</span>
                             <span style="font-size:10px; font-weight:700; color:#285491; background:#e0ecfb; border:1px solid #bfcfe8; border-radius:6px; padding:1px 6px; margin-left:4px;">
                                 Format 24 Jam
                             </span>
@@ -1288,7 +1350,7 @@
                         </div>
                     </div>
                     <p style="font-size:10px; color:#64748b; margin-top:4px;">
-                        Waktu saat container tiba di lokasi (format 24 jam: 00:00 - 23:59 WIB). Otomatis terisi saat form dibuka dan dapat diubah.
+                        Waktu awal dimulainya proses staging (format 24 jam: 00:00 - 23:59 WIB). Otomatis terisi saat form dibuka dan dapat diubah.
                     </p>
                 </div>
 
@@ -1373,7 +1435,7 @@
                             name="waktu"
                             optionsExpr="waktuOptions"
                             placeholder="-- Pilih Waktu --"
-                            searchPlaceholder="Ketik Siang, Sore, Malam..."
+                            searchPlaceholder="Ketik Pagi, Siang, Sore, Malam..."
                             requiredExpr="true"
                             :bold="false" />
                     </div>
@@ -1747,57 +1809,73 @@
 
                 <!-- 3. Agen Forwarding & Tujuan Pengiriman (Customer) -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
-                    <!-- Agen Forwarding -->
+                    <!-- Agen Forwarding (Master Dropdown EMKL) -->
                     <div>
                         <label class="field-label" style="display:flex; align-items:center; gap:4px; margin-bottom: 4px;">
-                            <i class="ph-bold ph-buildings" style="color:#285491; font-size:12px;"></i>Agen Forwarding (Opsional)
+                            <i class="ph-bold ph-buildings" style="color:#285491; font-size:12px;"></i>Agen Forwarding/EMKL/Angkutan <span style="color:#ef4444;">*</span>
                         </label>
-                        <textarea id="agen_forwarding"
-                                  name="agen_forwarding"
-                                  x-model="agenForwarding"
-                                  @input="agenForwarding = $event.target.value.toUpperCase()"
-                                  rows="2"
-                                  placeholder="Contoh: PT. SAMUDERA LOGISTICS / EMKL..."
-                                  class="field-input"
-                                  style="font-size:12px; font-weight: 600; resize: vertical; min-height: 52px; line-height: 1.4; text-transform:uppercase;"></textarea>
-                        @if(count($history['agen_forwarding'] ?? []) > 0)
-                            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
-                                <span style="font-size:9px; color:#9ca3af; align-self:center;">Riwayat:</span>
-                                @foreach(($history['agen_forwarding'] ?? collect())->take(2) as $rec)
-                                    <button type="button" 
-                                            @click="agenForwarding = $el.dataset.val"
-                                            data-val="{{ $rec }}"
-                                            title="Klik untuk mengisi riwayat ini"
-                                            style="font-size:10px; font-weight: 600; padding:2px 7px; border-radius:10px; background:#eff4fc; color:#285491; border:1px solid #d0e0f5; cursor:pointer; text-align:left; max-width:100%; word-break:break-word;"
-                                            onmouseover="this.style.background='#dbeafe'; this.style.borderColor='#93c5fd'"
-                                            onmouseout="this.style.background='#eff4fc'; this.style.borderColor='#d0e0f5'">
-                                        {{ $rec }}
-                                    </button>
-                                @endforeach
-                            </div>
-                        @endif
+                        <x-searchable-select
+                            model="agenForwarding"
+                            name="agen_forwarding"
+                            optionsExpr="emklOptions"
+                            placeholder="-- Pilih Agen Forwarding / EMKL --"
+                            searchPlaceholder="Cari EMKL (CEVA, LX Pantos, Wahana, Sree)..."
+                            requiredExpr="true"
+                            :bold="true" />
+                        <p style="font-size: 10px; color: #64748b; margin-top: 4px;">Data diambil dari master tabel EMKL.</p>
                     </div>
 
                     <!-- Tujuan Pengiriman (Customer) -->
                     <div>
-                        <label class="field-label" style="display:flex; align-items:center; gap:4px; margin-bottom: 4px;">
-                            <i class="ph-bold ph-map-pin" style="color:#285491; font-size:12px;"></i>Tujuan Pengiriman (Customer) <span style="color:#ef4444;">*</span>
-                        </label>
-                        <textarea id="tujuan_pengiriman"
-                                  name="tujuan_pengiriman"
-                                  x-model="tujuanPengiriman"
-                                  @input="tujuanPengiriman = $event.target.value.toUpperCase()"
-                                  rows="2"
-                                  required
-                                  placeholder="Contoh: Pelabuhan Tanjung Priok / Gudang Customer Surabaya..."
-                                  class="field-input"
-                                  style="font-size:12px; font-weight: 600; resize: vertical; min-height: 52px; line-height: 1.4; text-transform:uppercase;"></textarea>
+                        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 4px; gap: 6px;">
+                            <label class="field-label" style="display:flex; align-items:center; gap:4px; margin-bottom: 0;">
+                                <i class="ph-bold ph-map-pin" style="color:#285491; font-size:12px;"></i>Customer <span style="color:#ef4444;">*</span>
+                            </label>
+                            <template x-if="customerOptions.length > 0">
+                                <button type="button"
+                                        @click="customerManualMode = !customerManualMode"
+                                        style="font-size:10px; font-weight:700; color:#285491; background:#eff4fc; border:1px solid #bfcfe8; border-radius:6px; padding:1px 7px; cursor:pointer;"
+                                        x-text="customerManualMode ? 'Pilih dari Master' : 'Ketik Manual'"></button>
+                            </template>
+                        </div>
+
+                        <template x-if="!customerManualMode && customerOptions.length > 0">
+                            <div>
+                                <x-searchable-select
+                                    model="tujuanPengiriman"
+                                    name="tujuan_pengiriman"
+                                    optionsExpr="customerOptions"
+                                    placeholder="-- Pilih Customer --"
+                                    searchPlaceholder="Cari nama customer, kode SAP, atau kota..."
+                                    requiredExpr="true"
+                                    :bold="true" />
+                                <p style="font-size: 10px; color: #64748b; margin-top: 4px;">Menampilkan Name dari master tabel Customer (disimpan sebagai teks).</p>
+                            </div>
+                        </template>
+
+                        <template x-if="customerManualMode || customerOptions.length === 0">
+                            <div>
+                                <textarea id="tujuan_pengiriman"
+                                          name="tujuan_pengiriman"
+                                          x-model="tujuanPengiriman"
+                                          @input="tujuanPengiriman = $event.target.value.toUpperCase()"
+                                          rows="2"
+                                          required
+                                          placeholder="Contoh: PT. Customer / Pelabuhan Tujuan..."
+                                          class="field-input"
+                                          style="font-size:12px; font-weight: 600; resize: vertical; min-height: 52px; line-height: 1.4; text-transform:uppercase;"></textarea>
+                                @if(count($customerOptionsData) === 0)
+                                    <p style="font-size: 10px; color: #b45309; margin-top: 4px;">Master Customer belum diimpor (input manual aktif sementara).</p>
+                                @endif
+                            </div>
+                        </template>
+
                         @if(count($history['tujuan_pengiriman'] ?? []) > 0)
                             <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:5px;">
                                 <span style="font-size:9px; color:#9ca3af; align-self:center;">Riwayat:</span>
                                 @foreach(($history['tujuan_pengiriman'] ?? collect())->take(2) as $rec)
-                                    <button type="button" 
-                                            @click="tujuanPengiriman = $el.dataset.val"
+                                    <button type="button"
+                                            @click="setTujuanPengirimanValue($el.dataset.val)"
                                             data-val="{{ $rec }}"
                                             title="Klik untuk mengisi riwayat ini"
                                             style="font-size:10px; font-weight: 600; padding:3px 8px; border-radius:10px; background:#eff4fc; color:#285491; border:1px solid #d0e0f5; cursor:pointer; text-align:left; max-width:100%; word-break:break-word; line-height:1.3;"

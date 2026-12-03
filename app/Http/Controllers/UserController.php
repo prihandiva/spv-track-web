@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Services\MasterExcelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class UserController extends Controller
 {
@@ -16,16 +19,18 @@ class UserController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = User::withCount('shipments')->latest();
+        $showingTrashed = $request->boolean('trashed');
+        $query = ($showingTrashed ? User::onlyTrashed() : User::query())->withCount('shipments')->latest();
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
                 $q->where('nama_warehouse', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
-        if ($role = $request->input('role')) {
+        if (! $showingTrashed && ($role = $request->input('role'))) {
             $query->where('role', $role);
         }
 
@@ -35,6 +40,7 @@ class UserController extends Controller
         $totalSuperadmin = User::where('role', 'superadmin')->count();
         $totalAdmin = User::where('role', 'admin')->count();
         $totalOperator = User::where('role', 'operator')->count();
+        $totalTerhapus = User::onlyTrashed()->count();
 
         $roles = Role::all();
 
@@ -44,6 +50,8 @@ class UserController extends Controller
             'totalSuperadmin',
             'totalAdmin',
             'totalOperator',
+            'totalTerhapus',
+            'showingTrashed',
             'roles'
         ));
     }
@@ -55,8 +63,8 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'nama_warehouse' => ['required', 'string', 'max:255'],
-            'username' => ['nullable', 'string', 'max:50', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->whereNull('deleted_at')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:superadmin,admin,operator'],
             'posisi' => ['nullable', 'string', 'max:150'],
@@ -93,8 +101,8 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'nama_warehouse' => ['required', 'string', 'max:255'],
-            'username' => ['nullable', 'string', 'max:50', 'unique:users,username,'.$user->id],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email,'.$user->id],
+            'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->whereNull('deleted_at')->ignore($user->id)],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
             'role' => ['required', 'in:superadmin,admin,operator'],
             'posisi' => ['nullable', 'string', 'max:150'],
@@ -164,16 +172,143 @@ class UserController extends Controller
             }
         }
 
-        if ($user->shipments()->exists()) {
-            $count = $user->shipments()->count();
-            return redirect()->route('settings.users.index')
-                ->with('error', "Akun {$user->nama_warehouse} tidak dapat dihapus karena terhubung dengan {$count} data shipment/staging di sistem demi integritas audit trail.");
-        }
-
         $nama = $user->nama_warehouse;
         $user->delete();
 
         return redirect()->route('settings.users.index')
-            ->with('success', "Pengguna {$nama} berhasil dihapus dari sistem.");
+            ->with('success', "Pengguna {$nama} berhasil diarsipkan (soft delete).");
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        $user = User::onlyTrashed()->findOrFail($id);
+        $user->restore();
+
+        return redirect()->route('settings.users.index')
+            ->with('success', "Akun pengguna {$user->nama_warehouse} berhasil dipulihkan dari arsip.");
+    }
+
+    public static function excelColumns(): array
+    {
+        return [
+            'nama_warehouse' => 'Nama Warehouse',
+            'username' => 'Username',
+            'email' => 'Email',
+            'password' => 'Password',
+            'role' => 'Role',
+            'posisi' => 'Posisi',
+            'departemen' => 'Departemen',
+            'nomor_karyawan' => 'Nomor Karyawan',
+        ];
+    }
+
+    public function downloadTemplate(Request $request, MasterExcelService $excel)
+    {
+        if ($request->input('format') === 'csv') {
+            return $excel->downloadTemplateCsv('Template_Master_Pengguna', self::excelColumns());
+        }
+
+        return $excel->downloadTemplateXlsx('Template_Master_Pengguna', self::excelColumns());
+    }
+
+    public function exportExcel(MasterExcelService $excel)
+    {
+        $rows = User::orderBy('nama_warehouse')->get()->map(fn (User $u) => [
+            'nama_warehouse' => $u->nama_warehouse,
+            'username' => $u->username ?? '',
+            'email' => $u->email,
+            'password' => '',
+            'role' => $u->role,
+            'posisi' => $u->posisi ?? '',
+            'departemen' => $u->departemen ?? '',
+            'nomor_karyawan' => $u->nomor_karyawan ?? '',
+        ]);
+
+        return $excel->downloadDataXlsx('Master_Pengguna_'.now('Asia/Jakarta')->format('Ymd'), self::excelColumns(), $rows);
+    }
+
+    public function importExcel(Request $request, MasterExcelService $excel): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
+        ]);
+
+        try {
+            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['nama_warehouse', 'email']);
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updateExisting = $request->boolean('update_existing', true);
+        $allowedRoles = ['operator', 'admin', 'superadmin'];
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($parsed['rows'] as $row) {
+            $nama = trim((string) ($row['nama_warehouse'] ?? ''));
+            $email = strtolower(trim((string) ($row['email'] ?? '')));
+            if ($nama === '' || $email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $skipped++;
+                continue;
+            }
+
+            $role = strtolower(trim((string) ($row['role'] ?? 'operator')));
+            if (! in_array($role, $allowedRoles, true)) {
+                $role = 'operator';
+            }
+
+            $username = trim((string) ($row['username'] ?? ''));
+            if ($username === '') {
+                $username = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '', explode('@', $email)[0]));
+            }
+
+            $existing = User::withTrashed()->where('email', $email)->first();
+            if ($existing) {
+                if (! $updateExisting && ! $existing->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+
+                $payload = [
+                    'nama_warehouse' => $nama,
+                    'username' => $username ?: $existing->username,
+                    'role' => $role,
+                    'posisi' => trim((string) ($row['posisi'] ?? '')) ?: $existing->posisi,
+                    'departemen' => trim((string) ($row['departemen'] ?? '')) ?: $existing->departemen,
+                    'nomor_karyawan' => trim((string) ($row['nomor_karyawan'] ?? '')) ?: $existing->nomor_karyawan,
+                ];
+                $rawPass = trim((string) ($row['password'] ?? ''));
+                if ($rawPass !== '' && strlen($rawPass) >= 6) {
+                    $payload['password'] = Hash::make($rawPass);
+                }
+                $existing->update($payload);
+                $updated++;
+            } else {
+                $rawPass = trim((string) ($row['password'] ?? ''));
+                if (strlen($rawPass) < 6) {
+                    $skipped++;
+                    continue;
+                }
+
+                User::create([
+                    'nama_warehouse' => $nama,
+                    'username' => $username,
+                    'email' => $email,
+                    'password' => Hash::make($rawPass),
+                    'role' => $role,
+                    'posisi' => trim((string) ($row['posisi'] ?? '')) ?: null,
+                    'departemen' => trim((string) ($row['departemen'] ?? '')) ?: null,
+                    'nomor_karyawan' => trim((string) ($row['nomor_karyawan'] ?? '')) ?: null,
+                ]);
+                $created++;
+            }
+        }
+
+        return redirect()->route('settings.users.index')
+            ->with('success', "Import Pengguna selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
     }
 }

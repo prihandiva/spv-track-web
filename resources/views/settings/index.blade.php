@@ -88,7 +88,7 @@
                     </span>
                 </div>
                 <h3 class="text-base font-bold text-gray-800">Master 27 Titik SOP</h3>
-                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Standar baku 27 titik foto/dokumen/video staging di database, urutan kartu, dan validasi AI.</p>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Standar baku 27 titik foto/dokumen/video staging di database dan urutan kartu.</p>
 
                 <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between text-gray-600">
@@ -129,7 +129,7 @@
 
                 <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between text-gray-600">
-                        <span>Auto-OCR Async:</span>
+                        <span>SoftDeletes &amp; Arsip:</span>
                         <span class="font-bold text-emerald-600">Aktif</span>
                     </div>
                     <div class="flex items-center justify-between text-gray-600">
@@ -187,6 +187,60 @@
             </a>
         </div>
 
+        <!-- Card 6: Master Customer -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">
+                        <i class="ph-fill ph-users-three text-2xl group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
+                        {{ $totalCustomers ?? 0 }} Customer
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-gray-800">Master Customer</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Daftar Customer SAP (12 kolom) untuk dropdown tujuan pengiriman &amp; import/export Excel.</p>
+                <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Status Aktif:</span>
+                        <span class="font-bold text-emerald-600">{{ $totalCustomersActive ?? 0 }} Baris</span>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('settings.customers.index') }}"
+               class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-sky-600 hover:text-white text-gray-700 text-xs font-bold transition-all border border-gray-200 hover:border-sky-600">
+                <span>Kelola Customer</span>
+                <i class="ph-bold ph-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <!-- Card 7: Master EMKL -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #4f46e5, #818cf8);">
+                        <i class="ph-fill ph-buildings text-2xl group-hover:scale-110 transition-transform"></i>
+                    </div>
+                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        {{ $totalEmkls ?? 0 }} EMKL
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-gray-800">Master EMKL</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Daftar Agen Forwarding &amp; EMKL untuk dropdown Field App dan kolom Carrier Gate Pass.</p>
+                <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Status Aktif:</span>
+                        <span class="font-bold text-emerald-600">{{ $totalEmklsActive ?? 0 }} EMKL</span>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('settings.emkl.index') }}"
+               class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-indigo-600 hover:text-white text-gray-700 text-xs font-bold transition-all border border-gray-200 hover:border-indigo-600">
+                <span>Kelola EMKL</span>
+                <i class="ph-bold ph-arrow-right text-xs"></i>
+            </a>
+        </div>
+
     </div>
 
     <!-- Additional Info Section: Architecture & Storage Policy -->
@@ -219,10 +273,10 @@
 
                     <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
                         <div class="flex items-center gap-2 font-bold text-gray-800 mb-1">
-                            <i class="ph-bold ph-cpu text-blue-600"></i>
-                            AI & OCR Asinkron
+                            <i class="ph-bold ph-archive text-blue-600"></i>
+                            SoftDeletes &amp; Arsip Master
                         </div>
-                        <p class="text-[11px] text-gray-500">Verifikasi nomor kontainer, deteksi orang pada pembersihan bale, dan barcode label berjalan di background tanpa menghambat kerja operator.</p>
+                        <p class="text-[11px] text-gray-500">Seluruh data master dan shipment menggunakan soft delete tanpa force delete untuk menjaga riwayat audit tetap utuh.</p>
                     </div>
                 </div>
             </div>

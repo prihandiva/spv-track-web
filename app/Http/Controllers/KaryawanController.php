@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Helpers\FormatHelper;
 use App\Models\Karyawan;
 use App\Models\Shipment;
+use App\Services\MasterExcelService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class KaryawanController extends Controller
 {
@@ -17,7 +19,10 @@ class KaryawanController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Karyawan::withCount('shipments')->latest();
+        $showingTrashed = $request->boolean('trashed');
+        $query = ($showingTrashed ? Karyawan::onlyTrashed() : Karyawan::query())
+            ->withCount('shipments')
+            ->latest();
 
         if ($search = $request->input('search')) {
             $term = '%'.strtolower($search).'%';
@@ -27,7 +32,7 @@ class KaryawanController extends Controller
             });
         }
 
-        if ($status = $request->input('status')) {
+        if (! $showingTrashed && ($status = $request->input('status'))) {
             if (in_array($status, ['aktif', 'nonaktif'], true)) {
                 $query->where('status', $status);
             }
@@ -44,6 +49,7 @@ class KaryawanController extends Controller
         $totalPetugas = Karyawan::count();
         $totalAktif = Karyawan::where('status', 'aktif')->count();
         $totalNonaktif = Karyawan::where('status', 'nonaktif')->count();
+        $totalTerhapus = Karyawan::onlyTrashed()->count();
         $totalShipmentsHandled = Shipment::whereNotNull('karyawan_id')->count();
 
         return view('karyawan.index', compact(
@@ -51,6 +57,8 @@ class KaryawanController extends Controller
             'totalPetugas',
             'totalAktif',
             'totalNonaktif',
+            'totalTerhapus',
+            'showingTrashed',
             'totalShipmentsHandled'
         ));
     }
@@ -77,7 +85,7 @@ class KaryawanController extends Controller
 
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
-            'nomor_induk' => ['required', 'string', 'max:50', 'unique:karyawans,nomor_induk'],
+            'nomor_induk' => ['required', 'string', 'max:50', Rule::unique('karyawans', 'nomor_induk')->whereNull('deleted_at')],
             'position' => ['nullable', 'string', 'in:operator,helper,checker,inspektor,supervisor'],
             'status' => ['required', 'in:aktif,nonaktif'],
         ], [
@@ -140,7 +148,7 @@ class KaryawanController extends Controller
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('karyawans', 'nomor_induk')->ignore($karyawan->id),
+                Rule::unique('karyawans', 'nomor_induk')->whereNull('deleted_at')->ignore($karyawan->id),
             ],
             'position' => ['nullable', 'string', 'in:operator,helper,checker,inspektor,supervisor'],
             'status' => ['required', 'in:aktif,nonaktif'],
@@ -161,19 +169,124 @@ class KaryawanController extends Controller
     }
 
     /**
-     * Remove the specified petugas from storage.
+     * Soft delete the specified petugas (historical shipments remain intact via withTrashed).
      */
     public function destroy(Karyawan $karyawan): RedirectResponse
     {
-        if ($karyawan->shipments()->exists()) {
-            return back()->with('error', "Petugas {$karyawan->nama} tidak dapat dihapus karena memiliki riwayat staging/shipment. Silakan nonaktifkan status petugas jika sudah tidak bertugas.");
-        }
-
         $nama = $karyawan->nama;
         $karyawan->delete();
 
         return redirect()->route('karyawan.index')
-            ->with('success', "Petugas {$nama} berhasil dihapus.");
+            ->with('success', "Petugas {$nama} berhasil diarsipkan (soft delete). Riwayat staging tetap terjaga.");
+    }
+
+    /**
+     * Restore a soft-deleted petugas.
+     */
+    public function restore(int $id): RedirectResponse
+    {
+        $karyawan = Karyawan::onlyTrashed()->findOrFail($id);
+        $karyawan->restore();
+
+        return redirect()->route('karyawan.index')
+            ->with('success', "Petugas {$karyawan->nama} berhasil dipulihkan dari arsip.");
+    }
+
+    public static function excelColumns(): array
+    {
+        return [
+            'nama' => 'Nama',
+            'nomor_induk' => 'Nomor Induk',
+            'position' => 'Posisi',
+            'status' => 'Status',
+        ];
+    }
+
+    public function downloadTemplate(Request $request, MasterExcelService $excel)
+    {
+        if ($request->input('format') === 'csv') {
+            return $excel->downloadTemplateCsv('Template_Master_Karyawan', self::excelColumns());
+        }
+
+        return $excel->downloadTemplateXlsx('Template_Master_Karyawan', self::excelColumns());
+    }
+
+    public function exportExcel(MasterExcelService $excel)
+    {
+        $rows = Karyawan::orderBy('nama')->get()->map(fn (Karyawan $k) => [
+            'nama' => $k->nama,
+            'nomor_induk' => $k->nomor_induk,
+            'position' => $k->position ?: 'operator',
+            'status' => $k->status ?: 'aktif',
+        ]);
+
+        return $excel->downloadDataXlsx('Master_Karyawan_'.now('Asia/Jakarta')->format('Ymd'), self::excelColumns(), $rows);
+    }
+
+    public function importExcel(Request $request, MasterExcelService $excel): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:10240'],
+        ], [
+            'file.required' => 'Pilih file Excel (.xlsx atau .csv) terlebih dahulu.',
+            'file.mimes' => 'Format file harus .xlsx atau .csv sesuai template.',
+        ]);
+
+        try {
+            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['nama', 'nomor_induk']);
+        } catch (Throwable $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $updateExisting = $request->boolean('update_existing', true);
+        $allowedPositions = ['operator', 'helper', 'checker', 'inspektor', 'supervisor'];
+        $created = 0;
+        $updated = 0;
+        $skipped = 0;
+
+        foreach ($parsed['rows'] as $row) {
+            $nama = FormatHelper::toUpper($row['nama'] ?? '');
+            $nomorInduk = FormatHelper::toUpper($row['nomor_induk'] ?? '');
+            if ($nama === '' || $nomorInduk === '') {
+                $skipped++;
+                continue;
+            }
+
+            $pos = strtolower(trim($row['position'] ?? 'operator'));
+            if (! in_array($pos, $allowedPositions, true)) {
+                $pos = 'operator';
+            }
+
+            $status = strtolower(trim($row['status'] ?? 'aktif')) === 'nonaktif' ? 'nonaktif' : 'aktif';
+
+            $existing = Karyawan::withTrashed()->where('nomor_induk', $nomorInduk)->first();
+            if ($existing) {
+                if (! $updateExisting && ! $existing->trashed()) {
+                    $skipped++;
+                    continue;
+                }
+                if ($existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update([
+                    'nama' => $nama,
+                    'position' => $pos,
+                    'status' => $status,
+                ]);
+                $updated++;
+            } else {
+                Karyawan::create([
+                    'nama' => $nama,
+                    'nomor_induk' => $nomorInduk,
+                    'position' => $pos,
+                    'status' => $status,
+                ]);
+                $created++;
+            }
+        }
+
+        return redirect()->route('karyawan.index')
+            ->with('success', "Import Karyawan selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
     }
 
     /**

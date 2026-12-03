@@ -10,9 +10,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Shipment extends Model
 {
+    use SoftDeletes;
+    public const WAKTU_OPTIONS = [
+        'pagi' => 'Pagi (06.30 - 11.59)',
+        'siang' => 'Siang (12.00 - 17.00)',
+        'sore' => 'Sore (17.01 - 20.00)',
+        'malam' => 'Malam (20.01 - 06.29)',
+    ];
+
     protected $fillable = [
         'user_id',
         'karyawan_id',
@@ -55,6 +64,37 @@ class Shipment extends Model
     public static function formatPlatNomor(?string $plate): string
     {
         return FormatHelper::formatPlatNomor($plate);
+    }
+
+    /**
+     * Tentukan shift staging default berdasarkan jam operasional.
+     */
+    public static function resolveShiftByTime(?Carbon $dt = null): string
+    {
+        $time = $dt ?? now('Asia/Jakarta');
+        $minutes = ((int) $time->format('G')) * 60 + (int) $time->format('i');
+
+        if ($minutes >= 390 && $minutes <= 719) {
+            return 'pagi';
+        }
+        if ($minutes >= 720 && $minutes <= 1020) {
+            return 'siang';
+        }
+        if ($minutes >= 1021 && $minutes <= 1200) {
+            return 'sore';
+        }
+
+        return 'malam';
+    }
+
+    /**
+     * Label shift waktu lengkap dengan rentang jam operasional.
+     */
+    public function getWaktuLabelAttribute(): string
+    {
+        $key = strtolower(trim((string) $this->waktu));
+
+        return self::WAKTU_OPTIONS[$key] ?? ($this->waktu ? ucfirst((string) $this->waktu) : '-');
     }
 
     protected function platNomor(): Attribute
@@ -216,17 +256,17 @@ class Shipment extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     public function karyawan(): BelongsTo
     {
-        return $this->belongsTo(Karyawan::class);
+        return $this->belongsTo(Karyawan::class)->withTrashed();
     }
 
     public function karyawans(): BelongsToMany
     {
-        return $this->belongsToMany(Karyawan::class, 'karyawan_shipment')->withTimestamps();
+        return $this->belongsToMany(Karyawan::class, 'karyawan_shipment')->withTrashed()->withTimestamps();
     }
 
     /**
@@ -266,9 +306,24 @@ class Shipment extends Model
         return $this->hasOne(SodiumPickingInspection::class);
     }
 
+    public function yarnPicklist(): HasOne
+    {
+        return $this->hasOne(YarnPicklist::class);
+    }
+
+    public function sliverPicklist(): HasOne
+    {
+        return $this->hasOne(SliverPicklist::class);
+    }
+
+    public function truckChecklist(): HasOne
+    {
+        return $this->hasOne(TruckChecklist::class);
+    }
+
     public function productVariant(): BelongsTo
     {
-        return $this->belongsTo(ProductVariant::class);
+        return $this->belongsTo(ProductVariant::class)->withTrashed();
     }
 
     public function gatePass(): HasOne
@@ -278,24 +333,24 @@ class Shipment extends Model
 
     /**
      * Commodity form resolver: menentukan formulir inspeksi fisik yang berlaku.
-     * - Fiber  : container + bale
+     * - Fiber  : container (jika pakai kontainer/export) atau truck_checklist (jika truk non-kontainer '0') + bale
      * - Sodium : sodium_container (jika pakai container/export) + sodium_picking
+     * - Yarn   : container (jika pakai container/export) + yarn_picklist
+     * - Sliver : container (jika pakai container/export) + sliver_picklist
      */
     public function requiredInspectionForms(): array
     {
         $commodity = strtolower(trim((string) $this->jenis_produk));
+        $container = trim((string) ($this->nomor_container_atau_plat ?? ''));
+        $usesContainer = $this->jenis_pengiriman === 'export'
+            || ($container !== '' && $container !== '0' && strtolower($container) !== 'none');
 
-        if ($commodity === 'sodium') {
-            $container = trim((string) ($this->nomor_container_atau_plat ?? ''));
-            $usesContainer = $this->jenis_pengiriman === 'export'
-                || ($container !== '' && $container !== '0' && strtolower($container) !== 'none');
-
-            return $usesContainer
-                ? ['sodium_container', 'sodium_picking']
-                : ['sodium_picking'];
-        }
-
-        return ['container', 'bale'];
+        return match ($commodity) {
+            'sodium' => $usesContainer ? ['sodium_container', 'sodium_picking'] : ['sodium_picking'],
+            'yarn' => $usesContainer ? ['container', 'yarn_picklist'] : ['yarn_picklist'],
+            'sliver' => $usesContainer ? ['container', 'sliver_picklist'] : ['sliver_picklist'],
+            default => $usesContainer ? ['container', 'bale'] : ['truck_checklist', 'bale'],
+        };
     }
 
     /**

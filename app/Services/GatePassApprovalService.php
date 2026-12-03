@@ -87,6 +87,83 @@ class GatePassApprovalService
             ];
         }
 
+        if ($commodity === 'yarn') {
+            $picklist = $shipment->yarnPicklist;
+            $to = trim((string) ($shipment->tujuan_pengiriman ?: ($picklist?->customer_name ?? '')));
+            $truckNo = trim((string) ($shipment->plat_nomor ?: ($picklist?->plat_nomor ?? '')));
+            $driverName = trim((string) ($shipment->nama_sopir ?: ($picklist?->driver_name ?? '')));
+            $qty = $picklist?->total_karung;
+            $unit = $variant?->default_unit ?: 'Karung';
+
+            $activeTypes = $picklist?->items?->filter(fn ($i) => ($i->karung > 0 || $i->pallet > 0))
+                ->pluck('yarn_type')
+                ->unique()
+                ->implode(', ');
+            $typeLabel = $activeTypes ?: ($shipment->product_variant_name ?: 'YARN');
+            $sjFormatted = self::formatSuratJalan($shipment->packing_list_no);
+
+            $descriptionLines = array_values(array_filter([
+                '- YARN',
+                $typeLabel,
+                trim((($containerNo !== '' && $containerNo !== '0') ? $containerNo.'   ' : '').$sjFormatted),
+                $sealNo !== '' ? $sealNo : null,
+            ]));
+
+            $remarksLines = array_values(array_filter([
+                $picklist?->total_pallet ? "{$picklist->total_pallet} Pallet" : null,
+                ($picklist && (float) $picklist->total_nett > 0) ? 'Nett: '.number_format((float) $picklist->total_nett, 3).' Kg' : null,
+            ]));
+
+            return [
+                'commodity' => $commodity,
+                'checklist_items' => GatePass::DEFAULT_CHECKLIST,
+                'to_recipient' => $to,
+                'truck_no' => $truckNo,
+                'driver_name' => $driverName,
+                'qty' => $qty,
+                'unit' => $unit,
+                'description_lines' => $descriptionLines,
+                'purpose' => $purpose,
+                'remarks' => implode("\n", $remarksLines),
+            ];
+        }
+
+        if ($commodity === 'sliver') {
+            $picklist = $shipment->sliverPicklist;
+            $to = trim((string) ($shipment->tujuan_pengiriman ?: ($picklist?->customer_name ?? '')));
+            $truckNo = trim((string) ($shipment->plat_nomor ?: ($picklist?->plat_nomor ?? '')));
+            $driverName = trim((string) ($shipment->nama_sopir ?: ($picklist?->driver_name ?? '')));
+            $qty = $picklist?->total_bags;
+            $unit = $variant?->default_unit ?: 'Bags';
+            $sliverType = $picklist?->sliver_type ?: ($shipment->product_variant_name ?: null);
+            $sjFormatted = self::formatSuratJalan($shipment->packing_list_no);
+
+            $descriptionLines = array_values(array_filter([
+                '- SLIVER',
+                $sliverType,
+                trim((($containerNo !== '' && $containerNo !== '0') ? $containerNo.'   ' : '').$sjFormatted),
+                $sealNo !== '' ? $sealNo : null,
+            ]));
+
+            $remarksLines = array_values(array_filter([
+                ($picklist && (float) $picklist->total_kgs > 0) ? 'Total: '.number_format((float) $picklist->total_kgs, 3).' Kgs' : null,
+                $picklist?->remark ?: null,
+            ]));
+
+            return [
+                'commodity' => $commodity,
+                'checklist_items' => GatePass::DEFAULT_CHECKLIST,
+                'to_recipient' => $to,
+                'truck_no' => $truckNo,
+                'driver_name' => $driverName,
+                'qty' => $qty,
+                'unit' => $unit,
+                'description_lines' => $descriptionLines,
+                'purpose' => $purpose,
+                'remarks' => implode("\n", $remarksLines),
+            ];
+        }
+
         $baleInspection = $shipment->baleInspection;
 
         $to = trim((string) ($shipment->tujuan_pengiriman ?: ($baleInspection?->nama_pelanggan ?? '')));
@@ -194,6 +271,7 @@ class GatePassApprovalService
             'Container    : '.$containerNo,
             'Surat Jalan  : '.$sjNo,
             'Verify Token : '.$token,
+            'Verify URL   : '.route('gate-pass.verify', $token),
         ];
         $qrPayload = implode("\n", $qrPayloadLines);
 
@@ -350,5 +428,23 @@ class GatePassApprovalService
         } else {
             imagestring($canvas, 4, $x, max(0, $y - 14), $text, $color);
         }
+    }
+
+    /**
+     * Mengubah file PNG stempel Gate Pass di storage publik menjadi data URI base64.
+     */
+    public function resolveStampDataUri(?GatePass $gatePass): ?string
+    {
+        if (! $gatePass || ! $gatePass->stamp_image_path) {
+            return null;
+        }
+
+        if (! Storage::disk('public')->exists($gatePass->stamp_image_path)) {
+            return null;
+        }
+
+        $binary = Storage::disk('public')->get($gatePass->stamp_image_path);
+
+        return 'data:image/png;base64,'.base64_encode($binary);
     }
 }

@@ -621,18 +621,22 @@
                     </div>
                 </div>
 
-                <div class="pt-4 border-t border-gray-100 grid grid-cols-3 gap-1.5 text-center text-xs">
-                    <div class="p-1.5 rounded-lg bg-gray-50">
+                <div class="pt-4 border-t border-gray-100 grid grid-cols-4 gap-1.5 text-center text-xs">
+                    <div class="p-1.5 rounded-lg bg-gray-50" title="06.30 - 11.59">
+                        <p class="text-[10px] text-gray-400 font-medium">Pagi</p>
+                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['pagi'] ?? 0 }}</p>
+                    </div>
+                    <div class="p-1.5 rounded-lg bg-gray-50" title="12.00 - 17.00">
                         <p class="text-[10px] text-gray-400 font-medium">Siang</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['siang'] }}</p>
+                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['siang'] ?? 0 }}</p>
                     </div>
-                    <div class="p-1.5 rounded-lg bg-gray-50">
+                    <div class="p-1.5 rounded-lg bg-gray-50" title="17.01 - 20.00">
                         <p class="text-[10px] text-gray-400 font-medium">Sore</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['sore'] }}</p>
+                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['sore'] ?? 0 }}</p>
                     </div>
-                    <div class="p-1.5 rounded-lg bg-gray-50">
+                    <div class="p-1.5 rounded-lg bg-gray-50" title="20.01 - 06.29">
                         <p class="text-[10px] text-gray-400 font-medium">Malam</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['malam'] }}</p>
+                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['malam'] ?? 0 }}</p>
                     </div>
                 </div>
             </div>
@@ -1177,13 +1181,14 @@
                     this.shiftChart = new Chart(ctx, {
                         type: 'bar',
                         data: {
-                            labels: ['Siang', 'Sore', 'Malam', 'Gudang Atas', 'Gudang Tengah', 'Gudang Bawah'],
+                            labels: ['Pagi', 'Siang', 'Sore', 'Malam', 'Gudang Atas', 'Gudang Tengah', 'Gudang Bawah'],
                             datasets: [{
                                 label: 'Aktivitas Staging',
                                 data: [
-                                    waktu.siang,
-                                    waktu.sore,
-                                    waktu.malam,
+                                    waktu.pagi || 0,
+                                    waktu.siang || 0,
+                                    waktu.sore || 0,
+                                    waktu.malam || 0,
                                     lokasi.atas,
                                     lokasi.tengah,
                                     lokasi.bawah

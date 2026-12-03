@@ -215,7 +215,7 @@
                     style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; font-size: 15px; color: #94a3b8; cursor: pointer; line-height: 1; padding: 0;">&times;</button>
         </div>
         <div class="ss-list">
-            <template x-for="opt in ddFiltered" :key="opt.value">
+            <template x-for="opt in ddFiltered.slice(0, 120)" :key="opt.value">
                 <button type="button"
                         @click="ddSelect(opt)"
                         class="ss-option"
@@ -225,6 +225,9 @@
                     <i x-show="String({{ $model }} ?? '') === String(opt.value)" class="ph-bold ph-check" style="color: #059e3d; font-size: 14px; flex-shrink: 0;"></i>
                 </button>
             </template>
+            <div x-show="ddFiltered.length > 120" class="ss-empty" style="padding: 8px 10px; font-size: 10.5px; border-top: 1px solid #f1f5f9;">
+                Menampilkan 120 dari <span x-text="ddFiltered.length"></span> hasil — ketik kata kunci untuk menyaring.
+            </div>
             <div x-show="ddFiltered.length === 0" class="ss-empty">
                 Tidak ditemukan hasil yang cocok
             </div>

@@ -119,5 +119,25 @@ class ProductVariantSeeder extends Seeder
                 ]
             );
         }
+
+        // Seed dasar untuk Sliver
+        $sliverVariants = [
+            ['SLV-REG', 'Sliver Regular (Allocation)', 'Regular', 'Bags', null],
+            ['SLV-EV', 'Sliver Ecovero (Allocation)', 'Ecovero', 'Bags', null],
+        ];
+
+        foreach ($sliverVariants as $index => [$code, $name, $shortSpec, $unit, $attrs]) {
+            ProductVariant::updateOrCreate(
+                ['commodity' => 'sliver', 'code' => $code],
+                [
+                    'name' => $name,
+                    'short_spec' => $shortSpec,
+                    'default_unit' => $unit,
+                    'attributes' => $attrs,
+                    'sort_order' => $index + 1,
+                    'is_active' => true,
+                ]
+            );
+        }
     }
 }

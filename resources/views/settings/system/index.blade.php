@@ -3,7 +3,7 @@
     <!-- Header Section Card -->
     <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] mb-6">
         <h1 class="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Parameter Sistem & Warehouse</h1>
-        <p class="text-xs text-gray-500 mt-1">Konfigurasi parameter operasional warehouse, modul AI & OCR, watermark dokumen, dan format unduhan yang disimpan di database.</p>
+        <p class="text-xs text-gray-500 mt-1">Konfigurasi parameter operasional warehouse, penomoran seri Gate Pass, watermark dokumen, dan format unduhan yang disimpan di database.</p>
     </div>
 
     <!-- Navigation Tabs -->
@@ -23,17 +23,14 @@
         }
 
 
-        $products = $settings['product_types']->value ?? '["Fiber", "Sodium"]';
+        $products = $settings['product_types']->value ?? '["Fiber", "Sodium", "Sliver", "Yarn"]';
         if (is_string($products) && str_starts_with($products, '[')) {
-            $productsArr = json_decode($products, true) ?: ['Fiber', 'Sodium'];
+            $productsArr = json_decode($products, true) ?: ['Fiber', 'Sodium', 'Sliver', 'Yarn'];
             $productsStr = implode(', ', $productsArr);
         } else {
             $productsStr = (string)$products;
         }
 
-        $ocrAuto = filter_var($settings['ocr_auto_validation']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
-        $aiPerson = filter_var($settings['ai_person_detection']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
-        $aiBarcode = filter_var($settings['ai_barcode_detection']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
         $watermark = filter_var($settings['watermark_evidence']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
         $zipFormat = $settings['zip_naming_format']->value ?? '{NOMOR_CONTAINER}_EVIDENCE';
 
@@ -43,6 +40,12 @@
         $gpSodiumPrefix = $settings['gate_pass_sodium_prefix']->value ?? 'S';
         $gpSodiumNext = $settings['gate_pass_sodium_next_number']->value ?? '94704';
         $gpSodiumDigits = $settings['gate_pass_sodium_digits']->value ?? '5';
+        $gpYarnPrefix = $settings['gate_pass_yarn_prefix']->value ?? 'Y';
+        $gpYarnNext = $settings['gate_pass_yarn_next_number']->value ?? '100001';
+        $gpYarnDigits = $settings['gate_pass_yarn_digits']->value ?? '6';
+        $gpSliverPrefix = $settings['gate_pass_sliver_prefix']->value ?? 'SL';
+        $gpSliverNext = $settings['gate_pass_sliver_next_number']->value ?? '100001';
+        $gpSliverDigits = $settings['gate_pass_sliver_digits']->value ?? '6';
     @endphp
 
     <form action="{{ route('settings.system.update') }}" method="POST">
@@ -230,53 +233,65 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Yarn Serial Config -->
+                    <div class="p-4 rounded-xl bg-purple-50/40 border border-purple-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-purple-800 uppercase tracking-wider">Komoditas: YARN</span>
+                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-purple-200 text-purple-700">
+                                Preview: {{ $gpYarnPrefix }} {{ str_pad((string)$gpYarnNext, (int)$gpYarnDigits, '0', STR_PAD_LEFT) }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Prefix Huruf</label>
+                                <input type="text" name="gate_pass_yarn_prefix" value="{{ old('gate_pass_yarn_prefix', $gpYarnPrefix) }}" maxlength="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Angka Berikutnya</label>
+                                <input type="number" name="gate_pass_yarn_next_number" value="{{ old('gate_pass_yarn_next_number', $gpYarnNext) }}" min="1"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Digit Padding</label>
+                                <input type="number" name="gate_pass_yarn_digits" value="{{ old('gate_pass_yarn_digits', $gpYarnDigits) }}" min="1" max="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sliver Serial Config -->
+                    <div class="p-4 rounded-xl bg-amber-50/40 border border-amber-100 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-amber-800 uppercase tracking-wider">Komoditas: SLIVER</span>
+                            <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-white border border-amber-200 text-amber-700">
+                                Preview: {{ $gpSliverPrefix }} {{ str_pad((string)$gpSliverNext, (int)$gpSliverDigits, '0', STR_PAD_LEFT) }}
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Prefix Huruf</label>
+                                <input type="text" name="gate_pass_sliver_prefix" value="{{ old('gate_pass_sliver_prefix', $gpSliverPrefix) }}" maxlength="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Angka Berikutnya</label>
+                                <input type="number" name="gate_pass_sliver_next_number" value="{{ old('gate_pass_sliver_next_number', $gpSliverNext) }}" min="1"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-gray-700 mb-1">Digit Padding</label>
+                                <input type="number" name="gate_pass_sliver_digits" value="{{ old('gate_pass_sliver_digits', $gpSliverDigits) }}" min="1" max="10"
+                                       class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Section 3: AI & OCR Processing Settings -->
-            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)]">
-                <div class="flex items-center gap-3 pb-4 mb-4 border-b border-gray-100">
-                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
-                        <i class="ph-fill ph-cpu text-xl"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-sm font-bold text-gray-900">Validasi AI & OCR Asinkron</h3>
-                        <p class="text-[11px] text-gray-500">Mesin analisis otomatis non-blocking di latar belakang.</p>
-                    </div>
-                </div>
-
-                <div class="space-y-4">
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200/70 cursor-pointer hover:bg-blue-50/20 transition-colors">
-                        <input type="checkbox" name="ocr_auto_validation" value="1" {{ $ocrAuto ? 'checked' : '' }}
-                               class="mt-1 rounded text-spv-blue focus:ring-spv-blue w-4 h-4 border-gray-300">
-                        <div>
-                            <p class="text-xs font-bold text-gray-800">Auto-OCR Validasi Nomor Container</p>
-                            <p class="text-[11px] text-gray-500 mt-0.5">Jalankan pembacaan teks kontainer secara asinkron setelah foto diunggah tanpa memblokir petugas lapangan.</p>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200/70 cursor-pointer hover:bg-blue-50/20 transition-colors">
-                        <input type="checkbox" name="ai_person_detection" value="1" {{ $aiPerson ? 'checked' : '' }}
-                               class="mt-1 rounded text-spv-blue focus:ring-spv-blue w-4 h-4 border-gray-300">
-                        <div>
-                            <p class="text-xs font-bold text-gray-800">AI Deteksi Orang pada Pembersihan Bale</p>
-                            <p class="text-[11px] text-gray-500 mt-0.5">Verifikasi otomatis bahwa petugas terlihat saat SOP pembersihan bale (titik 4, 5, 6).</p>
-                        </div>
-                    </label>
-
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl bg-gray-50 border border-gray-200/70 cursor-pointer hover:bg-blue-50/20 transition-colors">
-                        <input type="checkbox" name="ai_barcode_detection" value="1" {{ $aiBarcode ? 'checked' : '' }}
-                               class="mt-1 rounded text-spv-blue focus:ring-spv-blue w-4 h-4 border-gray-300">
-                        <div>
-                            <p class="text-xs font-bold text-gray-800">AI Deteksi Area & Barcode Bale</p>
-                            <p class="text-[11px] text-gray-500 mt-0.5">Pemeriksaan visual keberadaan label barcode pada titik foto bales loading area.</p>
-                        </div>
-                    </label>
-                </div>
-            </div>
-
-            <!-- Section 4: Watermark & Evidence Integrity -->
-            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex flex-col justify-between">
+            <!-- Section 3: Watermark & Evidence Integrity -->
+            <div class="lg:col-span-2 bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex flex-col justify-between">
                 <div>
                     <div class="flex items-center gap-3 pb-4 mb-4 border-b border-gray-100">
                         <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center font-bold">

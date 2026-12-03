@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\FormatHelper;
+use App\Models\Customer;
+use App\Models\Emkl;
 use App\Models\EvidenceItem;
 use App\Models\ExternalWarehouse;
 use App\Models\Karyawan;
@@ -28,6 +30,16 @@ class FieldAppController extends Controller
     private function getExternalWarehouses(): array
     {
         return ExternalWarehouse::active()
+            ->orderBy('nama')
+            ->pluck('nama')
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    private function getEmkls(): array
+    {
+        return Emkl::active()
             ->orderBy('nama')
             ->pluck('nama')
             ->filter()
@@ -89,6 +101,8 @@ class FieldAppController extends Controller
     {
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $externalWarehouses = $this->getExternalWarehouses();
+        $emkls = $this->getEmkls();
+        $customers = Customer::getDropdownOptions();
         $productVariantsByCommodity = $this->getVariantsByCommodity();
 
         $history = [
@@ -104,7 +118,7 @@ class FieldAppController extends Controller
             'external_warehouse' => $externalWarehouses,
         ];
 
-        return view('field-app.create', compact('karyawans', 'history', 'externalWarehouses', 'productVariantsByCommodity'));
+        return view('field-app.create', compact('karyawans', 'history', 'externalWarehouses', 'emkls', 'customers', 'productVariantsByCommodity'));
     }
 
     // =========================================================================
@@ -174,7 +188,7 @@ class FieldAppController extends Controller
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
             'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
-            'waktu' => 'required|in:siang,sore,malam',
+            'waktu' => 'required|in:pagi,siang,sore,malam',
             'tanggal_staging' => $tanggalStagingRule,
             'warehouse_type' => 'required|in:internal,external',
             'warehouse_lokasi' => 'required|string|max:255',
@@ -330,6 +344,8 @@ class FieldAppController extends Controller
         $shipment->load(['karyawans', 'karyawan']);
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $externalWarehouses = $this->getExternalWarehouses();
+        $emkls = $this->getEmkls();
+        $customers = Customer::getDropdownOptions();
         $productVariantsByCommodity = $this->getVariantsByCommodity();
 
         $history = [
@@ -345,7 +361,7 @@ class FieldAppController extends Controller
             'external_warehouse' => $externalWarehouses,
         ];
 
-        return view('field-app.create', compact('shipment', 'karyawans', 'history', 'externalWarehouses', 'productVariantsByCommodity'));
+        return view('field-app.create', compact('shipment', 'karyawans', 'history', 'externalWarehouses', 'emkls', 'customers', 'productVariantsByCommodity'));
     }
 
     // =========================================================================
@@ -416,7 +432,7 @@ class FieldAppController extends Controller
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
             'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
-            'waktu' => 'required|in:siang,sore,malam',
+            'waktu' => 'required|in:pagi,siang,sore,malam',
             'tanggal_staging' => 'required|date',
             'warehouse_type' => 'required|in:internal,external',
             'warehouse_lokasi' => 'required|string|max:255',
@@ -804,7 +820,7 @@ class FieldAppController extends Controller
             'tujuan_pengiriman' => 'nullable|string',
             'agen_forwarding' => 'nullable|string',
         ], [
-            'waktu_keberangkatan_container.required' => 'Waktu selesai staging (keberangkatan container) wajib diisi.',
+            'waktu_keberangkatan_container.required' => 'Waktu Akhir Staging wajib diisi.',
         ]);
 
         if (empty($validated['waktu_kedatangan_container'])) {
@@ -832,6 +848,12 @@ class FieldAppController extends Controller
             ])->withInput();
         }
 
+        if (in_array('truck_checklist', $requiredForms, true) && ! $shipment->truckChecklist) {
+            return back()->withErrors([
+                'inspection' => 'Formulir Truck Check List wajib dilengkapi sebelum melakukan submit final.',
+            ])->withInput();
+        }
+
         if (in_array('bale', $requiredForms, true) && ! $shipment->baleInspection) {
             return back()->withErrors([
                 'inspection' => 'Formulir Inspeksi Kondisi Bale (Loading) wajib dilengkapi sebelum melakukan submit final.',
@@ -847,6 +869,18 @@ class FieldAppController extends Controller
         if (in_array('sodium_picking', $requiredForms, true) && ! $shipment->sodiumPickingInspection) {
             return back()->withErrors([
                 'inspection' => 'Formulir Sodium Picking & Loading Check List wajib dilengkapi sebelum melakukan submit final.',
+            ])->withInput();
+        }
+
+        if (in_array('yarn_picklist', $requiredForms, true) && ! $shipment->yarnPicklist) {
+            return back()->withErrors([
+                'inspection' => 'Formulir Picklist - Yarn Allocation wajib dilengkapi sebelum melakukan submit final.',
+            ])->withInput();
+        }
+
+        if (in_array('sliver_picklist', $requiredForms, true) && ! $shipment->sliverPicklist) {
+            return back()->withErrors([
+                'inspection' => 'Formulir Picklist - Sliver Allocation wajib dilengkapi sebelum melakukan submit final.',
             ])->withInput();
         }
 
@@ -902,6 +936,27 @@ class FieldAppController extends Controller
                     'loading_date' => $shipment->sodiumPickingInspection->loading_date ?: $loadingDate,
                 ]);
             }
+            if ($shipment->yarnPicklist) {
+                $shipment->yarnPicklist->update([
+                    'loading_start_time' => $startTime,
+                    'loading_finish_time' => $finishTime,
+                    'loading_date' => $shipment->yarnPicklist->loading_date ?: $loadingDate,
+                ]);
+            }
+            if ($shipment->sliverPicklist) {
+                $shipment->sliverPicklist->update([
+                    'loading_start_time' => $startTime,
+                    'loading_finish_time' => $finishTime,
+                    'loading_date' => $shipment->sliverPicklist->loading_date ?: $loadingDate,
+                ]);
+            }
+            if ($shipment->truckChecklist) {
+                $shipment->truckChecklist->update([
+                    'loading_start_time' => $startTime,
+                    'loading_finish_time' => $finishTime,
+                    'loading_date' => $shipment->truckChecklist->loading_date ?: $loadingDate,
+                ]);
+            }
         } catch (\Throwable $e) {
             Log::warning('Gagal sinkronisasi waktu inspeksi pada submit: '.$e->getMessage());
         }
@@ -920,12 +975,12 @@ class FieldAppController extends Controller
                     'new' => 'Submitted',
                 ],
                 'waktu_kedatangan_container' => [
-                    'label' => 'Waktu Kedatangan Container',
+                    'label' => 'Waktu Awal Staging',
                     'old' => '-',
                     'new' => $validated['waktu_kedatangan_container'],
                 ],
                 'waktu_keberangkatan_container' => [
-                    'label' => 'Waktu Keberangkatan Container',
+                    'label' => 'Waktu Akhir Staging',
                     'old' => '-',
                     'new' => $validated['waktu_keberangkatan_container'],
                 ],

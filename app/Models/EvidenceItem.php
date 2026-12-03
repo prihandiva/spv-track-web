@@ -54,16 +54,16 @@ class EvidenceItem extends Model
 
     public function shipment(): BelongsTo
     {
-        return $this->belongsTo(Shipment::class);
+        return $this->belongsTo(Shipment::class)->withTrashed();
     }
 
     public function sopPhotoPoint(): BelongsTo
     {
-        return $this->belongsTo(SopPhotoPoint::class);
+        return $this->belongsTo(SopPhotoPoint::class)->withTrashed();
     }
 
     public function uploader(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'uploaded_by');
+        return $this->belongsTo(User::class, 'uploaded_by')->withTrashed();
     }
 }

@@ -103,6 +103,7 @@
         .meta-table td {
             padding: 2.5px 5px;
             border: 1px solid #000;
+            word-wrap: break-word;
         }
         .meta-table .label {
             font-weight: bold;
@@ -209,17 +210,20 @@
             padding: 3px 6px;
             vertical-align: bottom;
         }
+        .sheet { width: 100%; margin: 0; padding: 0; background: #fff; }
+        @if(!($isPdf ?? false))
         @media screen {
-            body { background: #f3f4f6; padding: 20px; }
+            body { background: #e2e8f0; padding: 20px; }
             .sheet {
                 background: #fff;
-                max-width: 210mm;
+                width: 210mm;
+                min-height: 297mm;
                 margin: 0 auto;
-                padding: 12mm 15mm;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                padding: 7mm 8mm;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.12);
             }
             .action-bar {
-                max-width: 210mm;
+                width: 210mm;
                 margin: 0 auto 12px auto;
                 display: flex;
                 justify-content: space-between;
@@ -238,9 +242,11 @@
             }
             .btn-primary { background: #00994d; color: #fff; border-color: #00994d; }
         }
+        @endif
         @media print {
+            body { background: #fff !important; }
             .action-bar { display: none !important; }
-            .sheet { padding: 0 !important; box-shadow: none !important; }
+            .sheet { width: 100% !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
         }
     </style>
 </head>

@@ -21,7 +21,7 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 7mm 8mm 7mm 8mm;
+            margin: 5mm 7mm 5mm 7mm;
         }
 
         * {
@@ -35,12 +35,12 @@
         }
 
         body {
-            font-size: 8.5pt;
+            font-size: 7.5pt;
             color: #1e293b;
             background-color: #ffffff;
             margin: 0;
             padding: 0;
-            line-height: 1.25;
+            line-height: 1.18;
         }
 
         .page-break {
@@ -51,8 +51,8 @@
         /* Header Style */
         .header-container {
             border-bottom: 2px solid #1e3a8a;
-            padding-bottom: 4px;
-            margin-bottom: 6px;
+            padding-bottom: 3px;
+            margin-bottom: 4px;
         }
 
         .header-table {
@@ -65,20 +65,20 @@
         }
 
         .brand-title {
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 800;
             color: #1e3a8a;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             margin: 0;
         }
 
         .brand-subtitle {
-            font-size: 9px;
+            font-size: 8px;
             font-weight: 600;
             color: #64748b;
             margin: 1px 0 0 0;
             text-transform: uppercase;
-            letter-spacing: 0.8px;
+            letter-spacing: 0.6px;
         }
 
         .doc-badge {
@@ -86,7 +86,7 @@
         }
 
         .doc-title {
-            font-size: 12px;
+            font-size: 10.5px;
             font-weight: 700;
             color: #0f172a;
             margin: 0;
@@ -94,36 +94,38 @@
         }
 
         .doc-meta {
-            font-size: 8.5px;
+            font-size: 7.5px;
             color: #64748b;
             margin-top: 1px;
         }
 
         /* Section Headings */
         .section-title {
-            font-size: 9.5pt;
+            font-size: 8.5pt;
             font-weight: 700;
             color: #1e3a8a;
             background-color: #f1f5f9;
-            padding: 3.5px 6px;
+            padding: 2.5px 5px;
             border-left: 3px solid #1e3a8a;
-            margin: 6px 0 4px 0;
+            margin: 4px 0 3px 0;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
 
         /* Info Table */
         .info-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .info-table th,
         .info-table td {
             border: 1px solid #cbd5e1;
-            padding: 3.5px 6px;
-            font-size: 8.5pt;
+            padding: 2.5px 5px;
+            font-size: 7.5pt;
+            line-height: 1.15;
+            word-wrap: break-word;
         }
 
         .info-table th {
@@ -139,11 +141,71 @@
             width: 30%;
         }
 
+        /* Full A4 Scaling Classes untuk Halaman 1 (Ringkasan) & Lampiran Gate Pass */
+        .p1-sec-title {
+            font-size: 9.8pt;
+            font-weight: 700;
+            color: #1e3a8a;
+            background-color: #f1f5f9;
+            padding: 5px 8px;
+            border-left: 4px solid #1e3a8a;
+            margin: 10px 0 6px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .p1-info-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+        }
+        .p1-info-table th,
+        .p1-info-table td {
+            border: 1px solid #cbd5e1;
+            padding: 6.5px 8px;
+            font-size: 8.8pt;
+            line-height: 1.35;
+            word-wrap: break-word;
+        }
+        .p1-info-table th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-weight: 600;
+            text-align: left;
+            width: 20%;
+        }
+        .p1-info-table td {
+            color: #0f172a;
+            width: 30%;
+        }
+
+        .gp-heading { font-size: 14.5pt; font-weight: bold; letter-spacing: 0.4px; text-align: center; color: #111827; }
+        .gp-serial-row { text-align: center; margin-top: 4px; }
+        .gp-serial-prefix { font-size: 14.5pt; font-weight: bold; color: #15803d; margin-right: 16px; }
+        .gp-serial-num { font-size: 13.5pt; font-weight: bold; letter-spacing: 1px; color: #111827; }
+        .gp-info-grid { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+        .gp-info-grid td { vertical-align: top; }
+        .gp-label { width: 102px; white-space: nowrap; font-size: 8.4pt; vertical-align: top; }
+        .gp-line { border-bottom: 1px dashed #4b5563; padding: 1.5px 4px 2px 0; min-height: 16px; font-size: 8.4pt; font-weight: bold; word-wrap: break-word; line-height: 1.24; }
+        .gp-factory { font-size: 7.4pt; line-height: 1.25; }
+        .gp-checklist { width: 100%; border-collapse: collapse; margin: 5px 0 7px 0; }
+        .gp-checklist td { padding: 2px 3px; font-size: 8.3pt; vertical-align: middle; }
+        .gp-cb { display: inline-block; width: 13px; height: 13px; border: 1.2px solid #111827; text-align: center; line-height: 11px; font-size: 9pt; font-weight: bold; margin-right: 5px; vertical-align: middle; }
+        .gp-items { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
+        .gp-items th, .gp-items td { border: 1px solid #111827; padding: 2.5px 6px; font-size: 8.5pt; word-wrap: break-word; line-height: 1.22; }
+        .gp-items th { background-color: #f8fafc; font-weight: bold; text-align: center; font-size: 8.7pt; padding: 3.5px 6px; }
+        .gp-items td { height: 22px; vertical-align: middle; }
+        .gp-sig { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+        .gp-sig td { border: 1px solid #111827; width: 33.33%; height: 88px; vertical-align: top; padding: 3.5px 6px; font-size: 7.6pt; }
+        .gp-sig-hdr { width: 100%; border-collapse: collapse; }
+        .gp-sig-hdr td { border: none !important; height: auto !important; padding: 0 !important; font-size: 7.5pt; white-space: nowrap; }
+        .gp-note-tbl { width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.24; }
+        .gp-note-tbl td { vertical-align: top; }
+
         .badge-status {
             display: inline-block;
-            padding: 1.5px 5px;
-            border-radius: 4px;
-            font-size: 8pt;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 6.8pt;
             font-weight: 700;
             text-transform: uppercase;
         }
@@ -256,18 +318,20 @@
             border: 1px solid #000;
             padding: 1.8px 3px;
             vertical-align: top;
+            word-wrap: break-word;
         }
 
         .check-box {
             display: inline-block;
             width: 9px;
             height: 9px;
-            border: 1px solid #000;
+            border: 1.2px solid #000;
+            color: #000000;
             margin-right: 2px;
             vertical-align: middle;
             line-height: 8px;
             text-align: center;
-            font-size: 6.5pt;
+            font-size: 6.8pt;
             font-weight: bold;
         }
 
@@ -310,16 +374,16 @@
         .photo-header {
             background-color: #1e3a8a;
             color: #ffffff;
-            padding: 3.5px 6px;
+            padding: 4px 7px;
             border-radius: 3px 3px 0 0;
-            font-size: 8.5pt;
+            font-size: 8.8pt;
             font-weight: 700;
             line-height: 1.2;
         }
 
         .photo-wrapper {
             width: 100%;
-            height: 155px;
+            height: 215px;
             text-align: center;
             background-color: #0f172a;
             overflow: hidden;
@@ -330,7 +394,7 @@
 
         .photo-img {
             max-width: 100%;
-            max-height: 155px;
+            max-height: 215px;
             object-fit: contain;
             display: block;
             margin: 0 auto;
@@ -339,23 +403,31 @@
         .photo-footer {
             background-color: #f8fafc;
             border-top: 1px solid #e2e8f0;
-            padding: 3px 6px;
-            font-size: 7.5pt;
+            padding: 4px 7px;
+            font-size: 7.8pt;
             color: #64748b;
             border-radius: 0 0 3px 3px;
         }
 
         .footer-note {
-            margin-top: 8px;
-            padding-top: 4px;
+            margin-top: 4px;
+            padding-top: 2px;
             border-top: 1px solid #e2e8f0;
-            font-size: 7.5pt;
+            font-size: 6.8pt;
             color: #94a3b8;
             text-align: right;
             page-break-inside: avoid;
         }
 
         /* Screen only controls (hidden when printed) */
+        .sheet {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+        }
+
+        @if(!($isPdf ?? false))
         @media screen {
             body {
                 background-color: #e2e8f0;
@@ -364,15 +436,16 @@
 
             .sheet {
                 background: white;
-                box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
                 margin: 0 auto 20px auto;
-                max-width: 210mm;
-                padding: 12mm 15mm;
-                border-radius: 8px;
+                width: 210mm;
+                min-height: 297mm;
+                padding: 5mm 7mm;
+                border-radius: 0;
             }
 
             .action-bar {
-                max-width: 210mm;
+                width: 210mm;
                 margin: 0 auto 15px auto;
                 display: flex;
                 justify-content: space-between;
@@ -404,12 +477,18 @@
                 border: 1px solid #cbd5e1;
             }
         }
+        @endif
 
         @media print {
+            body {
+                background: #ffffff !important;
+            }
             .action-bar {
                 display: none !important;
             }
             .sheet {
+                width: 100% !important;
+                min-height: 0 !important;
                 box-shadow: none !important;
                 padding: 0 !important;
                 margin: 0 !important;
@@ -441,23 +520,23 @@
     <!-- ========================================================================= -->
     <div class="sheet">
         <!-- Header Halaman 1 -->
-        <div class="header-container">
+        <div class="header-container" style="padding-bottom: 6px; margin-bottom: 10px;">
             <table class="header-table">
                 <tr>
                     <td style="width: 48%;">
-                        <h1 class="brand-title">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
-                        <p class="brand-subtitle">{{ $appName ?? 'SPV-Track' }} Logistics & Warehouse Monitoring</p>
+                        <h1 class="brand-title" style="font-size: 15px;">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                        <p class="brand-subtitle" style="font-size: 9px;">{{ $appName ?? 'SPV-Track' }} Logistics &amp; Warehouse Monitoring</p>
                     </td>
                     <td class="doc-badge" style="width: 34%; padding-right: 10px;">
-                        <h2 class="doc-title">Laporan Loading Evidence</h2>
-                        <div class="doc-meta">
+                        <h2 class="doc-title" style="font-size: 12px;">Laporan Loading Evidence</h2>
+                        <div class="doc-meta" style="font-size: 8.5px;">
                             No. Dokumen: <strong>{{ $shipment->packing_list_no ?: ('SPV-'.$shipment->id) }}</strong><br>
                             Waktu Cetak: {{ now('Asia/Jakarta')->format('d F Y, H:i') }} WIB
                         </div>
                     </td>
                     <td style="width: 18%; text-align: right; vertical-align: middle;">
                         @if($lenzingLogoBase64)
-                            <img src="{{ $lenzingLogoBase64 }}" style="height: 38px; width: auto;" alt="Lenzing">
+                            <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
                         @endif
                     </td>
                 </tr>
@@ -465,8 +544,8 @@
         </div>
 
         <!-- Section 1: Informasi Shipment Lengkap -->
-        <div class="section-title">1. Data Informasi Pengiriman (Shipment)</div>
-        <table class="info-table">
+        <div class="p1-sec-title">1. Data Informasi Pengiriman (Shipment)</div>
+        <table class="p1-info-table">
             <tr>
                 <th>No. Packing List</th>
                 <td><strong style="color: #1e3a8a; font-size: 10pt;">{{ $shipment->packing_list_no ?? '-' }}</strong></td>
@@ -485,7 +564,7 @@
                 <th>Tanggal & Shift Staging</th>
                 <td>
                     {{ $shipment->tanggal_staging ? $shipment->tanggal_staging->format('d/m/Y') : '-' }}
-                    ({{ ucfirst($shipment->waktu ?? '-') }})
+                    &bull; {{ $shipment->waktu_label }}
                 </td>
             </tr>
             <tr>
@@ -495,6 +574,11 @@
                 <td>
                     <span style="text-transform: capitalize;">{{ $shipment->jenis_produk ?? '-' }}</span> &bull; 
                     <span style="text-transform: uppercase;">{{ $shipment->jenis_pengiriman ?? '-' }}</span>
+                    @if($shipment->variant_display_label)
+                        <div style="font-size: 7.5pt; color: #1e3a8a; font-weight: bold; margin-top: 2px;">
+                            Varian: {{ $shipment->variant_display_label }}
+                        </div>
+                    @endif
                 </td>
             </tr>
             <tr>
@@ -527,77 +611,187 @@
                         <span style="font-size: 7.5pt; color: #64748b;">({{ $shipment->submitted_at->format('d/m/Y H:i') }} WIB)</span>
                     @endif
                 </td>
-                <th>Waktu Kedatangan Kontainer</th>
+                <th>Waktu Awal Staging</th>
                 <td>{{ $shipment->waktu_kedatangan_container ? $shipment->waktu_kedatangan_container->format('d/m/Y H:i') . ' WIB' : '-' }}</td>
             </tr>
             <tr>
-                <th>Waktu Keberangkatan</th>
+                <th>Waktu Akhir Staging</th>
                 <td colspan="3">{{ $shipment->waktu_keberangkatan_container ? $shipment->waktu_keberangkatan_container->format('d/m/Y H:i') . ' WIB' : '-' }}</td>
             </tr>
         </table>
 
-        <!-- Ringkasan Status 2 Form Inspeksi Tambahan -->
-        <div class="section-title">2. Ringkasan Status Inspeksi Fisik (Lenzing Standards)</div>
-        <table class="info-table" style="margin-bottom: 12px;">
+        @php
+            $pdfRequiredForms = $shipment->requiredInspectionForms();
+            $pdfCommodity = strtolower((string) $shipment->jenis_produk);
+            $hasFirstForm = in_array('container', $pdfRequiredForms)
+                || in_array('truck_checklist', $pdfRequiredForms)
+                || in_array('sodium_container', $pdfRequiredForms);
+        @endphp
+
+        <!-- Ringkasan Status Form Inspeksi Tambahan -->
+        <div class="p1-sec-title">2. Ringkasan Status Inspeksi Fisik (Lenzing Standards)</div>
+        <table class="p1-info-table" style="margin-bottom: 12px;">
             <tr>
-                <th style="width: 25%;">Form Inspeksi Kontainer</th>
-                <td style="width: 25%;">
-                    @if($shipment->containerInspection)
-                        <span class="badge-status" style="background:#dcfce7; color:#15803d;">
-                            {{ strtoupper($shipment->containerInspection->kesimpulan_label) }}
+                @if(in_array('truck_checklist', $pdfRequiredForms))
+                    <th style="width: 25%;">Form Truck Check List</th>
+                    <td style="width: 25%;">
+                        @if($shipment->truckChecklist)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">
+                                {{ strtoupper($shipment->truckChecklist->kesimpulan_label) }}
+                            </span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Checker: {{ $shipment->truckChecklist->loading_checker_nama ?: '-' }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @elseif(in_array('sodium_container', $pdfRequiredForms))
+                    <th style="width: 25%;">Container Check List (Sodium)</th>
+                    <td style="width: 25%;">
+                        @if($shipment->sodiumContainerInspection)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">
+                                {{ strtoupper($shipment->sodiumContainerInspection->kesimpulan_label) }}
+                            </span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Checker: {{ $shipment->sodiumContainerInspection->loading_checker_name ?: '-' }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @elseif(in_array('container', $pdfRequiredForms))
+                    <th style="width: 25%;">Form Inspeksi Kontainer</th>
+                    <td style="width: 25%;">
+                        @if($shipment->containerInspection)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">
+                                {{ strtoupper($shipment->containerInspection->kesimpulan_label) }}
+                            </span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Inspektor: {{ $shipment->containerInspection->nama_inspektor }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @else
+                    <th style="width: 25%;">Form Kontainer / Truk</th>
+                    <td style="width: 25%;">
+                        <span class="badge-status" style="background:#f1f5f9; color:#475569;">TIDAK WAJIB (NON-KONTAINER)</span>
+                    </td>
+                @endif
+
+                @if(in_array('sodium_picking', $pdfRequiredForms))
+                    <th style="width: 25%;">Sodium Picking &amp; Loading</th>
+                    <td style="width: 25%;">
+                        @if($shipment->sodiumPickingInspection)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">
+                                {{ strtoupper($shipment->sodiumPickingInspection->kesimpulan_label) }}
+                            </span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Checker: {{ $shipment->sodiumPickingInspection->loading_checker_name ?: ($shipment->sodiumPickingInspection->foreman_nama ?: '-') }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @elseif(in_array('yarn_picklist', $pdfRequiredForms))
+                    <th style="width: 25%;">Picklist Yarn Allocation</th>
+                    <td style="width: 25%;">
+                        @if($shipment->yarnPicklist)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">LENGKAP ({{ $shipment->yarnPicklist->items->count() }} BARIS)</span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Checker: {{ $shipment->yarnPicklist->data_entry_check_by ?: ($shipment->yarnPicklist->loading_supervisi_by ?: '-') }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @elseif(in_array('sliver_picklist', $pdfRequiredForms))
+                    <th style="width: 25%;">Picklist Sliver Allocation</th>
+                    <td style="width: 25%;">
+                        @if($shipment->sliverPicklist)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">LENGKAP ({{ $shipment->sliverPicklist->items->count() }} BARIS)</span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Checker: {{ $shipment->sliverPicklist->data_entry_check_by ?: ($shipment->sliverPicklist->loading_supervisi_by ?: '-') }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @else
+                    <th style="width: 25%;">Form Inspeksi Bale (Loading)</th>
+                    <td style="width: 25%;">
+                        @if($shipment->baleInspection)
+                            <span class="badge-status" style="background:#dcfce7; color:#15803d;">
+                                {{ strtoupper($shipment->baleInspection->kesimpulan_label) }}
+                            </span>
+                            <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
+                                Verifikator: {{ $shipment->baleInspection->second_eye_nama ?: '-' }}
+                            </div>
+                        @else
+                            <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        @endif
+                    </td>
+                @endif
+            </tr>
+            @if($shipment->gatePass)
+            <tr>
+                <th>Surat Jalan / Gate Pass</th>
+                <td colspan="3">
+                    <strong>{{ $shipment->gatePass->gate_pass_no }}</strong>
+                    &bull;
+                    @if($shipment->gatePass->isApproved())
+                        <span class="badge-status" style="background:#dcfce7; color:#15803d;">TEROTORISASI QR</span>
+                        <span style="font-size: 7.5pt; color: #475569;">
+                            oleh {{ $shipment->gatePass->signer_name }} ({{ $shipment->gatePass->approved_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB)
                         </span>
-                        <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
-                            Inspektor: {{ $shipment->containerInspection->nama_inspektor }}
-                        </div>
                     @else
-                        <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
-                    @endif
-                </td>
-                <th style="width: 25%;">Form Inspeksi Bale (Loading)</th>
-                <td style="width: 25%;">
-                    @if($shipment->baleInspection)
-                        <span class="badge-status" style="background:#dcfce7; color:#15803d;">
-                            {{ strtoupper($shipment->baleInspection->kesimpulan_label) }}
-                        </span>
-                        <div style="font-size: 7.5pt; color: #64748b; margin-top: 2px;">
-                            Verifikator: {{ $shipment->baleInspection->second_eye_nama ?: '-' }}
-                        </div>
-                    @else
-                        <span class="badge-status" style="background:#fee2e2; color:#b91c1c;">BELUM DIISI</span>
+                        <span class="badge-status" style="background:#fef3c7; color:#b45309;">DRAFT</span>
                     @endif
                 </td>
             </tr>
+            @endif
         </table>
 
         <!-- Pengesahan Dokumen -->
-        <table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 8pt;">
+        <table style="width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 8.6pt;">
             <tr>
-                <td style="width: 33%; text-align: center; border: 1px solid #cbd5e1; padding: 6px;">
-                    <div style="color: #64748b; margin-bottom: 30px;">Petugas Pelaksana Staging:</div>
-                    <div style="font-weight: bold; border-top: 1px dotted #94a3b8; padding-top: 3px;">
+                <td style="width: 33%; text-align: center; border: 1px solid #cbd5e1; padding: 8px;">
+                    <div style="color: #64748b; margin-bottom: 42px;">Petugas Pelaksana Staging:</div>
+                    <div style="font-weight: bold; border-top: 1px dotted #94a3b8; padding-top: 4px;">
                         {{ $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? '........................') }}
                     </div>
                 </td>
-                <td style="width: 33%; text-align: center; border: 1px solid #cbd5e1; padding: 6px;">
-                    <div style="color: #64748b; margin-bottom: 30px;">Petugas Inspeksi Kontainer:</div>
-                    <div style="font-weight: bold; border-top: 1px dotted #94a3b8; padding-top: 3px;">
-                        {{ $shipment->containerInspection?->nama_inspektor ?: '........................' }}
+                <td style="width: 33%; text-align: center; border: 1px solid #cbd5e1; padding: 8px;">
+                    <div style="color: #64748b; margin-bottom: 42px;">Petugas Inspeksi / Checker:</div>
+                    <div style="font-weight: bold; border-top: 1px dotted #94a3b8; padding-top: 4px;">
+                        {{ $shipment->containerInspection?->nama_inspektor
+                            ?: ($shipment->truckChecklist?->loading_checker_nama
+                            ?: ($shipment->sodiumContainerInspection?->loading_checker_name
+                            ?: ($shipment->sodiumPickingInspection?->loading_checker_name ?: '........................'))) }}
                     </div>
                 </td>
-                <td style="width: 33%; text-align: center; border: 1px solid #cbd5e1; padding: 6px;">
-                    <div style="color: #64748b; margin-bottom: 30px;">Verifikator 4-Eyes (Supervisor):</div>
-                    <div style="font-weight: bold; border-top: 1px dotted #94a3b8; padding-top: 3px;">
-                        {{ $shipment->baleInspection?->second_eye_nama ?: '........................' }}
+                <td style="width: 33%; text-align: center; border: 1px solid #cbd5e1; padding: 8px;">
+                    <div style="color: #64748b; margin-bottom: 42px;">Verifikator / Supervisor:</div>
+                    <div style="font-weight: bold; border-top: 1px dotted #94a3b8; padding-top: 4px;">
+                        {{ $shipment->baleInspection?->second_eye_nama
+                            ?: ($shipment->truckChecklist?->supervisor_nama
+                            ?: ($shipment->sodiumContainerInspection?->supervisor_name
+                            ?: ($shipment->sodiumPickingInspection?->foreman_nama
+                            ?: ($shipment->yarnPicklist?->loading_supervisi_by
+                            ?: ($shipment->sliverPicklist?->loading_supervisi_by ?: '........................'))))) }}
                     </div>
                 </td>
             </tr>
         </table>
 
-        <div class="footer-note">
+        <div class="footer-note" style="margin-top: 10px; padding-top: 4px; font-size: 7pt;">
             Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 1: Ringkasan & Detail Shipment</strong>
         </div>
     </div>
 
+    @if(in_array('container', $pdfRequiredForms))
     <div class="page-break"></div>
 
     <!-- ========================================================================= -->
@@ -608,10 +802,10 @@
             $cInsp = $shipment->containerInspection;
         @endphp
         <!-- Top Header Lenzing -->
-        <table class="header-table">
+        <table class="header-table" style="margin-bottom: 5px;">
             <tr>
                 <td style="width: 50%;">
-                    <table class="loading-box">
+                    <table class="loading-box" style="width: 170px; font-size: 7.5pt;">
                         <tr><th colspan="2">LOADING</th></tr>
                         <tr>
                             <td style="width: 35px; font-weight: bold;">Date</td>
@@ -634,7 +828,7 @@
                 </td>
                 <td style="width: 50%; vertical-align: top; text-align: right;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 38px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
                     @else
                         <div class="lenzing-title">Lenzing</div>
                         <div class="lenzing-sub">Innovative by nature</div>
@@ -643,35 +837,35 @@
             </tr>
         </table>
 
-        <div class="form-banner-title">FORM INSPEKSI KONDISI KONTAINER</div>
+        <div class="form-banner-title" style="font-size: 10.5pt; padding: 3px 0; margin: 4px 0 6px 0;">FORM INSPEKSI KONDISI KONTAINER</div>
 
-        <table class="meta-box-table">
+        <table class="meta-box-table" style="font-size: 7.8pt; margin-bottom: 6px;">
             <tr>
-                <td class="lbl">NOMOR KONTAINER</td>
-                <td class="vl">{{ $cInsp?->nomor_kontainer ?: ($shipment->nomor_container_atau_plat ?? '-') }}</td>
-                <td class="lbl">NAMA EMKL & PELAYARAN</td>
-                <td class="vl" style="font-family: inherit;">{{ $cInsp?->nama_emkl_pelayaran ?: ($shipment->agen_forwarding ?? '-') }}</td>
+                <td class="lbl" style="padding: 3.5px 6px;">NOMOR KONTAINER</td>
+                <td class="vl" style="padding: 3.5px 6px;">{{ $cInsp?->nomor_kontainer ?: ($shipment->nomor_container_atau_plat ?? '-') }}</td>
+                <td class="lbl" style="padding: 3.5px 6px;">NAMA EMKL &amp; PELAYARAN</td>
+                <td class="vl" style="font-family: inherit; padding: 3.5px 6px;">{{ $cInsp?->nama_emkl_pelayaran ?: ($shipment->agen_forwarding ?? '-') }}</td>
             </tr>
             <tr>
-                <td class="lbl">NOMOR SEAL</td>
-                <td class="vl">{{ $cInsp?->nomor_seal ?: ($shipment->nomor_seal ?? '-') }}</td>
-                <td class="lbl">NAMA PETUGAS INSPEKSI</td>
-                <td class="vl" style="font-family: inherit;">{{ $cInsp?->nama_petugas_inspeksi ?: ($shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? '-')) }}</td>
+                <td class="lbl" style="padding: 3.5px 6px;">NOMOR SEAL</td>
+                <td class="vl" style="padding: 3.5px 6px;">{{ $cInsp?->nomor_seal ?: ($shipment->nomor_seal ?? '-') }}</td>
+                <td class="lbl" style="padding: 3.5px 6px;">NAMA PETUGAS INSPEKSI</td>
+                <td class="vl" style="font-family: inherit; padding: 3.5px 6px;">{{ $cInsp?->nama_petugas_inspeksi ?: ($shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? '-')) }}</td>
             </tr>
         </table>
 
-        <div class="warning-banner">
+        <div class="warning-banner" style="padding: 4px; font-size: 7.5pt; margin-bottom: 6px;">
             <span class="hl">PASTIKAN TIDAK:</span>
             <strong>BERLUBANG / RETAK, BERKARAT, BERMINYAK / KOTOR, BERBAU / WANGI, ADA BAGIAN YANG TAJAM / PAKU / LANTAI LAPUK</strong>
         </div>
 
         <!-- 6 Titik Inspeksi Container -->
-        <table class="grid-table">
+        <table class="grid-table" style="font-size: 7.8pt; margin-bottom: 8px;">
             <thead>
                 <tr>
-                    <th style="width: 52%;">TITIK INSPEKSI</th>
-                    <th style="width: 16%;">HASIL*<br><span style="font-size: 6.5pt; font-weight: normal;">*Centang salah satu</span></th>
-                    <th style="width: 32%;">CATATAN PEMERIKSAAN / KETERANGAN KONDISI<br><span style="font-size: 6.5pt; font-weight: normal;">(Jika ditemukan gagal harus segera dilaporkan kepada supervisor)</span></th>
+                    <th style="width: 52%; padding: 4px 5px;">TITIK INSPEKSI</th>
+                    <th style="width: 16%; padding: 4px 5px;">HASIL*<br><span style="font-size: 6.5pt; font-weight: normal;">*Centang salah satu</span></th>
+                    <th style="width: 32%; padding: 4px 5px;">CATATAN PEMERIKSAAN / KETERANGAN KONDISI<br><span style="font-size: 6.5pt; font-weight: normal;">(Jika ditemukan gagal harus segera dilaporkan kepada supervisor)</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -724,15 +918,15 @@
 
                 @foreach($pts as $p)
                 <tr>
-                    <td>
-                        <div style="font-weight: bold; color: #000;">{{ $p['num'] }} {{ $p['name'] }}</div>
-                        <div style="font-size: 6.8pt; color: #374151; margin-top: 1px;">{!! $p['desc'] !!}</div>
+                    <td style="padding: 5.5px 6px;">
+                        <div style="font-weight: bold; color: #000; font-size: 8pt;">{{ $p['num'] }} {{ $p['name'] }}</div>
+                        <div style="font-size: 7.6pt; color: #374151; margin-top: 2px; line-height: 1.32;">{!! $p['desc'] !!}</div>
                     </td>
-                    <td style="text-align: center; vertical-align: middle; font-weight: bold;">
-                        <div style="margin-bottom: 2px;"><span class="check-box">{!! $p['status'] ? '&#10003;' : '&nbsp;' !!}</span> Ya</div>
+                    <td style="text-align: center; vertical-align: middle; font-weight: bold; padding: 5.5px 6px;">
+                        <div style="margin-bottom: 3px;"><span class="check-box">{!! $p['status'] ? '&#10003;' : '&nbsp;' !!}</span> Ya</div>
                         <div><span class="check-box">{!! !$p['status'] ? '&#10003;' : '&nbsp;' !!}</span> Tidak</div>
                     </td>
-                    <td style="font-size: 7pt; color: {{ $p['status'] ? '#15803d' : '#dc2626' }}; {{ !$p['status'] ? 'font-weight: bold;' : '' }}">
+                    <td style="padding: 5.5px 6px; font-size: 7.6pt; line-height: 1.3; color: {{ $p['status'] ? '#15803d' : '#dc2626' }}; {{ !$p['status'] ? 'font-weight: bold;' : '' }}">
                         {{ $p['note'] ?: ($p['status'] ? 'Kondisi baik & bersih' : '-') }}
                     </td>
                 </tr>
@@ -742,7 +936,7 @@
 
         <!-- Kesimpulan Halaman 2 -->
         @php $kes = $cInsp?->kesimpulan ?? 'layak'; @endphp
-        <div style="border: 1px solid #000; padding: 3px 5px; font-size: 7pt; margin-bottom: 3px;">
+        <div style="border: 1px solid #000; padding: 6px 8px; font-size: 8pt; line-height: 1.35; margin-bottom: 8px;">
             <div>
                 <strong>KESIMPULAN:</strong> Saya telah memastikan bahwa kontainer tersebut dalam keadaan:
                 <strong style="{{ $kes === 'layak' ? 'background:#dcfce7; padding:1px 3px; border:1px solid #15803d;' : '' }}">{!! $kes === 'layak' ? '[&#10003;] ' : '' !!}LAYAK</strong> / 
@@ -750,29 +944,169 @@
                 <strong style="{{ $kes === 'layak_dengan_catatan' ? 'background:#fef3c7; padding:1px 3px; border:1px solid #b45309;' : '' }}">{!! $kes === 'layak_dengan_catatan' ? '[&#10003;] ' : '' !!}LAYAK DENGAN CATATAN</strong>
                 untuk dilakukan proses loading/stuffing.
             </div>
-            <div style="margin-top: 2px;">
+            <div style="margin-top: 3px;">
                 <strong>CATATAN:</strong> {{ $cInsp?->catatan ?: '-' }}
             </div>
         </div>
 
-        <table style="width: 100%; border-collapse: collapse; font-size: 7pt;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 8.2pt;">
             <tr>
-                <td style="width: 50%; border: 1px solid #000; padding: 2px 5px;">
-                    <div style="font-size: 6.5pt; color: #4b5563; margin-bottom: 14px;">Tanda Tangan & Nama Inspektor:</div>
+                <td style="width: 50%; border: 1px solid #000; padding: 6px 8px;">
+                    <div style="font-size: 7.6pt; color: #4b5563; margin-bottom: 36px;">Tanda Tangan &amp; Nama Inspektor:</div>
                     <strong>( {{ $cInsp?->nama_inspektor ?: ($shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? '........................')) }} )</strong>
                 </td>
-                <td style="width: 50%; border: 1px solid #000; padding: 2px 5px;">
-                    <div style="font-size: 6.5pt; color: #4b5563; margin-bottom: 14px;">Tanggal Inspeksi:</div>
+                <td style="width: 50%; border: 1px solid #000; padding: 6px 8px;">
+                    <div style="font-size: 7.6pt; color: #4b5563; margin-bottom: 36px;">Tanggal Inspeksi:</div>
                     <strong>{{ $cInsp?->tanggal_inspeksi ? $cInsp->tanggal_inspeksi->format('d F Y') : now()->format('d F Y') }}</strong>
                 </td>
             </tr>
         </table>
 
-        <div class="footer-note" style="margin-top: 4px; padding-top: 2px;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Formulir Inspeksi Kondisi Kontainer</strong>
+        <div class="footer-note" style="margin-top: 8px; padding-top: 4px; font-size: 6.8pt;">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Inspeksi Kondisi Kontainer</strong>
         </div>
     </div>
+    @elseif(in_array('truck_checklist', $pdfRequiredForms))
+    <div class="page-break"></div>
 
+    <!-- ========================================================================= -->
+    <!-- HALAMAN 2 : TRUCK CHECK LIST (NON-KONTAINER) -->
+    <!-- ========================================================================= -->
+    <div class="sheet">
+        @php $tcInsp = $shipment->truckChecklist; @endphp
+        <div class="form-banner-title">TRUCK CHECK LIST (NON-KONTAINER)</div>
+        <table class="info-table" style="margin-bottom: 10px;">
+            <tr>
+                <th>No. Polisi / Truk</th>
+                <td><strong>{{ $tcInsp?->no_polisi ?: ($shipment->plat_nomor ?: '-') }}</strong></td>
+                <th>Angkutan / Transporter</th>
+                <td>{{ $tcInsp?->angkutan ?: ($shipment->agen_forwarding ?: '-') }}</td>
+            </tr>
+            <tr>
+                <th>Pelanggan / Tujuan</th>
+                <td>{{ $tcInsp?->pelanggan ?: ($shipment->tujuan_pengiriman ?: '-') }}</td>
+                <th>Tanggal Muat &amp; Surat Jalan</th>
+                <td>{{ $tcInsp?->tanggal_muat?->format('d/m/Y') ?: ($shipment->tanggal_staging?->format('d/m/Y') ?: '-') }} &bull; {{ $tcInsp?->surat_jalan ?: ($shipment->packing_list_no ?: '-') }}</td>
+            </tr>
+            <tr>
+                <th>Jenis Truck &amp; Bak</th>
+                <td>{{ $tcInsp?->jenis_truck ?: '-' }} / {{ $tcInsp?->jenis_bak ?: '-' }}</td>
+                <th>Kesimpulan Akhir</th>
+                <td><strong>{{ $tcInsp ? strtoupper($tcInsp->kesimpulan_label) : 'BELUM DIISI' }}</strong></td>
+            </tr>
+        </table>
+
+        @if($tcInsp)
+        <div class="section-title">A. Pemeriksaan Sebelum Muat</div>
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr><th style="text-align: left; width: 35%;">Item Pemeriksaan</th><th style="width: 25%;">Hasil</th><th style="text-align: left;">Catatan</th></tr>
+            <tr><td>1. Kondisi Bak</td><td><strong>{{ $tcInsp->kondisi_bak ?: '-' }}</strong></td><td>{{ $tcInsp->kondisi_bak_catatan ?: '-' }}</td></tr>
+            <tr><td>2. Kebersihan Bak</td><td><strong>{{ $tcInsp->kebersihan_bak ?: '-' }}</strong></td><td>{{ $tcInsp->kebersihan_bak_catatan ?: '-' }}</td></tr>
+            <tr><td>3. Tingkat Kekeringan Bak</td><td><strong>{{ $tcInsp->tingkat_kekeringan_bak ?: '-' }}</strong></td><td>{{ $tcInsp->tingkat_kekeringan_bak_catatan ?: '-' }}</td></tr>
+            <tr><td>4. Alas Terpal &amp; Kondisi</td><td><strong>{{ $tcInsp->alas_terpal ?: '-' }} ({{ $tcInsp->kondisi_terpal ?: '-' }})</strong></td><td>{{ $tcInsp->kondisi_terpal_catatan ?: '-' }}</td></tr>
+            <tr><td>5. Timbang Kosong / Lain-lain</td><td><strong>{{ $tcInsp->timbang_kosong ?: '-' }}</strong></td><td>{{ $tcInsp->sebelum_muat_lain_lain ?: '-' }}</td></tr>
+        </table>
+
+        <div class="section-title">B. Muatan &amp; Pemeriksaan Sesudah Muat</div>
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr>
+                <th style="text-align: left; width: 35%;">Quality &amp; Quantity</th>
+                <td colspan="2">
+                    Denier: <strong>{{ $tcInsp->quality_denier ?: '-' }}</strong> &bull;
+                    Cut Length: <strong>{{ $tcInsp->quality_mm ?: '-' }} mm</strong> &bull;
+                    Type: <strong>{{ $tcInsp->quality_type ?: '-' }}</strong> &bull;
+                    Jumlah: <strong>{{ $tcInsp->jumlah_bales ?? '-' }} Bales</strong>
+                </td>
+            </tr>
+            <tr><td>1. Kesobekan / Kerusakan Bale</td><td><strong>{{ $tcInsp->kesobekan ?: '-' }}</strong></td><td>Jumlah Bale: {{ $tcInsp->kesobekan_jumlah_bale ?? 0 }}</td></tr>
+            <tr><td>2. Kerapihan Tutup Terpal</td><td><strong>{{ $tcInsp->kerapihan_tutup_terpal ?: '-' }}</strong></td><td>{{ $tcInsp->kerapihan_tutup_terpal_catatan ?: '-' }}</td></tr>
+            <tr><td>3. Timbang Isi &amp; Cuaca</td><td><strong>{{ $tcInsp->timbang_isi ?: '-' }}</strong> ({{ $tcInsp->cuaca_saat_muat ?: '-' }})</td><td>{{ $tcInsp->sesudah_muat_lain_lain ?: '-' }}</td></tr>
+        </table>
+
+        <table class="info-table">
+            <tr>
+                <th>Sopir</th><td>{{ $tcInsp->sopir_nama ?: '-' }}</td>
+                <th>Supervisor</th><td>{{ $tcInsp->supervisor_nama ?: '-' }}</td>
+            </tr>
+            <tr>
+                <th>Loading Checker</th><td>{{ $tcInsp->loading_checker_nama ?: '-' }}</td>
+                <th>Forklift Operator &amp; Jam</th><td>{{ $tcInsp->forklift_operator_nama ?: '-' }} ({{ $tcInsp->loading_start_time ?: '-' }} - {{ $tcInsp->loading_finish_time ?: '-' }})</td>
+            </tr>
+        </table>
+        @else
+            <div style="padding: 16px; border: 1px dashed #94a3b8; text-align: center; color: #64748b;">Formulir Truck Check List belum diisi oleh operator.</div>
+        @endif
+
+        <div class="footer-note">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Truck Check List</strong>
+        </div>
+    </div>
+    @elseif(in_array('sodium_container', $pdfRequiredForms))
+    <div class="page-break"></div>
+
+    <!-- ========================================================================= -->
+    <!-- HALAMAN 2 : CONTAINER CHECK LIST (SODIUM) -->
+    <!-- ========================================================================= -->
+    <div class="sheet">
+        @php $scInsp = $shipment->sodiumContainerInspection; @endphp
+        <div class="form-banner-title">CONTAINER CHECK LIST (SODIUM)</div>
+        @if($scInsp)
+        <table class="info-table" style="margin-bottom: 10px;">
+            <tr>
+                <th>Truck ID / Container No</th><td>{{ $scInsp->truck_id ?: ($shipment->plat_nomor ?: '-') }} / <strong>{{ $scInsp->container_no ?: ($shipment->nomor_container_atau_plat ?: '-') }}</strong></td>
+                <th>Transporter / Customer</th><td>{{ $scInsp->transporter ?: ($shipment->agen_forwarding ?: '-') }} / {{ $scInsp->customer ?: ($shipment->tujuan_pengiriman ?: '-') }}</td>
+            </tr>
+            <tr>
+                <th>Packing List / Production Date</th><td>{{ $scInsp->packing_list_no ?: ($shipment->packing_list_no ?: '-') }} ({{ $scInsp->production_date?->format('d/m/Y') ?: '-' }})</td>
+                <th>Quantity &amp; Packaging</th><td><strong>{{ $scInsp->quantity_bags ?? '-' }} Bags</strong> (@ {{ $scInsp->packaging_kg ?? '-' }} kg)</td>
+            </tr>
+        </table>
+
+        <div class="section-title">Checklist External, Internal &amp; Loading</div>
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr><th style="text-align: left;">Titik Pemeriksaan</th><th style="width: 80px;">Status</th><th style="text-align: left;">Titik Pemeriksaan</th><th style="width: 80px;">Status</th></tr>
+            <tr>
+                <td>1. External Clean &amp; Dry</td><td><strong>{{ $scInsp->ext_clean ? 'OK' : 'NO' }}</strong></td>
+                <td>6. No Damage / Corrosion</td><td><strong>{{ $scInsp->ext_no_damage_corrosion ? 'OK' : 'NO' }}</strong></td>
+            </tr>
+            <tr>
+                <td>2. Doors Operational</td><td><strong>{{ $scInsp->ext_doors_operational ? 'OK' : 'NO' }}</strong></td>
+                <td>7. Internal Clean &amp; No Odor</td><td><strong>{{ $scInsp->int_clean_no_odor ? 'OK' : 'NO' }}</strong></td>
+            </tr>
+            <tr>
+                <td>3. Doors Accessories Complete</td><td><strong>{{ $scInsp->ext_doors_accessories ? 'OK' : 'NO' }}</strong></td>
+                <td>8. Internal No Damage / Rust</td><td><strong>{{ $scInsp->int_no_damage_rust ? 'OK' : 'NO' }}</strong></td>
+            </tr>
+            <tr>
+                <td>4. Ventilator Closed/Sealed</td><td><strong>{{ $scInsp->ext_ventilator ? 'OK' : 'NO' }}</strong></td>
+                <td>9. Taking Pictures</td><td><strong>{{ $scInsp->taking_pictures ? 'YES' : 'NO' }}</strong></td>
+            </tr>
+            <tr>
+                <td>5. No Old Label Attached</td><td><strong>{{ $scInsp->ext_no_old_label ? 'OK' : 'NO' }}</strong></td>
+                <td>10. Weighing Truck</td><td><strong>{{ $scInsp->weighing_truck ? 'YES' : 'NO' }}</strong></td>
+            </tr>
+        </table>
+
+        <table class="info-table">
+            <tr>
+                <th>Transporter Checker / Driver</th><td>{{ $scInsp->transporter_checker ?: '-' }} / {{ $scInsp->driver_name ?: '-' }}</td>
+                <th>Supervisor / Loading Checker</th><td>{{ $scInsp->supervisor_name ?: '-' }} / {{ $scInsp->loading_checker_name ?: '-' }}</td>
+            </tr>
+            <tr>
+                <th>Waktu Loading &amp; Kesimpulan</th><td colspan="3">{{ $scInsp->loading_start_time ?: '-' }} - {{ $scInsp->loading_finish_time ?: '-' }} &bull; <strong>{{ strtoupper($scInsp->kesimpulan_label) }}</strong> {{ $scInsp->catatan ? '('.$scInsp->catatan.')' : '' }}</td>
+            </tr>
+        </table>
+        @else
+            <div style="padding: 16px; border: 1px dashed #94a3b8; text-align: center; color: #64748b;">Formulir Container Check List (Sodium) belum diisi oleh operator.</div>
+        @endif
+
+        <div class="footer-note">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Container Check List (Sodium)</strong>
+        </div>
+    </div>
+    @endif
+
+    @if(in_array('bale', $pdfRequiredForms))
     <div class="page-break"></div>
 
     <!-- ========================================================================= -->
@@ -783,22 +1117,22 @@
             $bInsp = $shipment->baleInspection;
         @endphp
         <!-- Top Header Lenzing -->
-        <table class="header-table">
+        <table class="header-table" style="margin-bottom: 5px;">
             <tr>
                 <td style="width: 50%;">
-                    <table class="loading-box">
-                        <tr><th colspan="2">LOADING</th></tr>
+                    <table class="loading-box" style="width: 168px; font-size: 7.4pt;">
+                        <tr><th colspan="2" style="padding: 2px 4px;">LOADING</th></tr>
                         <tr>
-                            <td style="width: 35px; font-weight: bold;">Date</td>
+                            <td style="width: 38px; font-weight: bold;">Date</td>
                             <td>: {{ $shipment->tanggal_staging ? $shipment->tanggal_staging->format('d/m/Y') : ($bInsp?->loading_date ? $bInsp->loading_date->format('d/m/Y') : now()->format('d/m/Y')) }}</td>
                         </tr>
-                        <tr><td colspan="2" style="font-weight: bold; background: #fafafa; padding-left: 6px;">Time</td></tr>
+                        <tr><td colspan="2" style="font-weight: bold; background: #fafafa; padding-left: 5px;">Time</td></tr>
                         <tr>
-                            <td style="padding-left: 6px;">Start</td>
+                            <td style="padding-left: 5px;">Start</td>
                             <td>: {{ $shipment->waktu_kedatangan_container ? $shipment->waktu_kedatangan_container->format('H:i') : ($bInsp?->loading_start_time ?: '-') }}</td>
                         </tr>
                         <tr>
-                            <td style="padding-left: 6px;">Finish</td>
+                            <td style="padding-left: 5px;">Finish</td>
                             <td>: {{ $shipment->waktu_keberangkatan_container ? $shipment->waktu_keberangkatan_container->format('H:i') : ($bInsp?->loading_finish_time ?: '-') }}</td>
                         </tr>
                         <tr>
@@ -809,7 +1143,7 @@
                 </td>
                 <td style="width: 50%; vertical-align: top; text-align: right;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 38px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="height: 42px; width: auto;" alt="Lenzing">
                     @else
                         <div class="lenzing-title">Lenzing</div>
                         <div class="lenzing-sub">Innovative by nature</div>
@@ -818,51 +1152,55 @@
             </tr>
         </table>
 
-        <div class="form-banner-title" style="margin: 2px 0 2px 0; padding: 1.5px 0; font-size: 9pt;">FORM INSPEKSI KONDISI BALE (LOADING)</div>
+        <div class="form-banner-title" style="margin: 3px 0 4px 0; padding: 2px 0; font-size: 10pt;">FORM INSPEKSI KONDISI BALE (LOADING)</div>
 
         <!-- Section A: Info Umum -->
-        <div style="font-weight: bold; font-size: 7pt; text-transform: uppercase; margin: 2px 0 1px 0;">A. Informasi Umum</div>
+        <div style="font-weight: bold; font-size: 7.5pt; text-transform: uppercase; margin: 2px 0;">A. Informasi Umum</div>
         @php
             $jBale = (array) ($bInsp?->jenis_bale ?? ['tx_ecovero']);
             $jLabel = (array) ($bInsp?->jenis_label ?? ['tanpa_label']);
         @endphp
-        <table style="width: 100%; border-collapse: collapse; font-size: 6.5pt; line-height: 1.15; margin-bottom: 2px;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.32; margin-bottom: 4px;">
             <tr>
-                <td style="width: 50%; vertical-align: top;">
+                <td style="width: 50%; vertical-align: top; padding-right: 8px;">
                     &bull; Nomor Surat Jalan : <strong>{{ $bInsp?->nomor_surat_jalan ?: ($shipment->packing_list_no ?? '-') }}</strong><br>
                     &bull; Nama Pelanggan : <strong>{{ $bInsp?->nama_pelanggan ?: ($shipment->tujuan_pengiriman ?? '-') }}</strong><br>
                     &bull; Jumlah Bale : <strong>{{ $bInsp?->jumlah_bale ? $bInsp->jumlah_bale . ' Bale' : '-' }}</strong>
                 </td>
                 <td style="width: 50%; vertical-align: top;">
                     &bull; Nomor Kontainer / Truk : <strong>{{ $bInsp?->nomor_kontainer_truk ?: ($shipment->nomor_container_atau_plat ?: ($shipment->plat_nomor ?? '-')) }}</strong><br>
-                    &bull; Jenis Bale (&#10003;) : 
-                    <span class="check-box">{!! in_array('tx_ecovero', $jBale) ? '&#10003;' : '&nbsp;' !!}</span> TX ECOVERO™ &nbsp;
-                    <span class="check-box">{!! in_array('tx_non_ecovero', $jBale) ? '&#10003;' : '&nbsp;' !!}</span> TX Non-ECOVERO™ &nbsp;
-                    <span class="check-box">{!! in_array('nw', $jBale) ? '&#10003;' : '&nbsp;' !!}</span> NW<br>
-                    &bull; Jenis Sticker (&#10003;) : 
-                    <span class="check-box">{!! in_array('tanpa_label', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> Tanpa Sticker &nbsp;
-                    <span class="check-box">{!! in_array('fsc', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> FSC &nbsp;
-                    <span class="check-box">{!! in_array('isi', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> ISI &nbsp;
-                    <span class="check-box">{!! in_array('n', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> N &nbsp;
-                    <span class="check-box">{!! in_array('o', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> O &nbsp;
-                    <span class="check-box">{!! in_array('a', $jLabel) ? '&#10003;' : '&nbsp;' !!}</span> A
+                    &bull; Jenis Bale (&#10004;) :
+                    <span style="font-weight: bold; color: #000;">
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('tx_ecovero', $jBale) ? '&#10004;' : '&nbsp;' !!}</span> TX ECOVERO™</span>
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('tx_non_ecovero', $jBale) ? '&#10004;' : '&nbsp;' !!}</span> TX Non-ECOVERO™</span>
+                        <span style="white-space: nowrap;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('nw', $jBale) ? '&#10004;' : '&nbsp;' !!}</span> NW</span>
+                    </span><br>
+                    &bull; Jenis Sticker (&#10004;) :
+                    <span style="font-weight: bold; color: #000;">
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('tanpa_label', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> Tanpa Sticker</span>
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('fsc', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> FSC</span>
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('isi', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> ISI</span>
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('n', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> N</span>
+                        <span style="white-space: nowrap; margin-right: 4px;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('o', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> O</span>
+                        <span style="white-space: nowrap;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.5pt;">{!! in_array('a', $jLabel) ? '&#10004;' : '&nbsp;' !!}</span> A</span>
+                    </span>
                 </td>
             </tr>
         </table>
 
         <!-- Section B: 8 Poin Pemeriksaan Kondisi Bale -->
-        <div style="font-weight: bold; font-size: 7pt; text-transform: uppercase; margin: 2px 0 1px 0;">B. Pemeriksaan Kondisi Bale – Pemeriksa Pertama</div>
-        <table class="grid-table" style="font-size: 5.8pt; line-height: 1.15; margin-bottom: 2px;">
+        <div style="font-weight: bold; font-size: 7.5pt; text-transform: uppercase; margin: 2px 0;">B. Pemeriksaan Kondisi Bale – Pemeriksa Pertama</div>
+        <table class="grid-table" style="font-size: 6.8pt; line-height: 1.22; margin-bottom: 4px;">
             <thead>
                 <tr>
-                    <th style="width: 15px; padding: 1.5px 2px;">No</th>
-                    <th style="width: 130px; text-align: left; padding: 1.5px 2px;">Jenis Ketidaksesuaian</th>
-                    <th style="width: 22px; padding: 1.5px 2px;">Ada (&#10003;)</th>
-                    <th style="width: 22px; padding: 1.5px 2px;">Tidak (&#10003;)</th>
-                    <th style="width: 38px; padding: 1.5px 2px;">Jumlah Bale</th>
-                    <th style="width: 180px; text-align: left; padding: 1.5px 2px;">Tindakan Perbaikan (&#10003;)</th>
-                    <th style="width: 75px; padding: 1.5px 2px;">Nomor Bale Awal</th>
-                    <th style="width: 75px; padding: 1.5px 2px;">Nomor Bale Pengganti</th>
+                    <th style="width: 20px; padding: 3px 3px;">No</th>
+                    <th style="width: 140px; text-align: left; padding: 3px 4px;">Jenis Ketidaksesuaian</th>
+                    <th style="width: 25px; padding: 3px 2px;">Ada (&#10004;)</th>
+                    <th style="width: 25px; padding: 3px 2px;">Tidak (&#10004;)</th>
+                    <th style="width: 35px; padding: 3px 2px;">Jumlah Bale</th>
+                    <th style="width: 193px; text-align: left; padding: 3px 4px;">Tindakan Perbaikan (&#10004;)</th>
+                    <th style="width: 78px; padding: 3px 4px;">Nomor Bale Awal</th>
+                    <th style="width: 78px; padding: 3px 4px;">Nomor Bale Pengganti</th>
                 </tr>
             </thead>
             <tbody>
@@ -887,117 +1225,307 @@
                     $tind = strtolower(trim((string) ($it?->tindakan_perbaikan ?? '')));
                 @endphp
                 <tr>
-                    <td style="text-align: center; font-weight: bold; padding: 1px 2px;">{{ $idx }}</td>
-                    <td style="padding: 1px 2px;"><strong>{{ $label }}</strong></td>
-                    <td style="text-align: center; padding: 1px 2px;"><span class="check-box">{!! $ada ? '&#10003;' : '&nbsp;' !!}</span></td>
-                    <td style="text-align: center; padding: 1px 2px;"><span class="check-box">{!! !$ada ? '&#10003;' : '&nbsp;' !!}</span></td>
-                    <td style="text-align: center; font-weight: bold; padding: 1px 2px;">{{ $ada && $it?->jumlah_bale ? $it->jumlah_bale : '-' }}</td>
-                    <td style="padding: 2px 3px; font-size: 5.5pt; line-height: 1.25;">
-                        <div style="margin-bottom: 1.5px; white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'diganti') ? '&#10003;' : '&nbsp;' !!}</span> Diganti</div>
-                        <div style="margin-bottom: 1.5px; white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'diperbaiki') ? '&#10003;' : '&nbsp;' !!}</span> Diperbaiki / ditambal / dibersihkan</div>
-                        <div style="margin-bottom: 1.5px; white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'ganti_label') ? '&#10003;' : '&nbsp;' !!}</span> Ganti label (EV / Non-EV)</div>
-                        <div style="white-space: nowrap;"><span class="check-box">{!! ($ada && $tind === 'lainnya') ? '&#10003;' : '&nbsp;' !!}</span> Lainnya{{ ($ada && $tind === 'lainnya' && !empty($it?->tindakan_lainnya)) ? ': ' . $it->tindakan_lainnya : '' }}</div>
+                    <td style="text-align: center; font-weight: bold; padding: 2px 3px;">{{ $idx }}</td>
+                    <td style="padding: 2px 4px;"><strong>{{ $label }}</strong></td>
+                    <td style="text-align: center; padding: 2px 2px;"><span class="check-box" style="width: 9px; height: 9px; line-height: 8px; font-size: 6.8pt; color: #000;">{!! $ada ? '&#10004;' : '&nbsp;' !!}</span></td>
+                    <td style="text-align: center; padding: 2px 2px;"><span class="check-box" style="width: 9px; height: 9px; line-height: 8px; font-size: 6.8pt; color: #000;">{!! !$ada ? '&#10004;' : '&nbsp;' !!}</span></td>
+                    <td style="text-align: center; font-weight: bold; padding: 2px 2px;">{{ $ada && $it?->jumlah_bale ? $it->jumlah_bale : '-' }}</td>
+                    <td style="padding: 2px 4px; font-size: 5.8pt; line-height: 1.15; font-weight: bold; color: #000;">
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'diganti') ? '&#10004;' : '&nbsp;' !!}</span> Diganti<br>
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'diperbaiki') ? '&#10004;' : '&nbsp;' !!}</span> Diperbaiki / ditambal / dibersihkan<br>
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'ganti_label') ? '&#10004;' : '&nbsp;' !!}</span> Ganti label (EV / Non-EV)<br>
+                        <span class="check-box" style="width: 8px; height: 8px; line-height: 7px; font-size: 6pt; color: #000;">{!! ($ada && $tind === 'lainnya') ? '&#10004;' : '&nbsp;' !!}</span> Lainnya{{ ($ada && $tind === 'lainnya' && !empty($it?->tindakan_lainnya)) ? ': ' . $it->tindakan_lainnya : '' }}
                     </td>
-                    <td style="text-align: center; font-family: monospace; padding: 1px 2px;">{{ $ada ? ($it?->nomor_bale_awal ?: '-') : '-' }}</td>
-                    <td style="text-align: center; font-family: monospace; padding: 1px 2px;">{{ $ada ? ($it?->nomor_bale_pengganti ?: '-') : '-' }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold; padding: 2px 4px; color: #111827;">{{ $ada ? ($it?->nomor_bale_awal ?: '-') : '-' }}</td>
+                    <td style="text-align: center; font-family: monospace; font-weight: bold; padding: 2px 4px; color: #111827;">{{ $ada ? ($it?->nomor_bale_pengganti ?: '-') : '-' }}</td>
                 </tr>
                 @endforeach
             </tbody>
         </table>
 
-        <div style="font-size: 6.5pt; font-weight: bold; color: #00994d; margin-bottom: 2px;">
+        <div style="font-size: 7pt; font-weight: bold; color: #00994d; margin: 2px 0 3px 0;">
             Bale harus dalam keadaan: <u>Bersih, Mulus dan Tidak Cacat</u>
         </div>
 
         <!-- Section C, D, E, F Grid -->
-        <table style="width: 100%; border-collapse: collapse; font-size: 6.2pt; line-height: 1.15;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 6.8pt; line-height: 1.3;">
             <tr>
                 <!-- Column Left: C. Verifikasi 4 Eyes Principle -->
-                <td style="width: 50%; vertical-align: top; border: 1px solid #000; padding: 2px 4px;">
+                <td style="width: 50%; vertical-align: top; border: 1px solid #000; padding: 4px 7px;">
                     <div style="font-weight: bold; text-transform: uppercase;">C. VERIFIKASI 4 EYES PRINCIPLE</div>
                     
-                    <div style="font-weight: bold; margin-top: 1px;">1. Pemeriksa Pertama (First Eye)</div>
-                    <div style="font-size: 5.8pt; color: #4b5563; font-style: italic;">
+                    <div style="font-weight: bold; margin-top: 2px;">1. Pemeriksa Pertama (First Eye)</div>
+                    <div style="font-size: 6pt; color: #4b5563; font-style: italic; margin-bottom: 1.5px;">
                         Saya menyatakan inspeksi kondisi bale telah dilakukan menyeluruh sesuai prosedur.
                     </div>
-                    <div style="margin-top: 1px;">
+                    <div style="margin-top: 1.5px; line-height: 1.34;">
                         &bull; Nama : <span class="sign-line">{{ $bInsp?->first_eye_nama ?: ($shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? '........................')) }}</span><br>
                         &bull; Jabatan / Unit : <span class="sign-line">{{ $bInsp?->first_eye_jabatan ?: 'Operator Lapangan' }}</span><br>
-                        &bull; Tanda Tangan & Tanggal : <span class="sign-line">{{ $bInsp?->first_eye_tanggal ? $bInsp->first_eye_tanggal->format('d/m/Y') : now()->format('d/m/Y') }}</span>
+                        &bull; Tanda Tangan &amp; Tanggal : <span class="sign-line">{{ $bInsp?->first_eye_tanggal ? $bInsp->first_eye_tanggal->format('d/m/Y') : now()->format('d/m/Y') }}</span>
                     </div>
 
-                    <div style="font-weight: bold; margin-top: 2px;">2. Pemeriksa Kedua (Second Eye / Verifikator)</div>
+                    <div style="font-weight: bold; margin-top: 4px;">2. Pemeriksa Kedua (Second Eye / Verifikator)</div>
                     @php $secStat = $bInsp?->second_eye_status ?? 'disetujui'; @endphp
-                    <div style="margin-top: 1px;">
-                        Status Verifikasi (&#10003;):<br>
-                        <span class="check-box">{!! $secStat === 'disetujui' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Disetujui</strong> &nbsp;
-                        <span class="check-box">{!! $secStat === 'perlu_perbaikan' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Perlu Perbaikan</strong> &nbsp;
-                        <span class="check-box">{!! $secStat === 'tidak_disetujui' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Tidak Disetujui</strong>
+                    <div style="margin-top: 1.5px;">
+                        Status Verifikasi (&#10004;):<br>
+                        <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt; color: #000;">{!! $secStat === 'disetujui' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Disetujui</strong> &nbsp;
+                        <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt; color: #000;">{!! $secStat === 'perlu_perbaikan' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Perlu Perbaikan</strong> &nbsp;
+                        <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt; color: #000;">{!! $secStat === 'tidak_disetujui' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Tidak Disetujui</strong>
                     </div>
-                    <div style="margin-top: 1px;">
+                    <div style="margin-top: 2px; line-height: 1.34;">
                         &bull; Catatan Verifikator : <span class="sign-line">{{ $bInsp?->second_eye_catatan ?: '-' }}</span><br>
                         &bull; Nama : <span class="sign-line">{{ $bInsp?->second_eye_nama ?: ($shipment->allKaryawans()->count() > 1 ? $shipment->allKaryawans()[1]->nama : 'Supervisor Warehouse') }}</span><br>
                         &bull; Jabatan / Unit : <span class="sign-line">{{ $bInsp?->second_eye_jabatan ?: 'Verifikator / SPV' }}</span><br>
-                        &bull; Tanda Tangan & Tanggal : <span class="sign-line">{{ $bInsp?->second_eye_tanggal ? $bInsp->second_eye_tanggal->format('d/m/Y') : now()->format('d/m/Y') }}</span>
+                        &bull; Tanda Tangan &amp; Tanggal : <span class="sign-line">{{ $bInsp?->second_eye_tanggal ? $bInsp->second_eye_tanggal->format('d/m/Y') : now()->format('d/m/Y') }}</span>
                     </div>
                 </td>
 
                 <!-- Column Right: D, E, F -->
-                <td style="width: 50%; vertical-align: top; border: 1px solid #000; padding: 2px 4px;">
+                <td style="width: 50%; vertical-align: top; border: 1px solid #000; padding: 4px 7px;">
                     <!-- D. Sumber Bale -->
-                    <div style="font-weight: bold; text-transform: uppercase;">D. Sumber Bale (&#10003;)</div>
+                    <div style="font-weight: bold; text-transform: uppercase;">D. Sumber Bale (&#10004;)</div>
                     @php $sb = $bInsp?->sumber_bale ?? 'inspeksi_join_checking'; @endphp
-                    <div style="margin-top: 1px;">
-                        <span class="check-box">{!! $sb === 'inspeksi_join_checking' ? '&#10003;' : '&nbsp;' !!}</span> Hasil inspeksi & join checking (FGW-TCS – QPD – PDP)<br>
-                        <span class="check-box">{!! $sb === 'produksi_baru' ? '&#10003;' : '&nbsp;' !!}</span> Bale produksi baru &nbsp;
-                        <span class="check-box">{!! $sb === 'lainnya' ? '&#10003;' : '&nbsp;' !!}</span> Lainnya
+                    <div style="margin-top: 1.5px; line-height: 1.34; font-weight: bold; color: #000;">
+                        <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $sb === 'inspeksi_join_checking' ? '&#10004;' : '&nbsp;' !!}</span> Hasil inspeksi &amp; join checking (FGW-TCS – QPD – PDP)<br>
+                        <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $sb === 'produksi_baru' ? '&#10004;' : '&nbsp;' !!}</span> Bale produksi baru &nbsp;
+                        <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $sb === 'lainnya' ? '&#10004;' : '&nbsp;' !!}</span> Lainnya
                     </div>
 
                     <!-- E. Lokasi Stagging -->
-                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 2px;">E. Lokasi Stagging (&#10003;)</div>
-                    <div>
+                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 4px;">E. Lokasi Stagging (&#10004;)</div>
+                    <div style="line-height: 1.34; margin-top: 1.5px;">
                         Bale dikumpulkan dengan 2 Rubber Cone: 
-                        <span class="check-box">{!! ($bInsp?->stagging_2_rubber_cone ?? true) ? '&#10003;' : '&nbsp;' !!}</span> Ya &nbsp;
-                        <span class="check-box">{!! !($bInsp?->stagging_2_rubber_cone ?? true) ? '&#10003;' : '&nbsp;' !!}</span> Tidak<br>
+                        <span style="font-weight: bold; color: #000;">
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! ($bInsp?->stagging_2_rubber_cone ?? true) ? '&#10004;' : '&nbsp;' !!}</span> Ya &nbsp;
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! !($bInsp?->stagging_2_rubber_cone ?? true) ? '&#10004;' : '&nbsp;' !!}</span> Tidak
+                        </span><br>
                         Lokasi Stagging : <span class="sign-line">{{ $bInsp?->lokasi_stagging ?: $shipment->warehouse_label }}</span>
                     </div>
 
                     <!-- F. Kondisi Loading -->
-                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 2px;">F. Kondisi Pemuatan (&#10003;)</div>
+                    <div style="font-weight: bold; text-transform: uppercase; margin-top: 4px;">F. Kondisi Pemuatan (&#10004;)</div>
                     @php
                         $cuaca = $bInsp?->cuaca ?: ($shipment->cuaca ?: 'kering');
-                        $waktu = $bInsp?->waktu ?: ($shipment->waktu ?: 'siang');
+                        $waktu = $bInsp?->waktu ?: ($shipment->waktu ?: \App\Models\Shipment::resolveShiftByTime());
                     @endphp
-                    <div>
+                    <div style="line-height: 1.32; margin-top: 1.5px;">
                         &bull; Cuaca : 
-                        <span class="check-box">{!! $cuaca === 'kering' ? '&#10003;' : '&nbsp;' !!}</span> Kering &nbsp;
-                        <span class="check-box">{!! $cuaca === 'mendung' ? '&#10003;' : '&nbsp;' !!}</span> Mendung &nbsp;
-                        <span class="check-box">{!! $cuaca === 'gerimis' ? '&#10003;' : '&nbsp;' !!}</span> Gerimis &nbsp;
-                        <span class="check-box">{!! $cuaca === 'hujan' ? '&#10003;' : '&nbsp;' !!}</span> Hujan<br>
-                        &bull; Waktu : 
-                        <span class="check-box">{!! $waktu === 'siang' ? '&#10003;' : '&nbsp;' !!}</span> Siang &nbsp;
-                        <span class="check-box">{!! $waktu === 'sore' ? '&#10003;' : '&nbsp;' !!}</span> Sore &nbsp;
-                        <span class="check-box">{!! $waktu === 'malam' ? '&#10003;' : '&nbsp;' !!}</span> Malam
+                        <span style="font-weight: bold; color: #000;">
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $cuaca === 'kering' ? '&#10004;' : '&nbsp;' !!}</span> Kering &nbsp;
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $cuaca === 'mendung' ? '&#10004;' : '&nbsp;' !!}</span> Mendung &nbsp;
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $cuaca === 'gerimis' ? '&#10004;' : '&nbsp;' !!}</span> Gerimis &nbsp;
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $cuaca === 'hujan' ? '&#10004;' : '&nbsp;' !!}</span> Hujan
+                        </span><br>
+                        &bull; Waktu :
+                        <div style="margin-left: 8px; margin-top: 2.5px; font-size: 6pt; line-height: 1.38; font-weight: bold; color: #000;">
+                            <div style="margin-bottom: 1.5px;">
+                                <span style="display: inline-block; width: 115px; white-space: nowrap;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6pt;">{!! $waktu === 'pagi' ? '&#10004;' : '&nbsp;' !!}</span> Pagi (06.30 - 11.59)</span>
+                                <span style="display: inline-block; white-space: nowrap;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6pt;">{!! $waktu === 'siang' ? '&#10004;' : '&nbsp;' !!}</span> Siang (12.00 - 17.00)</span>
+                            </div>
+                            <div>
+                                <span style="display: inline-block; width: 115px; white-space: nowrap;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6pt;">{!! $waktu === 'sore' ? '&#10004;' : '&nbsp;' !!}</span> Sore (17.01 - 20.00)</span>
+                                <span style="display: inline-block; white-space: nowrap;"><span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6pt;">{!! $waktu === 'malam' ? '&#10004;' : '&nbsp;' !!}</span> Malam (20.01 - 06.29)</span>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Kesimpulan Akhir -->
-                    <div style="border-top: 1px solid #000; margin-top: 2px; padding-top: 1px;">
-                        <div style="font-weight: bold; text-transform: uppercase;">Kesimpulan Akhir (&#10003;)</div>
+                    <div style="border-top: 1px solid #000; margin-top: 4px; padding-top: 3px; line-height: 1.32;">
+                        <div style="font-weight: bold; text-transform: uppercase;">Kesimpulan Akhir (&#10004;)</div>
                         @php $fin = $bInsp?->kesimpulan_akhir ?? 'layak'; @endphp
-                        <div>
-                            <span class="check-box">{!! $fin === 'layak' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Layak untuk proses loading / stuffing</strong><br>
-                            <span class="check-box">{!! $fin === 'layak_dengan_catatan' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Layak dengan catatan (lihat C.2)</strong><br>
-                            <span class="check-box">{!! $fin === 'tidak_layak' ? '&#10003;' : '&nbsp;' !!}</span> <strong>Tidak layak (ditunda / diganti)</strong>
+                        <div style="color: #000;">
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $fin === 'layak' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Layak untuk proses loading / stuffing</strong><br>
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $fin === 'layak_dengan_catatan' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Layak dengan catatan (lihat C.2)</strong><br>
+                            <span class="check-box" style="width: 8.5px; height: 8.5px; line-height: 7.5px; font-size: 6.3pt;">{!! $fin === 'tidak_layak' ? '&#10004;' : '&nbsp;' !!}</span> <strong>Tidak layak (ditunda / diganti)</strong>
                         </div>
                     </div>
                 </td>
             </tr>
         </table>
 
-        <div class="footer-note" style="margin-top: 3px; padding-top: 2px;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 3: Formulir Inspeksi Kondisi Bale (Loading)</strong>
+        <div class="footer-note" style="margin-top: 6px; padding-top: 3px; font-size: 6.8pt;">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 3: Inspeksi Kondisi Bale (Loading)</strong>
         </div>
     </div>
+    @elseif(in_array('sodium_picking', $pdfRequiredForms))
+    <div class="page-break"></div>
+
+    <!-- ========================================================================= -->
+    <!-- HALAMAN 3 : SODIUM PICKING & LOADING CHECK LIST -->
+    <!-- ========================================================================= -->
+    <div class="sheet">
+        @php $spInsp = $shipment->sodiumPickingInspection; @endphp
+        <div class="form-banner-title">SODIUM PICKING &amp; LOADING CHECK LIST</div>
+        @if($spInsp)
+        <table class="info-table" style="margin-bottom: 10px;">
+            <tr>
+                <th>No. Polisi &amp; Angkutan</th><td><strong>{{ $spInsp->no_polisi ?: ($shipment->plat_nomor ?: '-') }}</strong> / {{ $spInsp->angkutan ?: '-' }}</td>
+                <th>Pelanggan / Customer</th><td>{{ $spInsp->pelanggan ?: ($shipment->tujuan_pengiriman ?: '-') }}</td>
+            </tr>
+            <tr>
+                <th>Surat Jalan &amp; Tanggal Muat</th><td>{{ $spInsp->surat_jalan ?: ($shipment->packing_list_no ?: '-') }} ({{ $spInsp->tanggal_muat?->format('d/m/Y') ?: '-' }})</td>
+                <th>Jenis Truck &amp; Grade</th><td>{{ $spInsp->jenis_truck ?: '-' }} &bull; <strong>{{ $spInsp->grade ?: '-' }} Grade</strong></td>
+            </tr>
+        </table>
+
+        <div class="section-title">A. Data Entry Order vs Checker Loading</div>
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr><th style="text-align: left;">Parameter</th><th>Data Entry Order</th><th>Aktual Operator / Checker</th></tr>
+            <tr><td>Jumlah Bags</td><td style="text-align: center;"><strong>{{ $spInsp->jumlah_bags ?? '-' }}</strong></td><td style="text-align: center;"><strong>{{ $spInsp->operator_jumlah_bags ?? '-' }}</strong></td></tr>
+            <tr><td>Jumlah Ton</td><td style="text-align: center;"><strong>{{ $spInsp->jumlah_ton ?? '-' }} Ton</strong></td><td style="text-align: center;"><strong>{{ $spInsp->operator_jumlah_ton ?? '-' }} Ton</strong></td></tr>
+            <tr><td>Packaging (Kg/Bag)</td><td style="text-align: center;"><strong>{{ $spInsp->packaging_kg ?? '-' }} kg</strong></td><td style="text-align: center;"><strong>{{ $spInsp->operator_packaging_kg ?? '-' }} kg</strong></td></tr>
+        </table>
+
+        <div class="section-title">B. Kondisi Armada &amp; Penutupan Muatan</div>
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr><th style="text-align: left; width: 40%;">Kondisi Truck</th><td>{{ $spInsp->kondisi_truck ?: '-' }}</td><th style="text-align: left; width: 25%;">Timbang Kosong</th><td>{{ $spInsp->timbang_kosong ?: '-' }}</td></tr>
+            <tr><th style="text-align: left;">Kerapihan Tutup Terpal</th><td>{{ $spInsp->kerapihan_tutup_terpal ?: '-' }}</td><th style="text-align: left;">Timbang Isi</th><td>{{ $spInsp->timbang_isi ?: '-' }}</td></tr>
+            <tr><th style="text-align: left;">Cuaca Saat Muat</th><td>{{ $spInsp->cuaca_saat_muat ?: '-' }}</td><th style="text-align: left;">Tanggal Produksi</th><td>{{ $spInsp->tanggal_produksi?->format('d/m/Y') ?: '-' }}</td></tr>
+            <tr><th style="text-align: left;">Catatan / Lain-lain</th><td colspan="3">{{ $spInsp->lain_lain ?: '-' }}</td></tr>
+        </table>
+
+        <table class="info-table">
+            <tr>
+                <th>Sopir / Operator Forklift</th><td>{{ $spInsp->sopir_nama ?: '-' }} / {{ $spInsp->operator_forklift_nama ?: '-' }}</td>
+                <th>Foreman / Loading Checker</th><td>{{ $spInsp->foreman_nama ?: '-' }} / {{ $spInsp->loading_checker_name ?: '-' }}</td>
+            </tr>
+            <tr>
+                <th>Waktu Loading &amp; Kesimpulan</th><td colspan="3">{{ $spInsp->loading_start_time ?: '-' }} - {{ $spInsp->loading_finish_time ?: '-' }} &bull; <strong>{{ strtoupper($spInsp->kesimpulan_label) }}</strong></td>
+            </tr>
+        </table>
+        @else
+            <div style="padding: 16px; border: 1px dashed #94a3b8; text-align: center; color: #64748b;">Formulir Sodium Picking &amp; Loading Check List belum diisi oleh operator.</div>
+        @endif
+
+        <div class="footer-note">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Sodium Picking &amp; Loading Check List</strong>
+        </div>
+    </div>
+    @elseif(in_array('yarn_picklist', $pdfRequiredForms))
+    <div class="page-break"></div>
+
+    <!-- ========================================================================= -->
+    <!-- HALAMAN 3 : PICKLIST YARN ALLOCATION -->
+    <!-- ========================================================================= -->
+    <div class="sheet">
+        @php $yPick = $shipment->yarnPicklist; @endphp
+        <div class="form-banner-title">PICKLIST YARN ALLOCATION</div>
+        @if($yPick)
+        <table class="info-table" style="margin-bottom: 10px;">
+            <tr>
+                <th>Customer</th><td>{{ $yPick->customer_name ?: ($shipment->tujuan_pengiriman ?: '-') }}</td>
+                <th>Tanggal Loading</th><td>{{ $yPick->date_loading?->format('d/m/Y') ?: ($shipment->tanggal_staging?->format('d/m/Y') ?: '-') }}</td>
+            </tr>
+            <tr>
+                <th>Plat Nomor &amp; Sopir</th><td>{{ $yPick->plat_nomor ?: ($shipment->plat_nomor ?: '-') }} &bull; {{ $yPick->driver_name ?: ($shipment->nama_sopir ?: '-') }}</td>
+                <th>Varian &amp; Kesimpulan</th><td>{{ $shipment->variant_display_label ?: '-' }} &bull; <strong>{{ strtoupper($yPick->kesimpulan_label) }}</strong></td>
+            </tr>
+        </table>
+
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr>
+                <th style="width: 24px;">No</th>
+                <th style="text-align: left;">Yarn Type</th>
+                <th>Pallet</th>
+                <th>Karung</th>
+                <th>Cones</th>
+                <th>Gross (Kg)</th>
+                <th>Tare (Kg)</th>
+                <th>Nett (Kg)</th>
+                <th style="text-align: left;">Ket</th>
+            </tr>
+            @foreach($yPick->items as $idx => $item)
+            <tr>
+                <td style="text-align: center;">{{ $idx + 1 }}</td>
+                <td><strong>{{ $item->yarn_type }}</strong></td>
+                <td style="text-align: right;">{{ $item->pallet }}</td>
+                <td style="text-align: right;">{{ $item->karung }}</td>
+                <td style="text-align: right;">{{ $item->cones }}</td>
+                <td style="text-align: right;">{{ number_format((float) $item->gross, 3) }}</td>
+                <td style="text-align: right;">{{ number_format((float) $item->tare, 3) }}</td>
+                <td style="text-align: right;"><strong>{{ number_format((float) $item->nett, 3) }}</strong></td>
+                <td>{{ $item->ket ?: '-' }}</td>
+            </tr>
+            @endforeach
+            <tr>
+                <th colspan="2" style="text-align: right;">TOTAL</th>
+                <th style="text-align: right;">{{ $yPick->total_pallet }}</th>
+                <th style="text-align: right;">{{ $yPick->total_karung }}</th>
+                <th style="text-align: right;">{{ $yPick->total_cones }}</th>
+                <th style="text-align: right;">{{ number_format((float) $yPick->total_gross, 3) }}</th>
+                <th style="text-align: right;">{{ number_format((float) $yPick->total_tare, 3) }}</th>
+                <th style="text-align: right;">{{ number_format((float) $yPick->total_nett, 3) }}</th>
+                <th></th>
+            </tr>
+        </table>
+
+        <table class="info-table">
+            <tr>
+                <th>Data Entry Checker</th><td>{{ $yPick->data_entry_check_by ?: '-' }}</td>
+                <th>Loading Supervisi / Operator</th><td>{{ $yPick->loading_supervisi_by ?: '-' }} / {{ $yPick->loading_operator_by ?: '-' }}</td>
+            </tr>
+        </table>
+        @else
+            <div style="padding: 16px; border: 1px dashed #94a3b8; text-align: center; color: #64748b;">Picklist Yarn belum diisi oleh operator.</div>
+        @endif
+
+        <div class="footer-note">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Picklist Yarn Allocation</strong>
+        </div>
+    </div>
+    @elseif(in_array('sliver_picklist', $pdfRequiredForms))
+    <div class="page-break"></div>
+
+    <!-- ========================================================================= -->
+    <!-- HALAMAN 3 : PICKLIST SLIVER ALLOCATION -->
+    <!-- ========================================================================= -->
+    <div class="sheet">
+        @php $sPick = $shipment->sliverPicklist; @endphp
+        <div class="form-banner-title">PICKLIST SLIVER ALLOCATION</div>
+        @if($sPick)
+        <table class="info-table" style="margin-bottom: 10px;">
+            <tr>
+                <th>Customer</th><td>{{ $sPick->customer_name ?: ($shipment->tujuan_pengiriman ?: '-') }}</td>
+                <th>Tipe Sliver &amp; Tanggal</th><td><strong>{{ $sPick->sliver_type ?: ($shipment->variant_display_label ?: '-') }}</strong> &bull; {{ $sPick->date_loading?->format('d/m/Y') ?: '-' }}</td>
+            </tr>
+            <tr>
+                <th>Plat Nomor &amp; Sopir</th><td>{{ $sPick->plat_nomor ?: ($shipment->plat_nomor ?: '-') }} &bull; {{ $sPick->driver_name ?: ($shipment->nama_sopir ?: '-') }}</td>
+                <th>Total Muatan</th><td><strong>{{ $sPick->total_bags }} Bags</strong> &bull; <strong>{{ number_format((float) $sPick->total_kgs, 3) }} Kg</strong></td>
+            </tr>
+        </table>
+
+        <table class="grid-table" style="margin-bottom: 10px;">
+            <tr>
+                <th style="width: 30px;">No</th>
+                <th style="text-align: left;">Nomor Bag</th>
+                <th>Berat (Kg)</th>
+                <th>Tanggal Produksi</th>
+            </tr>
+            @foreach($sPick->items as $idx => $item)
+            <tr>
+                <td style="text-align: center;">{{ $idx + 1 }}</td>
+                <td><strong>{{ $item->bag_no }}</strong></td>
+                <td style="text-align: right;">{{ number_format((float) $item->weight_kgs, 2) }}</td>
+                <td style="text-align: center;">{{ $item->production_date?->format('d/m/Y') ?: '-' }}</td>
+            </tr>
+            @endforeach
+        </table>
+
+        <table class="info-table">
+            <tr>
+                <th>Data Entry Checker</th><td>{{ $sPick->data_entry_check_by ?: '-' }}</td>
+                <th>Loading Supervisi / Operator</th><td>{{ $sPick->loading_supervisi_by ?: '-' }} / {{ $sPick->loading_operator_by ?: '-' }}</td>
+            </tr>
+        </table>
+        @else
+            <div style="padding: 16px; border: 1px dashed #94a3b8; text-align: center; color: #64748b;">Picklist Sliver belum diisi oleh operator.</div>
+        @endif
+
+        <div class="footer-note">
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Picklist Sliver Allocation</strong>
+        </div>
+    </div>
+    @endif
 
     <div class="page-break"></div>
 
@@ -1126,6 +1654,210 @@
                 </div>
             </div>
         @endforeach
+    @endif
+
+    @if($shipment->gatePass && $shipment->gatePass->isApproved())
+        @php
+            $gp = $shipment->gatePass;
+            $gpChecklist = (array) ($gp->checklist_items ?? []);
+            $gpDescLines = array_values((array) ($gp->description_lines ?? []));
+            $gpRemarksLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($gp->remarks ?? '')) ?: [])));
+            $gpTotalRows = max(12, count($gpDescLines), count($gpRemarksLines));
+            $gpCommodityKey = strtolower((string) ($gp->commodity ?: ($shipment->jenis_produk ?: 'fiber')));
+            $gpDigits = (int) \App\Models\SystemSetting::get("gate_pass_{$gpCommodityKey}_digits", $gpCommodityKey === 'sodium' ? 5 : 6);
+            $gpPrefix = $gp->serial_prefix ?: 'F';
+            $gpNum = $gp->serial_number ? str_pad((string) $gp->serial_number, max(1, $gpDigits), '0', STR_PAD_LEFT) : $gp->gate_pass_no;
+        @endphp
+        <div class="page-break"></div>
+        <div class="sheet">
+            <table class="header-table" style="margin-bottom: 6px;">
+                <tr>
+                    <td style="width: 34%; vertical-align: top;">
+                        @if($lenzingLogoBase64)
+                            <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
+                        @else
+                            <div style="font-size: 20pt; font-weight: bold; color: #111827; border-left: 3px solid #16a34a; padding-left: 6px;">Lenzing</div>
+                            <div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">Innovative by nature</div>
+                        @endif
+                    </td>
+                    <td style="width: 66%; padding-top: 4px; vertical-align: top;">
+                        <div class="gp-heading">SURAT JALAN / GATE PASS</div>
+                        <div class="gp-serial-row">
+                            <span class="gp-serial-prefix">{{ $gpPrefix }}</span>
+                            <span class="gp-serial-num">{{ $gpNum }}</span>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="gp-info-grid">
+                <tr>
+                    <td style="width: 56%; padding-right: 16px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td class="gp-label" style="padding-top: 2px;">To :</td>
+                                <td>
+                                    <div class="gp-line">{{ $gp->to_recipient }}</div>
+                                    @if(mb_strlen((string) $gp->to_recipient) < 55)
+                                        <div class="gp-line">&nbsp;</div>
+                                    @endif
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="gp-label" style="padding-top: 5px;">Truck / Car No. :</td>
+                                <td style="padding-top: 4px;"><div class="gp-line">{{ $gp->truck_no }}</div></td>
+                            </tr>
+                            <tr>
+                                <td class="gp-label" style="padding-top: 5px;">Name of Driver :</td>
+                                <td style="padding-top: 4px;"><div class="gp-line">{{ $gp->driver_name }}</div></td>
+                            </tr>
+                        </table>
+                    </td>
+                    <td style="width: 44%; padding-top: 2px;">
+                        <table class="gp-factory" style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 58px; font-weight: bold;">FACTORY</td>
+                                <td style="border-left: 1px solid #111827; padding-left: 8px;">
+                                    PT. South Pacific Viscose<br>
+                                    Desa Cicadas, Purwakarta 41101<br>
+                                    West Java - Indonesia,<br>
+                                    P.O. BOX 11 PWK<br>
+                                    www.lenzing.com
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; padding-top: 3px;">TELEX</td>
+                                <td style="border-left: 1px solid #111827; padding-left: 8px; padding-top: 3px;">28163SPVPWK IA</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold;">N.P.W.P</td>
+                                <td style="border-left: 1px solid #111827; padding-left: 8px;">01.000.573.4-409.001</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="gp-checklist">
+                <tr>
+                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('spv_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>SPV Material</td>
+                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('contractor_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Contractor Material</td>
+                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('spv_equipment', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>SPV Equipment</td>
+                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('contractor_equipment', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Contractor Equipment</td>
+                </tr>
+                <tr>
+                    <td colspan="4" style="padding-top: 3px;">
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                <td style="width: 33%;"><span class="gp-cb">{!! in_array('returnable_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Returnable Material</td>
+                                <td style="width: 34%;"><span class="gp-cb">{!! in_array('non_returnable_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Non-returnable Material</td>
+                                <td style="width: 33%;"><span class="gp-cb">{!! in_array('personal_belonging', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Personal Belonging</td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+
+            @php
+                $gpRowStyle = $gpTotalRows > 13 ? 'height: 18px; padding: 1.5px 6px; font-size: 8pt;' : '';
+            @endphp
+            <table class="gp-items">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">Qty</th>
+                        <th style="width: 11%;">Unit</th>
+                        <th style="width: 49%;">Description</th>
+                        <th style="width: 30%;">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for($gi = 0; $gi < $gpTotalRows; $gi++)
+                        <tr>
+                            <td style="text-align: center; font-weight: bold; {{ $gpRowStyle }}">{{ $gi === 0 && $gp->qty !== null ? $gp->qty : '' }}</td>
+                            <td style="text-align: center; font-weight: bold; {{ $gpRowStyle }}">{{ $gi === 0 ? $gp->unit : '' }}</td>
+                            <td style="font-weight: bold; {{ $gpRowStyle }}">{{ $gpDescLines[$gi] ?? '' }}</td>
+                            <td style="{{ $gpRowStyle }}">{{ $gpRemarksLines[$gi] ?? '' }}</td>
+                        </tr>
+                    @endfor
+                </tbody>
+            </table>
+
+            <div style="margin: 5px 0 6px 0; font-size: 8.6pt;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="width: 65px; font-weight: bold;">Purpose:</td>
+                        <td style="border-bottom: 1px solid #111827; padding-left: 8px; font-weight: bold;">{{ $gp->purpose }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            @php
+                $gpEmkl = trim((string) ($shipment->agen_forwarding ?: ''));
+                $gpDriver = trim((string) ($gp->driver_name ?: ($shipment->nama_sopir ?: '')));
+            @endphp
+            <table class="gp-sig">
+                <tr>
+                    <td>
+                        <table class="gp-sig-hdr"><tr><td>Requested by</td><td style="text-align: right; padding-right: 20px !important;">Date</td></tr></table>
+                        <div style="margin-top: 44px; font-size: 7.3pt;">Name</div>
+                    </td>
+                    <td>
+                        <table class="gp-sig-hdr"><tr><td>Issued by</td><td style="text-align: right; padding-right: 20px !important;">Date</td></tr></table>
+                        <div style="margin-top: 44px; font-size: 7.3pt;">Name</div>
+                    </td>
+                    <td>
+                        <table class="gp-sig-hdr"><tr><td>Carrier</td></tr></table>
+                        <div style="margin-top: 8px; font-size: 7.3pt; color: #374151;">Vendor :</div>
+                        <div style="margin-top: 3px; font-size: 8.1pt; font-weight: bold; color: #111827; line-height: 1.25; word-wrap: break-word;">
+                            {{ $gpEmkl !== '' ? $gpEmkl : '-' }}
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td>
+                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Authorized by</td><td style="text-align: right; font-size: 6.8pt;">Date<br>Time</td></tr></table>
+                        @if(! empty($gatePassStampDataUri))
+                            <div style="margin-top: 2px;">
+                                <img src="{{ $gatePassStampDataUri }}" alt="QR Approval Stamp" style="max-width: 100%; height: 58px; width: auto; display: block;">
+                            </div>
+                        @else
+                            <div style="margin-top: 35px; font-size: 7.3pt;">{{ $gp->signer_name }}</div>
+                        @endif
+                    </td>
+                    <td>
+                        <table class="gp-sig-hdr"><tr><td>Security checked by</td><td style="text-align: right;">Date<br>Time</td></tr></table>
+                        <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
+                    </td>
+                    <td>
+                        <table class="gp-sig-hdr"><tr><td>Vendor recipient</td><td style="text-align: right;">Date<br>Time</td></tr></table>
+                        <div style="margin-top: 35px; font-size: 7.3pt;">Name : <strong style="color: #111827;">{{ $gpDriver !== '' ? $gpDriver : '-' }}</strong></div>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="gp-note-tbl">
+                <tr>
+                    <td style="width: 24%; padding-right: 8px;">
+                        <strong>DISTRIBUTION</strong><br>
+                        White &nbsp;&nbsp;- Security Main Post<br>
+                        Pink &nbsp;&nbsp;&nbsp;&nbsp;- Department File
+                    </td>
+                    <td style="width: 76%;">
+                        <strong>NOTE:</strong><br>
+                        1. Signature with no written name under it, will not be considered valid<br>
+                        2. Do not combine material and equipment on the same gate pass<br>
+                        3. This gate pass is valid only for the date authorized<br>
+                        4. Please write a note in remarks column for daily incoming and outgoing equipment<br>
+                        5. Security will not allow material taken out after office hours (5.00 pm) without any confirmation from the concerned department
+                    </td>
+                </tr>
+            </table>
+            <div style="font-size: 7.4pt; font-weight: bold; margin-top: 4px;">SPV-QMS-MA-01-F3-10 Rev (C)</div>
+            <div style="font-size: 6.3pt; color: #374151; margin-top: 2px; line-height: 1.22;">
+                HEAD OFFICE : Sampoerna Strategic Square, South Tower, 22nd Floor, Jl. Jend. Sudirman Kav. 45-46 Jakarta 12930, Indonesia, PHONE : +62-21 5771630, FAX : +62-21 5771640<br>
+                FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Kampung Ciroyom, Desa Cicadas, kec. Babakan Cikao, Purwakarta 41101, Jawa Barat, Indonesia, PHONE : 62-264-200636, 201414, FAX : 62-264-200738
+            </div>
+        </div>
     @endif
 
 </body>

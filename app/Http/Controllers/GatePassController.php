@@ -24,7 +24,7 @@ class GatePassController extends Controller
 
         $baseQuery = Shipment::query()
             ->where('status', 'submitted')
-            ->with(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'productVariant', 'gatePass.approver']);
+            ->with(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist', 'sliverPicklist', 'productVariant', 'gatePass.approver']);
 
         if ($commodityFilter !== 'all' && $commodityFilter !== '') {
             $baseQuery->whereRaw('LOWER(jenis_produk) = ?', [$commodityFilter]);
@@ -78,11 +78,11 @@ class GatePassController extends Controller
                 ->with('error', 'Gate Pass hanya dapat diproses setelah staging shipment selesai dengan status Submitted.');
         }
 
-        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'productVariant', 'gatePass.approver']);
+        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass.approver']);
         $gatePass = $shipment->gatePass;
         $defaults = $service->buildDefaultData($shipment);
 
-        $stampDataUri = $this->resolveStampDataUri($gatePass);
+        $stampDataUri = $service->resolveStampDataUri($gatePass);
 
         return view('gate-pass.show', compact('shipment', 'gatePass', 'defaults', 'stampDataUri'));
     }
@@ -109,7 +109,7 @@ class GatePassController extends Controller
                 ->with('error', 'Profil penandatangan Anda (Posisi, Departemen, Nomor Karyawan) belum lengkap. Silakan lengkapi di menu Pengaturan > Manajemen Pengguna terlebih dahulu.');
         }
 
-        $shipment->load(['baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'productVariant', 'gatePass']);
+        $shipment->load(['baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass']);
 
         $validated = $request->validate([
             'checklist_items' => ['required', 'array', 'min:1'],
@@ -209,10 +209,10 @@ class GatePassController extends Controller
                 ->with('error', 'Gate Pass hanya tersedia untuk shipment yang sudah Submitted.');
         }
 
-        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'productVariant', 'gatePass.approver']);
+        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass.approver']);
         $gatePass = $shipment->gatePass;
         $defaults = $service->buildDefaultData($shipment);
-        $stampDataUri = $this->resolveStampDataUri($gatePass);
+        $stampDataUri = $service->resolveStampDataUri($gatePass);
 
         return view('gate-pass.document', [
             'shipment' => $shipment,
@@ -233,10 +233,10 @@ class GatePassController extends Controller
                 ->with('error', 'Gate Pass hanya tersedia untuk shipment yang sudah Submitted.');
         }
 
-        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'productVariant', 'gatePass.approver']);
+        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass.approver']);
         $gatePass = $shipment->gatePass;
         $defaults = $service->buildDefaultData($shipment);
-        $stampDataUri = $this->resolveStampDataUri($gatePass);
+        $stampDataUri = $service->resolveStampDataUri($gatePass);
 
         $fileCode = $gatePass?->gate_pass_no ?: ($shipment->packing_list_no ?: ('shipment-'.$shipment->id));
         $safeFileName = 'GatePass_'.preg_replace('/[^A-Za-z0-9_\-]/', '_', $fileCode).'.pdf';
@@ -258,18 +258,29 @@ class GatePassController extends Controller
         return $pdf->download($safeFileName);
     }
 
-    protected function resolveStampDataUri(?GatePass $gatePass): ?string
+    /**
+     * Halaman publik verifikasi keaslian Gate Pass via scan QR Approval (tanpa login).
+     */
+    public function verify(string $token, GatePassApprovalService $service): View
     {
-        if (! $gatePass || ! $gatePass->stamp_image_path) {
-            return null;
-        }
+        $cleanToken = strtoupper(trim($token));
+        $gatePass = GatePass::with([
+            'shipment.baleInspection',
+            'shipment.sodiumPickingInspection',
+            'approver',
+        ])->where('verification_token', $cleanToken)->first();
 
-        if (! Storage::disk('public')->exists($gatePass->stamp_image_path)) {
-            return null;
-        }
+        $isValid = $gatePass !== null
+            && $gatePass->isApproved()
+            && $gatePass->shipment !== null
+            && ! $gatePass->shipment->trashed();
+        $stampDataUri = $isValid ? $service->resolveStampDataUri($gatePass) : null;
 
-        $binary = Storage::disk('public')->get($gatePass->stamp_image_path);
-
-        return 'data:image/png;base64,'.base64_encode($binary);
+        return view('gate-pass.verify', [
+            'token' => $cleanToken,
+            'gatePass' => $gatePass,
+            'isValid' => $isValid,
+            'stampDataUri' => $stampDataUri,
+        ]);
     }
 }

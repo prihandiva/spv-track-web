@@ -103,6 +103,7 @@ class DashboardController extends Controller
         // 4. Shift & Location operational distribution
         $operationalDistribution = [
             'waktu' => [
+                'pagi' => $allShipments->where('waktu', 'pagi')->count(),
                 'siang' => $allShipments->where('waktu', 'siang')->count(),
                 'sore' => $allShipments->where('waktu', 'sore')->count(),
                 'malam' => $allShipments->where('waktu', 'malam')->count(),

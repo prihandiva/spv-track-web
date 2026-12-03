@@ -45,6 +45,7 @@
                         @if($shipment->variant_display_label)
                             &bull; Varian: <strong class="font-mono">{{ $shipment->variant_display_label }}</strong>
                         @endif
+                        &bull; EMKL / Vendor: <strong class="text-gray-700">{{ $shipment->agen_forwarding ?: '-' }}</strong>
                     </p>
                 </div>
             </div>

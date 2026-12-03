@@ -206,7 +206,7 @@ class InspectionController extends Controller
             'stagging_2_rubber_cone' => true,
             'lokasi_stagging' => 'Area Staging Warehouse ' . ucfirst($shipment->warehouse_lokasi ?? 'Atas'),
             'cuaca' => $shipment->cuaca ?: 'kering',
-            'waktu' => $shipment->waktu ?: 'siang',
+            'waktu' => $shipment->waktu ?: Shipment::resolveShiftByTime(),
             'kesimpulan_akhir' => 'layak',
         ]);
 
@@ -258,7 +258,7 @@ class InspectionController extends Controller
             'lokasi_stagging' => 'required|string|max:255',
             'stagging_catatan' => 'nullable|string',
             'cuaca' => 'required|in:kering,mendung,gerimis,hujan',
-            'waktu' => 'required|in:siang,sore,malam',
+            'waktu' => 'required|in:pagi,siang,sore,malam',
             'kesimpulan_akhir' => 'required|in:layak,layak_dengan_catatan,tidak_layak',
             'items' => 'required|array',
             'items.*.ada' => 'required|boolean',

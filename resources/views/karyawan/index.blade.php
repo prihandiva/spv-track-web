@@ -4,6 +4,7 @@
         createModalOpen: false,
         editModalOpen: false,
         deleteModalOpen: false,
+        importModalOpen: false,
         editPetugas: { id: '', nama: '', nomor_induk: '', position: 'operator', status: 'aktif', url: '' },
         deletePetugas: { id: '', nama: '', nomor_induk: '', url: '', shipments_count: 0 },
         openEdit(id, nama, nomor_induk, position, status, url) {
@@ -23,9 +24,14 @@
                     <h1 class="text-xl font-bold text-gray-800">Daftar Petugas Lapangan</h1>
                     <p class="text-xs text-gray-500 mt-1">Kelola data petugas pemeriksa dan pelaksana staging di warehouse.</p>
                 </div>
-                <div class="flex items-center gap-2 w-full sm:w-auto">
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <button type="button" @click="importModalOpen = true"
+                            class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(5,158,61,0.25)] hover:-translate-y-0.5 transition-all flex-1 sm:flex-none">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                        Template &amp; Import Excel
+                    </button>
                     <button type="button" @click="createModalOpen = true"
-                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
+                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all flex-1 sm:flex-none">
                         <i class="ph-bold ph-user-plus text-base"></i>
                         Tambah Petugas
                     </button>
@@ -33,51 +39,37 @@
             </div>
         </div>
 
-        <!-- Metric Stat Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <!-- Total Petugas -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #285491, #3568b0); color: white;">
-                    <i class="ph-fill ph-users text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Total Petugas</p>
-                    <p class="text-xl font-extrabold text-gray-800 mt-0.5">{{ $totalPetugas }}</p>
-                </div>
-            </div>
+        <!-- Metric Stat Cards (Clickable Filter) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <x-stat-card
+                label="Total Petugas"
+                :value="$totalPetugas"
+                icon="ph-fill ph-users"
+                theme="blue"
+                :href="route('karyawan.index', array_filter(['search' => request('search')]))"
+                :active="empty($showingTrashed) && !request('status')" />
 
-            <!-- Petugas Aktif -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #059e3d, #63c384); color: white;">
-                    <i class="ph-fill ph-user-check text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Petugas Aktif</p>
-                    <p class="text-xl font-extrabold text-emerald-600 mt-0.5">{{ $totalAktif }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Petugas Aktif"
+                :value="$totalAktif"
+                icon="ph-fill ph-user-check"
+                theme="emerald"
+                :href="route('karyawan.index', array_filter(['status' => 'aktif', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('status') === 'aktif'" />
 
-            <!-- Petugas Nonaktif -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 bg-gray-100 text-gray-500">
-                    <i class="ph-fill ph-user-minus text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Nonaktif</p>
-                    <p class="text-xl font-extrabold text-gray-600 mt-0.5">{{ $totalNonaktif }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Nonaktif"
+                :value="$totalNonaktif"
+                icon="ph-fill ph-user-minus"
+                theme="slate"
+                :href="route('karyawan.index', array_filter(['status' => 'nonaktif', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('status') === 'nonaktif'" />
 
-            <!-- Total Staging Ditangani -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #0d5950, #285491); color: white;">
-                    <i class="ph-fill ph-package text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Total Staging</p>
-                    <p class="text-xl font-extrabold text-gray-800 mt-0.5">{{ $totalShipmentsHandled }}</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Total Staging"
+                :value="$totalShipmentsHandled"
+                icon="ph-fill ph-package"
+                theme="teal" />
         </div>
 
         <!-- Main Table Card -->
@@ -93,16 +85,20 @@
 
                 <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
                     <a href="{{ route('karyawan.index', array_filter(['search' => request('search')])) }}"
-                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ !request('status') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
+                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && !request('status') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
                         Semua ({{ $totalPetugas }})
                     </a>
                     <a href="{{ route('karyawan.index', array_filter(['status' => 'aktif', 'search' => request('search')])) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ request('status') === 'aktif' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
+                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('status') === 'aktif' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
                         Aktif ({{ $totalAktif }})
                     </a>
                     <a href="{{ route('karyawan.index', array_filter(['status' => 'nonaktif', 'search' => request('search')])) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ request('status') === 'nonaktif' ? 'bg-gray-600 text-white shadow-sm' : 'text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
+                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('status') === 'nonaktif' ? 'bg-gray-600 text-white shadow-sm' : 'text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
                         Nonaktif ({{ $totalNonaktif }})
+                    </a>
+                    <a href="{{ route('karyawan.index', ['trashed' => 1, 'search' => request('search')]) }}"
+                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ !empty($showingTrashed) ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
+                        Arsip ({{ $totalTerhapus ?? 0 }})
                     </a>
                 </div>
             </form>
@@ -203,30 +199,39 @@
 
                                 <!-- Actions -->
                                 <td class="px-3.5 py-2.5 text-right">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <!-- Detail -->
-                                        <a href="{{ route('karyawan.show', $karyawan->id) }}"
-                                           title="Lihat Detail Petugas"
-                                           class="p-1 rounded-lg transition-all text-gray-400 hover:text-spv-blue hover:bg-blue-50">
-                                            <i class="ph-bold ph-eye text-sm"></i>
-                                        </a>
+                                    @if(!empty($showingTrashed))
+                                        <form action="{{ route('karyawan.restore', $karyawan->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold">
+                                                <i class="ph-bold ph-arrow-counter-clockwise"></i> Pulihkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="flex items-center justify-end gap-1">
+                                            <!-- Detail -->
+                                            <a href="{{ route('karyawan.show', $karyawan->id) }}"
+                                               title="Lihat Detail Petugas"
+                                               class="p-1 rounded-lg transition-all text-gray-400 hover:text-spv-blue hover:bg-blue-50">
+                                                <i class="ph-bold ph-eye text-sm"></i>
+                                            </a>
 
-                                        <!-- Edit Modal Trigger -->
-                                        <button type="button"
-                                                @click="openEdit('{{ $karyawan->id }}', '{{ addslashes($karyawan->nama) }}', '{{ addslashes($karyawan->nomor_induk) }}', '{{ $karyawan->position ?? 'operator' }}', '{{ $karyawan->status }}', '{{ route('karyawan.update', $karyawan->id) }}')"
-                                                title="Edit Petugas"
-                                                class="p-1 rounded-lg transition-all text-gray-400 hover:text-amber-600 hover:bg-amber-50">
-                                            <i class="ph-bold ph-pencil-simple text-sm"></i>
-                                        </button>
+                                            <!-- Edit Modal Trigger -->
+                                            <button type="button"
+                                                    @click="openEdit('{{ $karyawan->id }}', '{{ addslashes($karyawan->nama) }}', '{{ addslashes($karyawan->nomor_induk) }}', '{{ $karyawan->position ?? 'operator' }}', '{{ $karyawan->status }}', '{{ route('karyawan.update', $karyawan->id) }}')"
+                                                    title="Edit Petugas"
+                                                    class="p-1 rounded-lg transition-all text-gray-400 hover:text-amber-600 hover:bg-amber-50">
+                                                <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                            </button>
 
-                                        <!-- Delete Modal Trigger -->
-                                        <button type="button"
-                                                @click="openDelete('{{ $karyawan->id }}', '{{ addslashes($karyawan->nama) }}', '{{ addslashes($karyawan->nomor_induk) }}', '{{ route('karyawan.destroy', $karyawan->id) }}', {{ $karyawan->shipments_count }})"
-                                                title="Hapus Petugas"
-                                                class="p-1 rounded-lg transition-all text-gray-400 hover:text-rose-600 hover:bg-rose-50">
-                                            <i class="ph-bold ph-trash text-sm"></i>
-                                        </button>
-                                    </div>
+                                            <!-- Delete Modal Trigger -->
+                                            <button type="button"
+                                                    @click="openDelete('{{ $karyawan->id }}', '{{ addslashes($karyawan->nama) }}', '{{ addslashes($karyawan->nomor_induk) }}', '{{ route('karyawan.destroy', $karyawan->id) }}', {{ $karyawan->shipments_count }})"
+                                                    title="Arsipkan Petugas (Soft Delete)"
+                                                    class="p-1 rounded-lg transition-all text-gray-400 hover:text-rose-600 hover:bg-rose-50">
+                                                <i class="ph-bold ph-trash text-sm"></i>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -580,20 +585,20 @@
                         <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-100 shadow-sm">
                             <i class="ph-bold ph-warning text-3xl"></i>
                         </div>
-                        <h3 class="text-base font-bold text-gray-800" id="modal-delete-title">Hapus Data Petugas?</h3>
+                        <h3 class="text-base font-bold text-gray-800" id="modal-delete-title">Arsipkan Data Petugas?</h3>
                         <p class="text-xs text-gray-500 mt-2">
-                            Apakah Anda yakin ingin menghapus petugas <strong class="text-gray-800" x-text="deletePetugas.nama"></strong> (<span x-text="deletePetugas.nomor_induk"></span>)?
+                            Apakah Anda yakin ingin mengarsipkan (soft delete) petugas <strong class="text-gray-800" x-text="deletePetugas.nama"></strong> (<span x-text="deletePetugas.nomor_induk"></span>)?
                         </p>
 
-                        <!-- Peringatan jika punya shipments -->
+                        <!-- Info jika punya shipments -->
                         <template x-if="deletePetugas.shipments_count > 0">
-                            <div class="mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-left">
+                            <div class="mt-4 p-3 rounded-xl bg-blue-50 border border-blue-200 text-left">
                                 <div class="flex items-start gap-2.5">
-                                    <i class="ph-bold ph-info text-amber-600 text-base shrink-0 mt-0.5"></i>
+                                    <i class="ph-bold ph-info text-spv-blue text-base shrink-0 mt-0.5"></i>
                                     <div>
-                                        <p class="text-xs font-bold text-amber-900">Perhatian: Memiliki Riwayat Staging</p>
-                                        <p class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
-                                            Petugas ini memiliki <span class="font-bold" x-text="deletePetugas.shipments_count"></span> riwayat staging yang tersimpan. Sistem tidak memperbolehkan penghapusan demi menjaga audit trail data pengiriman. Disarankan untuk menonaktifkan akun petugas.
+                                        <p class="text-xs font-bold text-blue-900">Riwayat Staging Tetap Aman</p>
+                                        <p class="text-[11px] text-blue-800 mt-0.5 leading-relaxed">
+                                            Petugas ini tercatat pada <span class="font-bold" x-text="deletePetugas.shipments_count"></span> riwayat staging. Dengan SoftDeletes, nama petugas tetap tampil pada seluruh dokumen lama dan dapat dipulihkan kapan saja.
                                         </p>
                                     </div>
                                 </div>
@@ -609,11 +614,9 @@
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit"
-                                        :disabled="deletePetugas.shipments_count > 0"
-                                        :class="deletePetugas.shipments_count > 0 ? 'opacity-50 cursor-not-allowed bg-rose-400' : 'bg-rose-600 hover:bg-rose-700 shadow-[0_4px_12px_rgba(225,29,72,0.25)]'"
-                                        class="flex items-center gap-2 text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all">
+                                        class="flex items-center gap-2 bg-rose-600 hover:bg-rose-700 shadow-[0_4px_12px_rgba(225,29,72,0.25)] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition-all">
                                     <i class="ph-bold ph-trash text-sm"></i>
-                                    Ya, Hapus Data
+                                    Ya, Arsipkan
                                 </button>
                             </form>
                         </div>
@@ -621,6 +624,15 @@
                 </div>
             </div>
         </div>
+
+        <x-master-import-modal
+            openVar="importModalOpen"
+            title="Master Karyawan / Petugas"
+            :columns="\App\Http\Controllers\KaryawanController::excelColumns()"
+            :templateUrl="route('karyawan.template')"
+            :exportUrl="route('karyawan.export-excel')"
+            :importUrl="route('karyawan.import-excel')"
+            notes="Isi kolom <strong>Posisi</strong> dengan: <code>operator</code>, <code>helper</code>, <code>checker</code>, <code>inspektor</code>, atau <code>supervisor</code>. Kolom <strong>Status</strong>: <code>aktif</code> / <code>nonaktif</code>." />
 
     </div>
 

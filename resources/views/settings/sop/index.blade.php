@@ -5,6 +5,7 @@
         editModalOpen: false,
         deleteModalOpen: false,
         resetModalOpen: false,
+        importModalOpen: false,
         editPoint: {
             id: '',
             urutan: 1,
@@ -43,6 +44,11 @@
                     <p class="text-xs text-gray-500 mt-1">Konfigurasi baku titik foto (JPG) dan video (MP4) unggah evidence staging serta aturan wajib/opsional.</p>
                 </div>
                 <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
+                    <button type="button" @click="importModalOpen = true"
+                            class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(5,158,61,0.25)] transition-all flex-1 sm:flex-none">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                        Template &amp; Import Excel
+                    </button>
                     <button type="button" @click="resetModalOpen = true"
                             class="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-gray-200 transition-all flex-1 sm:flex-none">
                         <i class="ph-bold ph-arrow-counter-clockwise text-base text-gray-500"></i>
@@ -60,51 +66,42 @@
         <!-- Navigation Tabs -->
         @include('settings.tabs', ['active' => 'sop'])
 
-        <!-- Metric Stat Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            <!-- Total Titik SOP -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #059e3d, #63c384); color: white;">
-                    <i class="ph-fill ph-list-numbers text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Total Titik SOP</p>
-                    <p class="text-xl font-extrabold text-gray-800 mt-0.5">{{ $totalPoints }} Titik</p>
-                </div>
-            </div>
+        <!-- Metric Stat Cards (Clickable Filter) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <x-stat-card
+                label="Total Titik SOP"
+                :value="$totalPoints"
+                suffix="Titik"
+                icon="ph-fill ph-list-numbers"
+                theme="emerald"
+                :href="route('settings.sop.index', array_filter(['search' => request('search')]))"
+                :active="empty($showingTrashed) && !request()->filled('wajib') && !request()->filled('tipe_item')" />
 
-            <!-- Titik Wajib -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #285491, #3568b0); color: white;">
-                    <i class="ph-fill ph-check-circle text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Titik Wajib</p>
-                    <p class="text-xl font-extrabold text-spv-blue mt-0.5">{{ $totalWajib }} Titik</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Titik Wajib"
+                :value="$totalWajib"
+                suffix="Titik"
+                icon="ph-fill ph-check-circle"
+                theme="blue"
+                :href="route('settings.sop.index', array_filter(['wajib' => '1', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('wajib') === '1'" />
 
-            <!-- Titik Opsional -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #d97706, #f59e0b); color: white;">
-                    <i class="ph-fill ph-minus-circle text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Titik Opsional</p>
-                    <p class="text-xl font-extrabold text-amber-600 mt-0.5">{{ $totalOpsional }} Titik</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Titik Opsional"
+                :value="$totalOpsional"
+                suffix="Titik"
+                icon="ph-fill ph-minus-circle"
+                theme="amber"
+                :href="route('settings.sop.index', array_filter(['wajib' => '0', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('wajib') === '0'" />
 
-            <!-- Tipe Media (JPG & MP4) -->
-            <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style="background: linear-gradient(135deg, #7c3aed, #a855f7); color: white;">
-                    <i class="ph-fill ph-file-video text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Format Media</p>
-                    <p class="text-sm font-extrabold text-purple-700 mt-0.5">{{ $totalFoto }} JPG / {{ $totalVideo }} MP4</p>
-                </div>
-            </div>
+            <x-stat-card
+                label="Format Media"
+                :value="$totalFoto . ' JPG / ' . $totalVideo . ' MP4'"
+                icon="ph-fill ph-file-video"
+                theme="purple"
+                :href="route('settings.sop.index', array_filter(['tipe_item' => 'video', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('tipe_item') === 'video'" />
         </div>
 
         <!-- Main SOP Table Card -->
@@ -144,7 +141,12 @@
                         <option value="0" {{ request('wajib') === '0' ? 'selected' : '' }}>Opsional Saja</option>
                     </select>
 
-                    @if(request()->anyFilled(['search', 'jenis_pengiriman', 'tipe_item', 'wajib']))
+                    <a href="{{ route('settings.sop.index', ['trashed' => empty($showingTrashed) ? 1 : 0]) }}"
+                       class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all whitespace-nowrap {{ !empty($showingTrashed) ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-gray-200 hover:bg-gray-50' }}">
+                        Arsip ({{ $totalTerhapus ?? 0 }})
+                    </a>
+
+                    @if(request()->anyFilled(['search', 'jenis_pengiriman', 'tipe_item', 'wajib', 'trashed']))
                         <a href="{{ route('settings.sop.index') }}" class="p-2 text-rose-500 hover:text-rose-700 text-xs font-bold" title="Reset Filter">
                             <i class="ph-bold ph-x-circle text-lg"></i>
                         </a>
@@ -249,21 +251,30 @@
 
                                 <!-- Aksi -->
                                 <td class="py-2.5 px-3 text-right whitespace-nowrap">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <button type="button"
-                                                @click="openEdit({{ json_encode($point) }}, '{{ route('settings.sop.update', $point) }}')"
-                                                class="p-1.5 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
-                                                title="Edit Titik SOP">
-                                            <i class="ph-bold ph-pencil-simple text-sm"></i>
-                                        </button>
+                                    @if(!empty($showingTrashed))
+                                        <form action="{{ route('settings.sop.restore', $point->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold">
+                                                <i class="ph-bold ph-arrow-counter-clockwise"></i> Pulihkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="flex items-center justify-end gap-1">
+                                            <button type="button"
+                                                    @click="openEdit({{ json_encode($point) }}, '{{ route('settings.sop.update', $point) }}')"
+                                                    class="p-1.5 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
+                                                    title="Edit Titik SOP">
+                                                <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                            </button>
 
-                                        <button type="button"
-                                                @click="openDelete('{{ $point->id }}', '{{ $point->urutan }}', '{{ addslashes($point->nama_titik) }}', {{ $point->evidence_items_count ?? 0 }}, '{{ route('settings.sop.destroy', $point) }}')"
-                                                class="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
-                                                title="Hapus Titik SOP">
-                                            <i class="ph-bold ph-trash text-sm"></i>
-                                        </button>
-                                    </div>
+                                            <button type="button"
+                                                    @click="openDelete('{{ $point->id }}', '{{ $point->urutan }}', '{{ addslashes($point->nama_titik) }}', {{ $point->evidence_items_count ?? 0 }}, '{{ route('settings.sop.destroy', $point) }}')"
+                                                    class="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                                                    title="Arsipkan Titik SOP (Soft Delete)">
+                                                <i class="ph-bold ph-trash text-sm"></i>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -631,6 +642,14 @@
                 </div>
             </div>
         </template>
+
+        <x-master-import-modal
+            openVar="importModalOpen"
+            title="Master 27 Titik SOP"
+            :columns="\App\Http\Controllers\SopSettingController::excelColumns()"
+            :templateUrl="route('settings.sop.template')"
+            :exportUrl="route('settings.sop.export-excel')"
+            :importUrl="route('settings.sop.import-excel')" />
 
     </div>
 

@@ -71,7 +71,7 @@
                 @if(auth()->user()?->isSuperadmin())
                     <button type="button" @click="deleteModalOpen = true"
                             class="flex items-center justify-center gap-1.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold px-3 py-2.5 rounded-xl transition-all shadow-xs"
-                            title="Hapus shipment & bukti foto permanen (Hanya Superadmin)">
+                            title="Arsipkan shipment (Soft Delete - Hanya Superadmin)">
                         <i class="ph-bold ph-trash text-base"></i>
                         <span>Hapus</span>
                     </button>
@@ -220,7 +220,7 @@
                 </div>
                 <div>
                     <span class="text-gray-400 block text-[11px] mb-0.5">Shift Waktu:</span>
-                    <span class="font-semibold text-gray-700 capitalize">🕒 {{ $shipment->waktu }}</span>
+                    <span class="font-semibold text-gray-700">🕒 {{ $shipment->waktu_label }}</span>
                 </div>
                 <div>
                     <span class="text-gray-400 block text-[11px] mb-0.5">Tanggal Staging:</span>
@@ -298,7 +298,7 @@
                     <span class="font-medium text-gray-800 bg-gray-50 p-2 rounded-lg block">{{ $shipment->tujuan_pengiriman ?? '—' }}</span>
                 </div>
                 <div>
-                    <span class="text-gray-400 block text-[11px] mb-0.5">Waktu Mulai Staging:</span>
+                    <span class="text-gray-400 block text-[11px] mb-0.5">Waktu Awal Staging:</span>
                     <span class="font-semibold text-gray-700">{{ $shipment->waktu_kedatangan_container ? $shipment->waktu_kedatangan_container->format('d M Y, H:i') : '—' }}</span>
                 </div>
                 <div>
@@ -336,7 +336,12 @@
             </div>
         </div>
 
-        @if(strtolower((string) $shipment->jenis_produk) === 'sodium')
+        @php
+            $prodLower = strtolower((string) $shipment->jenis_produk);
+            $requiredForms = $shipment->requiredInspectionForms();
+        @endphp
+
+        @if($prodLower === 'sodium')
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 @php $scInsp = $shipment->sodiumContainerInspection; @endphp
                 <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
@@ -412,6 +417,91 @@
             </div>
         @else
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            @if(in_array('truck_checklist', $requiredForms))
+            <!-- 1. Card Form Truck Check List (Non-Kontainer) -->
+            @php $tcInsp = $shipment->truckChecklist; @endphp
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-black text-sm shadow-xs">
+                                T
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-tight">Truck Check List (Non-Kontainer)</h3>
+                                <p class="text-[10px] text-gray-400">Pemeriksaan Truk Bak / Box &amp; Kualitas Fisik</p>
+                            </div>
+                        </div>
+                        @if($tcInsp)
+                            @php
+                                $tcBadge = match($tcInsp->kesimpulan) {
+                                    'layak' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'layak_dengan_catatan' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    default => 'bg-red-50 text-red-700 border-red-200',
+                                };
+                            @endphp
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border {{ $tcBadge }}">
+                                <i class="ph-bold ph-check-circle"></i>
+                                {{ strtoupper($tcInsp->kesimpulan_label) }}
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                <i class="ph-bold ph-warning"></i>
+                                BELUM DIISI
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($tcInsp)
+                    <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">No. Polisi / Truk:</span>
+                            <span class="font-bold text-gray-800 font-mono">{{ $tcInsp->no_polisi ?: ($shipment->plat_nomor ?: '-') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Jenis Truck &amp; Bak:</span>
+                            <span class="font-bold text-gray-800">{{ $tcInsp->jenis_truck ?: '-' }}{{ $tcInsp->jenis_bak ? ' ('.$tcInsp->jenis_bak.')' : '' }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Pelanggan:</span>
+                            <span class="font-semibold text-gray-800">{{ $tcInsp->pelanggan ?: ($shipment->tujuan_pengiriman ?: '-') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Jumlah Bales / Quality:</span>
+                            <span class="font-semibold text-gray-700">{{ $tcInsp->jumlah_bales ?: '-' }} Bale ({{ $tcInsp->quality_type ?: '-' }})</span>
+                        </div>
+                    </div>
+                    @else
+                    <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-gray-200 text-center text-xs text-gray-400 mb-4">
+                        Formulir Truck Check List belum dilengkapi oleh operator.
+                    </div>
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-2 pt-3 border-t border-gray-100 flex-wrap">
+                    @if($tcInsp)
+                        <a href="{{ route('shipments.truck-checklist.print', $shipment->id) }}" target="_blank"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-all">
+                            <i class="ph-bold ph-printer"></i>
+                            <span>Cetak Form</span>
+                        </a>
+                        <a href="{{ route('shipments.truck-checklist.pdf', $shipment->id) }}"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-all">
+                            <i class="ph-bold ph-download-simple"></i>
+                            <span>PDF Form</span>
+                        </a>
+                    @endif
+
+                    @if(auth()->user()?->canEditShipment($shipment))
+                        <a href="{{ route('field-app.truck-checklist', $shipment->id) }}"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold transition-all ml-auto">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                            <span>{{ $tcInsp ? 'Edit Form' : 'Isi Form Sekarang' }}</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
+            @elseif(in_array('container', $requiredForms))
             <!-- 1. Card Form Inspeksi Kontainer -->
             @php $cInsp = $shipment->containerInspection; @endphp
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
@@ -521,7 +611,163 @@
                     @endif
                 </div>
             </div>
+            @endif
 
+            @if(in_array('yarn_picklist', $requiredForms))
+            <!-- 2. Card Form Yarn Picklist -->
+            @php $yPick = $shipment->yarnPicklist; @endphp
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center font-black text-sm shadow-xs">
+                                Y
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-tight">Picklist Yarn Allocation</h3>
+                                <p class="text-[10px] text-gray-400">Batch, Lot Number &amp; Qty Allocation (Cones / Kg)</p>
+                            </div>
+                        </div>
+                        @if($yPick)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                <i class="ph-bold ph-check-circle"></i>
+                                LENGKAP
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                <i class="ph-bold ph-warning"></i>
+                                BELUM DIISI
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($yPick)
+                    <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Customer / Area:</span>
+                            <span class="font-bold text-spv-blue">{{ $yPick->customer_name ?: ($shipment->tujuan_pengiriman ?: '-') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Total Berat Nett:</span>
+                            <span class="font-bold text-gray-800">{{ $yPick->items->count() }} Baris &bull; {{ number_format((float) $yPick->total_nett, 3) }} Kg</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Checker / Supervisi:</span>
+                            <span class="font-semibold text-gray-800">{{ $yPick->data_entry_check_by ?: ($yPick->loading_supervisi_by ?: '-') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Palet / Karung / Cones:</span>
+                            <span class="font-semibold text-gray-700">{{ $yPick->total_pallet ?? 0 }} Plt &bull; {{ $yPick->total_karung ?? 0 }} Krg &bull; {{ $yPick->total_cones ?? 0 }} Cones</span>
+                        </div>
+                    </div>
+                    @else
+                    <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-gray-200 text-center text-xs text-gray-400 mb-4">
+                        Formulir Picklist Yarn belum dilengkapi oleh operator.
+                    </div>
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-2 pt-3 border-t border-gray-100 flex-wrap">
+                    @if($yPick)
+                        <a href="{{ route('shipments.yarn-picklist.print', $shipment->id) }}" target="_blank"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-all">
+                            <i class="ph-bold ph-printer"></i>
+                            <span>Cetak Form</span>
+                        </a>
+                        <a href="{{ route('shipments.yarn-picklist.pdf', $shipment->id) }}"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-bold transition-all">
+                            <i class="ph-bold ph-download-simple"></i>
+                            <span>PDF Form</span>
+                        </a>
+                    @endif
+
+                    @if(auth()->user()?->canEditShipment($shipment))
+                        <a href="{{ route('field-app.yarn-picklist', $shipment->id) }}"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold transition-all ml-auto">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                            <span>{{ $yPick ? 'Edit Form' : 'Isi Form Sekarang' }}</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
+            @elseif(in_array('sliver_picklist', $requiredForms))
+            <!-- 2. Card Form Sliver Picklist -->
+            @php $sPick = $shipment->sliverPicklist; @endphp
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-start justify-between gap-3 pb-3 border-b border-gray-100 mb-4">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center font-black text-sm shadow-xs">
+                                S
+                            </div>
+                            <div>
+                                <h3 class="text-xs font-extrabold text-gray-800 uppercase tracking-tight">Picklist Sliver Allocation</h3>
+                                <p class="text-[10px] text-gray-400">Can / Lot Allocation &amp; Total Net Weight</p>
+                            </div>
+                        </div>
+                        @if($sPick)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border bg-emerald-50 text-emerald-700 border-emerald-200">
+                                <i class="ph-bold ph-check-circle"></i>
+                                LENGKAP
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                                <i class="ph-bold ph-warning"></i>
+                                BELUM DIISI
+                            </span>
+                        @endif
+                    </div>
+
+                    @if($sPick)
+                    <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Tipe Sliver:</span>
+                            <span class="font-bold text-spv-blue">{{ $sPick->sliver_type ?: ($shipment->variant_display_label ?: '-') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Total Item / Berat:</span>
+                            <span class="font-bold text-gray-800">{{ $sPick->items->count() }} Baris &bull; {{ number_format((float) $sPick->total_kgs, 3) }} Kg</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Checker / Supervisi:</span>
+                            <span class="font-semibold text-gray-800">{{ $sPick->data_entry_check_by ?: ($sPick->loading_supervisi_by ?: '-') }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-400 block text-[10px]">Total Bags:</span>
+                            <span class="font-semibold text-gray-700">{{ $sPick->total_bags ?? 0 }} Bags</span>
+                        </div>
+                    </div>
+                    @else
+                    <div class="p-4 rounded-xl bg-slate-50 border border-dashed border-gray-200 text-center text-xs text-gray-400 mb-4">
+                        Formulir Picklist Sliver belum dilengkapi oleh operator.
+                    </div>
+                    @endif
+                </div>
+
+                <div class="flex items-center gap-2 pt-3 border-t border-gray-100 flex-wrap">
+                    @if($sPick)
+                        <a href="{{ route('shipments.sliver-picklist.print', $shipment->id) }}" target="_blank"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold transition-all">
+                            <i class="ph-bold ph-printer"></i>
+                            <span>Cetak Form</span>
+                        </a>
+                        <a href="{{ route('shipments.sliver-picklist.pdf', $shipment->id) }}"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-bold transition-all">
+                            <i class="ph-bold ph-download-simple"></i>
+                            <span>PDF Form</span>
+                        </a>
+                    @endif
+
+                    @if(auth()->user()?->canEditShipment($shipment))
+                        <a href="{{ route('field-app.sliver-picklist', $shipment->id) }}"
+                           class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold transition-all ml-auto">
+                            <i class="ph-bold ph-pencil-simple"></i>
+                            <span>{{ $sPick ? 'Edit Form' : 'Isi Form Sekarang' }}</span>
+                        </a>
+                    @endif
+                </div>
+            </div>
+            @else
             <!-- 2. Card Form Inspeksi Bale (Loading) -->
             @php $bInsp = $shipment->baleInspection; @endphp
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex flex-col justify-between">
@@ -622,6 +868,7 @@
                     @endif
                 </div>
             </div>
+            @endif
         </div>
         @endif
     </div>
@@ -1370,10 +1617,10 @@
             <div class="w-14 h-14 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center text-3xl mx-auto mb-4 ring-8 ring-red-50/50">
                 <i class="ph-bold ph-trash"></i>
             </div>
-            <h3 class="text-base font-bold text-gray-800">Hapus Dokumen Shipment?</h3>
+            <h3 class="text-base font-bold text-gray-800">Arsipkan Dokumen Shipment?</h3>
             <p class="text-xs text-gray-500 mt-2 leading-relaxed">
-                Apakah Anda yakin ingin menghapus dokumen shipment <strong class="text-gray-700">{{ $shipment->packing_list_no ?: ($shipment->nomor_container_atau_plat ?: 'Shipment #' . $shipment->id) }}</strong>?
-                Seluruh berkas bukti foto evidence dan riwayat dokumen ini akan dihapus secara permanen.
+                Apakah Anda yakin ingin mengarsipkan (soft delete) dokumen shipment <strong class="text-gray-700">{{ $shipment->packing_list_no ?: ($shipment->nomor_container_atau_plat ?: 'Shipment #' . $shipment->id) }}</strong>?
+                Berkas bukti foto evidence dan riwayat dokumen tetap tersimpan aman dan dapat dipulihkan oleh Superadmin.
             </p>
 
             <form method="POST" action="{{ route('shipments.destroy', $shipment->id) }}" class="mt-6 flex items-center gap-3">

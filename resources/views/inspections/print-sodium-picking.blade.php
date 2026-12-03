@@ -14,21 +14,25 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     <title>Sodium Picking &amp; Loading Check List - {{ $shipment->packing_list_no ?: $shipment->id }}</title>
     <style>
-        @page { size: A4 portrait; margin: 10mm 11mm; }
-        body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 8.8pt; color: #111827; margin: 0; padding: 0; background: {{ $isPdf ? '#fff' : '#f1f5f9' }}; }
-        .sheet { width: {{ $isPdf ? '100%' : '210mm' }}; margin: {{ $isPdf ? '0' : '14px auto' }}; background: #fff; padding: {{ $isPdf ? '0' : '10mm' }}; }
-        .hdr { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        .meta { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 8.8pt; }
-        .meta td { padding: 2px 4px; }
+        @page { size: A4 portrait; margin: 7mm 9mm; }
+        * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 7.8pt; color: #111827; margin: 0; padding: 0; background: {{ $isPdf ? '#fff' : '#e2e8f0' }}; line-height: 1.15; }
+        .sheet { width: 100%; margin: 0; padding: 0; background: #fff; }
+        @if(!($isPdf ?? false))
+        @media screen { .sheet { width: 210mm; min-height: 297mm; margin: 16px auto; padding: 7mm 9mm; box-shadow: 0 4px 20px rgba(0,0,0,0.12); } }
+        @endif
+        .hdr { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+        .meta { width: 100%; border-collapse: collapse; margin-bottom: 6px; font-size: 7.8pt; }
+        .meta td { padding: 1.5px 3px; word-wrap: break-word; }
         .line-val { border-bottom: 1px solid #374151; font-weight: bold; }
-        .section-box { border: 1px solid #111827; padding: 8px 10px; margin-bottom: 8px; }
-        .section-hdr { font-weight: bold; font-style: italic; text-decoration: underline; margin-bottom: 6px; font-size: 8.8pt; }
+        .section-box { border: 1px solid #111827; padding: 6px 8px; margin-bottom: 5px; }
+        .section-hdr { font-weight: bold; font-style: italic; text-decoration: underline; margin-bottom: 4px; font-size: 8pt; }
         .tbl-fields { width: 100%; border-collapse: collapse; }
-        .tbl-fields td { padding: 3px 4px; font-size: 8.6pt; vertical-align: top; }
-        .pkg-box { display: inline-block; width: 13px; height: 13px; border: 1px solid #111827; text-align: center; line-height: 11px; font-weight: bold; margin-right: 4px; }
-        .loading-box { width: 100%; border-collapse: collapse; font-size: 8pt; }
+        .tbl-fields td { padding: 2px 3px; font-size: 7.6pt; vertical-align: top; word-wrap: break-word; }
+        .pkg-box { display: inline-block; width: 12px; height: 12px; border: 1px solid #111827; text-align: center; line-height: 10px; font-weight: bold; margin-right: 3px; }
+        .loading-box { width: 100%; border-collapse: collapse; font-size: 7.4pt; }
         .loading-box th, .loading-box td { border: 1px solid #111827; padding: 2px 5px; }
-        @media print { .no-print { display: none !important; } body { background: #fff; } .sheet { margin: 0; padding: 0; width: 100%; } }
+        @media print { .no-print { display: none !important; } body { background: #fff !important; } .sheet { margin: 0 !important; padding: 0 !important; width: 100% !important; min-height: 0 !important; box-shadow: none !important; } }
     </style>
 </head>
 <body>

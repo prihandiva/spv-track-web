@@ -92,12 +92,15 @@ class SettingsTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Warehouse A');
         $response->assertSee('admin@spvtrack.com');
+        $response->assertSee('name="username"', false);
+        $response->assertSee('ph-eye', false);
     }
 
     public function test_can_create_new_user(): void
     {
         $response = $this->post(route('settings.users.store'), [
             'nama_warehouse' => 'Operator Staging B',
+            'username' => 'operator.b',
             'email' => 'operator.b@spvtrack.com',
             'password' => 'secret123',
             'role' => 'operator',
@@ -107,6 +110,7 @@ class SettingsTest extends TestCase
         $response->assertSessionHas('success');
 
         $this->assertDatabaseHas('users', [
+            'username' => 'operator.b',
             'email' => 'operator.b@spvtrack.com',
             'nama_warehouse' => 'Operator Staging B',
             'role' => 'operator',
@@ -161,7 +165,7 @@ class SettingsTest extends TestCase
 
         $response->assertRedirect(route('settings.users.index'));
         $response->assertSessionHas('success');
-        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        $this->assertSoftDeleted('users', ['id' => $user->id]);
     }
 
     public function test_legacy_role_url_redirects_to_users_management(): void
@@ -278,6 +282,9 @@ class SettingsTest extends TestCase
 
         $response = $this->get(route('settings.system.index'));
         $response->assertStatus(200);
+        $response->assertDontSee('Validasi AI &amp; OCR Asinkron', false);
+        $response->assertDontSee('AI Deteksi Orang');
+        $response->assertDontSee('AI Deteksi Area &amp; Barcode Bale', false);
 
         $updateResponse = $this->put(route('settings.system.update'), [
             'app_name' => 'SPV-Track Pro 2026',
@@ -286,8 +293,6 @@ class SettingsTest extends TestCase
             'warehouse_locations' => 'Atas, Tengah, Bawah, Sayap Timur',
             'product_types' => 'Fiber, Sodium, Chemical',
             'zip_naming_format' => '{NOMOR_CONTAINER}_FINAL',
-            'ocr_auto_validation' => '1',
-            'ai_person_detection' => '1',
             'watermark_evidence' => '1',
         ]);
 

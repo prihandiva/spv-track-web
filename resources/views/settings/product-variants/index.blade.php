@@ -4,6 +4,7 @@
         createModalOpen: false,
         editModalOpen: false,
         deleteModalOpen: false,
+        importModalOpen: false,
         editItem: { id: '', commodity: '{{ $commodity }}', code: '', name: '', short_spec: '', default_unit: 'Bale', sd_mat_a_grade: '', sd_mat_sl: '', sd_mat_lg: '', sort_order: 0, updateUrl: '' },
         deleteItem: { id: '', code: '', name: '', deleteUrl: '' },
         openEdit(item, updateUrl) {
@@ -36,11 +37,18 @@
                     <h1 class="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Master Varian &amp; Spesifikasi Produk</h1>
                     <p class="text-xs text-gray-500 mt-1">Kelola daftar Production Type &amp; spesifikasi per komoditas (Fiber, Sodium, Yarn, Sliver) untuk pemilihan awal staging dan Gate Pass.</p>
                 </div>
-                <button type="button" @click="createModalOpen = true"
-                        class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
-                    <i class="ph-bold ph-plus-circle text-base"></i>
-                    Tambah Varian {{ strtoupper($commodity) }}
-                </button>
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto">
+                    <button type="button" @click="importModalOpen = true"
+                            class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(5,158,61,0.25)] transition-all flex-1 sm:flex-none">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                        Template &amp; Import Excel
+                    </button>
+                    <button type="button" @click="createModalOpen = true"
+                            class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all flex-1 sm:flex-none">
+                        <i class="ph-bold ph-plus-circle text-base"></i>
+                        Tambah Varian {{ strtoupper($commodity) }}
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -69,6 +77,10 @@
                            class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                 </div>
                 <div class="flex items-center gap-2">
+                    <a href="{{ route('settings.product-variants.index', ['commodity' => $commodity, 'trashed' => empty($showingTrashed) ? 1 : 0]) }}"
+                       class="px-3 py-2 rounded-xl text-xs font-bold border transition-all {{ !empty($showingTrashed) ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-gray-200 hover:bg-gray-50' }}">
+                        Arsip ({{ $totalTerhapus ?? 0 }})
+                    </a>
                     <select name="status" onchange="this.form.submit()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700">
                         <option value="">Semua Status</option>
                         <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
@@ -125,20 +137,29 @@
                                     </form>
                                 </td>
                                 <td class="py-3 px-4 text-right whitespace-nowrap">
-                                    <div class="flex items-center justify-end gap-1">
-                                        <button type="button"
-                                                @click='openEdit(@json($variant), "{{ route('settings.product-variants.update', $variant) }}")'
-                                                class="p-1.5 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
-                                                title="Edit Varian">
-                                            <i class="ph-bold ph-pencil-simple text-sm"></i>
-                                        </button>
-                                        <button type="button"
-                                                @click="openDelete('{{ $variant->id }}', '{{ addslashes($variant->code) }}', '{{ addslashes($variant->name) }}', '{{ route('settings.product-variants.destroy', $variant) }}')"
-                                                class="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
-                                                title="Hapus Varian">
-                                            <i class="ph-bold ph-trash text-sm"></i>
-                                        </button>
-                                    </div>
+                                    @if(!empty($showingTrashed))
+                                        <form action="{{ route('settings.product-variants.restore', $variant->id) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 text-[11px] font-bold">
+                                                <i class="ph-bold ph-arrow-counter-clockwise"></i> Pulihkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <div class="flex items-center justify-end gap-1">
+                                            <button type="button"
+                                                    @click='openEdit(@json($variant), "{{ route('settings.product-variants.update', $variant) }}")'
+                                                    class="p-1.5 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
+                                                    title="Edit Varian">
+                                                <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                            </button>
+                                            <button type="button"
+                                                    @click="openDelete('{{ $variant->id }}', '{{ addslashes($variant->code) }}', '{{ addslashes($variant->name) }}', '{{ route('settings.product-variants.destroy', $variant) }}')"
+                                                    class="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
+                                                    title="Arsipkan Varian (Soft Delete)">
+                                                <i class="ph-bold ph-trash text-sm"></i>
+                                            </button>
+                                        </div>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
@@ -303,6 +324,15 @@
                 </div>
             </div>
         </div>
+
+        <x-master-import-modal
+            openVar="importModalOpen"
+            title="Master Varian Produk"
+            :columns="\App\Http\Controllers\ProductVariantController::excelColumns()"
+            :templateUrl="route('settings.product-variants.template')"
+            :exportUrl="route('settings.product-variants.export-excel', ['commodity' => $commodity])"
+            :importUrl="route('settings.product-variants.import-excel')"
+            notes="Isi kolom <strong>Komoditas</strong> dengan: <code>fiber</code>, <code>sodium</code>, <code>yarn</code>, atau <code>sliver</code>." />
 
     </div>
 
