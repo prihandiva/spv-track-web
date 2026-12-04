@@ -44,6 +44,19 @@ class User extends Authenticatable
         return $this->hasMany(Shipment::class);
     }
 
+    public function signatures(): HasMany
+    {
+        return $this->hasMany(UserSignature::class)->latest('uploaded_at');
+    }
+
+    public function activeApprovedSignature(): ?UserSignature
+    {
+        return $this->signatures()
+            ->where('is_active', true)
+            ->where('status', UserSignature::STATUS_APPROVED)
+            ->first();
+    }
+
     /**
      * Get the role model associated with this user.
      */
@@ -60,6 +73,9 @@ class User extends Authenticatable
         return match ($this->role) {
             'superadmin' => 'Super Administrator',
             'admin' => 'Admin Warehouse',
+            'supervisor' => 'Supervisor Warehouse',
+            'manager' => 'Manager',
+            'security' => 'Security',
             'operator' => 'Operator Lapangan',
             default => ucfirst((string) $this->role),
         };
@@ -73,6 +89,21 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
+    }
+
+    public function isSupervisor(): bool
+    {
+        return $this->role === 'supervisor';
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
+    }
+
+    public function isSecurity(): bool
+    {
+        return $this->role === 'security';
     }
 
     public function isOperator(): bool
@@ -152,9 +183,37 @@ class User extends Authenticatable
     }
 
     /**
-     * Only Superadmin (Manager) can authorize and sign Gate Pass digitally.
+     * Superadmin, Admin, Supervisor, Manager, and Security can access Gate Pass module.
+     */
+    public function canAccessGatePass(): bool
+    {
+        return in_array($this->role, ['superadmin', 'admin', 'supervisor', 'manager', 'security'], true);
+    }
+
+    public function canCreateGatePassDraft(): bool
+    {
+        return in_array($this->role, ['superadmin', 'admin'], true);
+    }
+
+    public function canSignRequestedIssued(): bool
+    {
+        return in_array($this->role, ['superadmin', 'supervisor'], true);
+    }
+
+    /**
+     * Manager (or Superadmin) can authorize Gate Pass digitally (Authorized by).
      */
     public function canSignGatePass(): bool
+    {
+        return in_array($this->role, ['superadmin', 'manager'], true);
+    }
+
+    public function canSignSecurity(): bool
+    {
+        return in_array($this->role, ['superadmin', 'security'], true);
+    }
+
+    public function canApproveUserSignatures(): bool
     {
         return $this->isSuperadmin();
     }

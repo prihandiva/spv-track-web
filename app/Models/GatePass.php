@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class GatePass extends Model
 {
+    public const STATUS_DRAFT = 'draft';
+    public const STATUS_SUPERVISOR_SIGNED = 'supervisor_signed';
+    public const STATUS_AUTHORIZED = 'authorized';
+    public const STATUS_SECURITY_CHECKED = 'security_checked';
     public const CHECKLIST_OPTIONS = [
         'spv_material' => 'SPV Material',
         'contractor_material' => 'Contractor Material',
@@ -40,6 +46,10 @@ class GatePass extends Model
         'status',
         'approved_by',
         'approved_at',
+        'supervisor_signed_by',
+        'supervisor_signed_at',
+        'security_signed_by',
+        'security_signed_at',
         'signer_name',
         'signer_position',
         'signer_department',
@@ -48,6 +58,8 @@ class GatePass extends Model
         'stamp_image_path',
         'stamp_sha256',
         'verification_token',
+        'pdf_status',
+        'pdf_error',
     ];
 
     protected function casts(): array
@@ -56,6 +68,8 @@ class GatePass extends Model
             'checklist_items' => 'array',
             'description_lines' => 'array',
             'approved_at' => 'datetime',
+            'supervisor_signed_at' => 'datetime',
+            'security_signed_at' => 'datetime',
             'qty' => 'integer',
             'serial_number' => 'integer',
         ];
@@ -66,14 +80,95 @@ class GatePass extends Model
         return $this->belongsTo(Shipment::class)->withTrashed();
     }
 
+    public function shipments(): BelongsToMany
+    {
+        return $this->belongsToMany(Shipment::class, 'gate_pass_shipments')
+            ->withTrashed()
+            ->withTimestamps();
+    }
+
+    public function allShipments(): Collection
+    {
+        $list = $this->shipments()->get();
+        if ($list->isNotEmpty()) {
+            return $list;
+        }
+
+        return $this->shipment ? new Collection([$this->shipment]) : new Collection();
+    }
+
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by')->withTrashed();
     }
 
+    public function supervisorSigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'supervisor_signed_by')->withTrashed();
+    }
+
+    public function securitySigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'security_signed_by')->withTrashed();
+    }
+
+    public function stampForRole(string $role): ?SignatureStamp
+    {
+        if (! $this->gate_pass_no) {
+            return null;
+        }
+
+        return SignatureStamp::where('document_type', 'gate_pass')
+            ->where('document_number', $this->gate_pass_no)
+            ->where('signature_role', $role)
+            ->first();
+    }
+
+    public function allStamps(): Collection
+    {
+        if (! $this->gate_pass_no) {
+            return new Collection();
+        }
+
+        return SignatureStamp::where('document_type', 'gate_pass')
+            ->where('document_number', $this->gate_pass_no)
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function signatureStamp(): ?SignatureStamp
+    {
+        return $this->stampForRole(SignatureStamp::ROLE_AUTHORIZED_BY)
+            ?? $this->allStamps()->last();
+    }
+
+    public function isSupervisorSigned(): bool
+    {
+        return in_array($this->status, [
+            self::STATUS_SUPERVISOR_SIGNED,
+            self::STATUS_AUTHORIZED,
+            self::STATUS_SECURITY_CHECKED,
+            'approved',
+        ], true);
+    }
+
     public function isApproved(): bool
     {
-        return $this->status === 'approved' && $this->approved_at !== null;
+        return in_array($this->status, [
+            self::STATUS_AUTHORIZED,
+            self::STATUS_SECURITY_CHECKED,
+            'approved',
+        ], true) && $this->approved_at !== null;
+    }
+
+    public function isSecurityChecked(): bool
+    {
+        return $this->status === self::STATUS_SECURITY_CHECKED;
+    }
+
+    public function isPrintable(): bool
+    {
+        return $this->isSecurityChecked();
     }
 
     public function hasChecklist(string $key): bool

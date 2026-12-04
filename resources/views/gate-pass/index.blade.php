@@ -55,6 +55,88 @@
         </div>
     </div>
 
+    <!-- Checklist Admin: Kelompokkan Shipment (1 Truk) menjadi Draft Gate Pass -->
+    @if(auth()->user()?->canCreateGatePassDraft() && isset($unassignedShipments) && $unassignedShipments->isNotEmpty())
+        <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-emerald-200 overflow-hidden mb-6"
+             x-data="{ draftSearch: '' }">
+            <form action="{{ route('gate-pass.create-draft') }}" method="POST">
+                @csrf
+                <div class="p-4 sm:p-5 bg-emerald-50/70 border-b border-emerald-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-sm font-extrabold text-emerald-900">Buat Draft Gate Pass (Kelompokkan Shipment dalam 1 Truk)</h2>
+                        <p class="text-xs text-emerald-700 mt-0.5">Centang 1 atau lebih shipment berstatus Submitted dengan <strong>Plat Nomor &amp; Sopir yang sama</strong>, lalu klik Generate Draft.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                        <div class="relative">
+                            <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-emerald-700/60 text-sm"></i>
+                            <input type="text"
+                                   x-model.trim="draftSearch"
+                                   placeholder="Cari SJ, plat, sopir, kontainer..."
+                                   class="w-full sm:w-64 pl-9 pr-8 py-2 rounded-xl bg-white border border-emerald-200 text-xs text-gray-800 placeholder:text-gray-400 focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                            <button type="button"
+                                    x-show="draftSearch !== ''"
+                                    x-cloak
+                                    @click="draftSearch = ''"
+                                    class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                                    title="Bersihkan pencarian">
+                                <i class="ph-bold ph-x text-xs"></i>
+                            </button>
+                        </div>
+                        <button type="submit"
+                                class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs cursor-pointer shrink-0">
+                            <i class="ph-bold ph-plus-circle text-base"></i>
+                            <span>Generate Draft Gate Pass</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto max-h-64">
+                    <table class="w-full text-xs text-left">
+                        <thead class="bg-slate-50 border-b border-gray-100 text-gray-500 sticky top-0">
+                            <tr>
+                                <th class="py-2.5 px-4 w-10">Pilih</th>
+                                <th class="py-2.5 px-3">Packing List / SJ</th>
+                                <th class="py-2.5 px-3">Produk</th>
+                                <th class="py-2.5 px-3">Plat Nomor</th>
+                                <th class="py-2.5 px-3">Sopir</th>
+                                <th class="py-2.5 px-3">Kontainer</th>
+                                <th class="py-2.5 px-3">EMKL / Tujuan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            @foreach($unassignedShipments as $us)
+                                @php
+                                    $rowSearch = strtolower(implode(' ', [
+                                        $us->packing_list_no ?: ('#'.$us->id),
+                                        $us->jenis_produk,
+                                        $us->plat_nomor,
+                                        $us->nama_sopir,
+                                        $us->nomor_container_atau_plat,
+                                        $us->agen_forwarding,
+                                        $us->tujuan_pengiriman,
+                                    ]));
+                                @endphp
+                                <tr class="hover:bg-slate-50"
+                                    data-search="{{ $rowSearch }}"
+                                    x-show="draftSearch === '' || $el.dataset.search.includes(draftSearch.toLowerCase())">
+                                    <td class="py-2.5 px-4">
+                                        <input type="checkbox" name="shipment_ids[]" value="{{ $us->id }}"
+                                               class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                    </td>
+                                    <td class="py-2.5 px-3 font-mono font-bold text-gray-800">{{ $us->packing_list_no ?: ('#'.$us->id) }}</td>
+                                    <td class="py-2.5 px-3 uppercase font-semibold">{{ $us->jenis_produk }}</td>
+                                    <td class="py-2.5 px-3 font-mono font-semibold text-gray-800">{{ $us->plat_nomor ?: '-' }}</td>
+                                    <td class="py-2.5 px-3">{{ $us->nama_sopir ?: '-' }}</td>
+                                    <td class="py-2.5 px-3 font-mono">{{ $us->nomor_container_atau_plat ?: '-' }}</td>
+                                    <td class="py-2.5 px-3 text-gray-600">{{ $us->agen_forwarding ?: ($us->tujuan_pengiriman ?: '-') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+        </div>
+    @endif
+
     <!-- Filter & Table Card -->
     <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 overflow-hidden">
         <form method="GET" action="{{ route('gate-pass.index') }}" class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-gray-100">

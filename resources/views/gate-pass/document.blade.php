@@ -192,42 +192,42 @@
         .items-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
         }
         .items-table th, .items-table td {
             border: 1px solid #111827;
-            padding: 2.5px 6px;
-            font-size: 8.5pt;
+            padding: 1.5px 5px;
+            font-size: 8pt;
             word-wrap: break-word;
-            line-height: 1.22;
+            line-height: 1.14;
         }
         .items-table th {
             background-color: #f8fafc;
             font-weight: bold;
             text-align: center;
-            font-size: 8.7pt;
-            padding: 3.5px 6px;
+            font-size: 8.2pt;
+            padding: 2.5px 5px;
         }
         .items-table td {
-            height: 22px;
+            height: 16px;
             vertical-align: middle;
         }
         .purpose-wrap {
-            margin: 5px 0 6px 0;
-            font-size: 8.6pt;
+            margin: 3px 0 4px 0;
+            font-size: 8.2pt;
         }
         .sig-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
         .sig-table td {
             border: 1px solid #111827;
             width: 33.33%;
-            height: 88px;
+            height: 76px;
             vertical-align: top;
-            padding: 3.5px 6px;
-            font-size: 7.6pt;
+            padding: 2.5px 5px;
+            font-size: 7.4pt;
             position: relative;
         }
         .sig-header {
@@ -238,12 +238,12 @@
             border: none !important;
             height: auto !important;
             padding: 0 !important;
-            font-size: 7.5pt;
+            font-size: 7.2pt;
             white-space: nowrap;
         }
         .sig-name-footer {
-            margin-top: 44px;
-            font-size: 7.3pt;
+            margin-top: 32px;
+            font-size: 7pt;
         }
         .stamp-wrap {
             margin-top: 2px;
@@ -251,29 +251,29 @@
         }
         .stamp-img {
             max-width: 100%;
-            height: 58px;
+            height: 54px;
             width: auto;
             display: block;
         }
         .footer-note-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 7pt;
-            line-height: 1.24;
+            font-size: 6.6pt;
+            line-height: 1.15;
         }
         .footer-note-table td {
             vertical-align: top;
         }
         .form-code {
-            font-size: 7.4pt;
+            font-size: 7pt;
             font-weight: bold;
-            margin-top: 4px;
+            margin-top: 2px;
         }
         .head-office {
-            font-size: 6.3pt;
+            font-size: 6pt;
             color: #374151;
-            margin-top: 2px;
-            line-height: 1.22;
+            margin-top: 1px;
+            line-height: 1.14;
         }
         @media print {
             body {
@@ -463,23 +463,33 @@
         @endphp
         <table class="sig-table">
             <tr>
-                <td>
+                <td style="padding: 4px 6px;">
                     <table class="sig-header">
                         <tr>
-                            <td>Requested by</td>
-                            <td style="text-align:right; padding-right:24px;">Date</td>
+                            <td style="font-weight: bold;">Requested by</td>
+                            <td style="text-align:right; padding-right:12px;">Date</td>
                         </tr>
                     </table>
-                    <div class="sig-name-footer">Name</div>
+                    @if(! empty($allStamps['requested_issued']))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['requested_issued']])
+                    @else
+                        <div style="margin-top: 14px; font-size: 7pt; color: #9ca3af; font-style: italic;">(Menunggu TTD Supervisor)</div>
+                        <div class="sig-name-footer" style="margin-top: 8px;">Name</div>
+                    @endif
                 </td>
-                <td>
+                <td style="padding: 4px 6px;">
                     <table class="sig-header">
                         <tr>
-                            <td>Issued by</td>
-                            <td style="text-align:right; padding-right:24px;">Date</td>
+                            <td style="font-weight: bold;">Issued by</td>
+                            <td style="text-align:right; padding-right:12px;">Date</td>
                         </tr>
                     </table>
-                    <div class="sig-name-footer">Name</div>
+                    @if(! empty($allStamps['requested_issued']))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['requested_issued']])
+                    @else
+                        <div style="margin-top: 14px; font-size: 7pt; color: #9ca3af; font-style: italic;">(Menunggu TTD Supervisor)</div>
+                        <div class="sig-name-footer" style="margin-top: 8px;">Name</div>
+                    @endif
                 </td>
                 <td>
                     <table class="sig-header">
@@ -502,7 +512,9 @@
                             <td style="text-align:right; font-size:7pt;">Date<br>Time</td>
                         </tr>
                     </table>
-                    @if($gatePass && $gatePass->isApproved() && $stampDataUri)
+                    @if(! empty($allStamps['authorized_by'] ?? $stampData))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => ($allStamps['authorized_by'] ?? $stampData)])
+                    @elseif($gatePass && $gatePass->isApproved() && $stampDataUri)
                         <div class="stamp-wrap">
                             <img src="{{ $stampDataUri }}" class="stamp-img" alt="QR Approval Stamp">
                         </div>
@@ -511,14 +523,19 @@
                         <div class="sig-name-footer" style="margin-top: 12px;">Name</div>
                     @endif
                 </td>
-                <td>
+                <td style="padding: 4px 6px;">
                     <table class="sig-header">
                         <tr>
-                            <td>Security checked by</td>
-                            <td style="text-align:right;">Date<br>Time</td>
+                            <td style="font-weight: bold;">Security checked by</td>
+                            <td style="text-align:right; font-size:7pt;">Date<br>Time</td>
                         </tr>
                     </table>
-                    <div class="sig-name-footer" style="margin-top: 35px;">Name</div>
+                    @if(! empty($allStamps['security_checked']))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['security_checked']])
+                    @else
+                        <div style="margin-top: 24px; font-size: 7.2pt; color: #9ca3af; font-style: italic;">(Menunggu TTD Security)</div>
+                        <div class="sig-name-footer" style="margin-top: 10px;">Name</div>
+                    @endif
                 </td>
                 <td>
                     <table class="sig-header">

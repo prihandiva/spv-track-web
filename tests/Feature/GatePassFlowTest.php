@@ -8,8 +8,10 @@ use App\Models\GatePass;
 use App\Models\Karyawan;
 use App\Models\ProductVariant;
 use App\Models\Shipment;
+use App\Models\SignatureStamp;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Models\UserSignature;
 use App\Services\GatePassApprovalService;
 use Database\Seeders\ProductVariantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -31,6 +33,7 @@ class GatePassFlowTest extends TestCase
         parent::setUp();
 
         Storage::fake('public');
+        Storage::fake('local');
 
         $this->superadmin = User::create([
             'nama_warehouse' => 'DADAN NURHIDAYAT',
@@ -160,7 +163,26 @@ class GatePassFlowTest extends TestCase
         ])->assertRedirect(route('dashboard'))
             ->assertSessionHas('error');
 
-        // Superadmin (Manager) signs Gate Pass
+        // Superadmin (Manager) signs Gate Pass (needs active approved signature)
+        $img = imagecreatetruecolor(200, 80);
+        ob_start();
+        imagepng($img);
+        $pngBytes = ob_get_clean();
+        imagedestroy($img);
+        Storage::disk('local')->put('user-signatures/'.$this->superadmin->id.'/sig.png', $pngBytes);
+        UserSignature::create([
+            'user_id' => $this->superadmin->id,
+            'file_path' => 'user-signatures/'.$this->superadmin->id.'/sig.png',
+            'file_hash' => hash('sha256', $pngBytes),
+            'source_type' => UserSignature::SOURCE_DRAWN,
+            'status' => UserSignature::STATUS_APPROVED,
+            'is_active' => true,
+            'uploaded_by' => $this->superadmin->id,
+            'uploaded_at' => now('UTC'),
+            'approved_by' => $this->superadmin->id,
+            'approved_at' => now('UTC'),
+        ]);
+
         $this->actingAs($this->superadmin);
         $approveResponse = $this->post(route('gate-pass.approve', $shipment->id), [
             'checklist_items' => GatePass::DEFAULT_CHECKLIST,
@@ -173,7 +195,7 @@ class GatePassFlowTest extends TestCase
             'purpose' => 'EXP',
         ]);
 
-        $approveResponse->assertRedirect(route('gate-pass.preview', $shipment->id));
+        $approveResponse->assertRedirect(route('gate-pass.show', $shipment->id));
 
         $gatePass = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('F 175324', $gatePass->gate_pass_no);
@@ -182,10 +204,10 @@ class GatePassFlowTest extends TestCase
         $this->assertEquals('Logistics & Warehouse Manager', $gatePass->signer_position);
         $this->assertEquals('Logistics & Warehouse', $gatePass->signer_department);
         $this->assertEquals('SPV-MGR-001', $gatePass->signer_employee_no);
-        $this->assertStringContainsString('SPV-MGR-001', $gatePass->qr_payload);
-        $this->assertStringContainsString('SJ803283240', $gatePass->qr_payload);
+        $this->assertStringContainsString('/v/'.$gatePass->verification_token, $gatePass->qr_payload);
         $this->assertNotEmpty($gatePass->stamp_sha256);
-        Storage::disk('public')->assertExists($gatePass->stamp_image_path);
+        Storage::disk('local')->assertExists($gatePass->stamp_image_path);
+        $this->assertTrue(SignatureStamp::where('token', $gatePass->verification_token)->exists());
 
         // Verify next serial number incremented atomically
         $this->assertEquals(175325, (int) SystemSetting::get('gate_pass_fiber_next_number'));

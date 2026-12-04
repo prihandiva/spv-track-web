@@ -6,10 +6,12 @@ use App\Models\EvidenceItem;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Services\GatePassApprovalService;
+use App\Services\StampPdfService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 class ShipmentController extends Controller
@@ -687,29 +689,54 @@ class ShipmentController extends Controller
     /**
      * Tampilan pratinjau laporan PDF / cetak browser (screen preview & @media print).
      */
-    public function printReport(Shipment $shipment, GatePassApprovalService $gatePassService)
+    public function printReport(Shipment $shipment, GatePassApprovalService $gatePassService, StampPdfService $pdfService)
     {
         $this->loadDetailRelations($shipment);
 
-        $shipmentPhotos = $this->collectReportPhotos($shipment, forPdf: false);
-        $gatePassStampDataUri = $gatePassService->resolveStampDataUri($shipment->gatePass);
+        $gatePass = $shipment->resolvedGatePass();
+        $shipmentPhotos = $pdfService->collectReportPhotos($shipment, forPdf: false);
+        $stampData = $pdfService->buildStampViewData($gatePass?->signatureStamp());
+        $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
+        $gatePassStampDataUri = $stampData ? null : $gatePassService->resolveStampDataUri($gatePass);
 
-        return view('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri') + ['isPdf' => false]);
+        return view('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri', 'stampData', 'allStamps') + ['isPdf' => false]);
     }
 
     /**
      * Download dokumen laporan lengkap evidence dalam format PDF (.pdf).
      */
-    public function downloadPdf(Shipment $shipment, GatePassApprovalService $gatePassService)
+    public function downloadPdf(Shipment $shipment, GatePassApprovalService $gatePassService, StampPdfService $pdfService)
     {
         @ini_set('memory_limit', '512M');
         @set_time_limit(180);
 
         $this->loadDetailRelations($shipment);
 
+        $gatePass = $shipment->resolvedGatePass();
+        if ($gatePass && ! $gatePass->isPrintable() && ! auth()->user()?->isSuperadmin()) {
+            return redirect()->route('gate-pass.show', $shipment->id)
+                ->with('error', 'PDF resmi hanya dapat diunduh setelah Security menandatangani Gate Pass (saat ini hanya Preview yang tersedia).');
+        }
+
         $packingList = trim((string) ($shipment->packing_list_no ?? ''));
         $pdfBase = $packingList !== '' ? $packingList : ($shipment->shipment_no ?: ('shipment-'.$shipment->id));
         $safePdfName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $pdfBase).'_Report.pdf';
+
+        // Jika sudah memiliki snapshot SignatureStamp, layani file PDF tersimpan (TIDAK render ulang)
+        $stamp = $gatePass?->signatureStamp();
+        if ($stamp) {
+            $disk = (string) config('signature.storage_disk', 'local');
+            $latestDoc = $stamp->latestDocument;
+
+            if (! $latestDoc || ! Storage::disk($disk)->exists($latestDoc->file_path)) {
+                $latestDoc = $pdfService->publishVersion($stamp, $shipment, auth()->user());
+                $shipment->gatePass->update(['pdf_status' => 'published', 'pdf_error' => null]);
+            }
+
+            return response()->download(Storage::disk($disk)->path($latestDoc->file_path), $safePdfName, [
+                'Content-Type' => 'application/pdf',
+            ]);
+        }
 
         $cacheDir = storage_path('app/pdf_cache');
         if (! File::isDirectory($cacheDir)) {
@@ -738,10 +765,10 @@ class ShipmentController extends Controller
             ]);
         }
 
-        $shipmentPhotos = $this->collectReportPhotos($shipment, forPdf: true);
+        $shipmentPhotos = $pdfService->collectReportPhotos($shipment, forPdf: true);
         $gatePassStampDataUri = $gatePassService->resolveStampDataUri($shipment->gatePass);
 
-        $pdf = Pdf::loadView('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri') + ['isPdf' => true])
+        $pdf = Pdf::loadView('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri') + ['isPdf' => true, 'stampData' => null])
             ->setPaper('a4', 'portrait')
             ->setOption([
                 'isRemoteEnabled' => true,
@@ -754,95 +781,5 @@ class ShipmentController extends Controller
         return response()->download($cachedPdfPath, $safePdfName, [
             'Content-Type' => 'application/pdf',
         ]);
-    }
-
-    /**
-     * Kumpulkan item foto evidence untuk laporan print / DomPDF.
-     */
-    protected function collectReportPhotos(Shipment $shipment, bool $forPdf)
-    {
-        $photoItems = collect();
-
-        foreach ($shipment->evidenceItems as $ev) {
-            $ext = strtolower(pathinfo($ev->file_path, PATHINFO_EXTENSION));
-            if ($ev->tipe_item !== 'foto' || in_array($ext, ['mp4', 'mov', 'webm', '3gp', 'avi', 'm4v'])) {
-                continue;
-            }
-
-            $fullPath = storage_path('app/public/'.$ev->file_path);
-            if (! file_exists($fullPath)) {
-                continue;
-            }
-
-            $src = $forPdf
-                ? $this->prepareImageBase64ForPdf($fullPath)
-                : asset('storage/'.$ev->file_path);
-
-            if (! $src) {
-                continue;
-            }
-
-            $photoItems->push([
-                'point_no' => $ev->sopPhotoPoint?->urutan,
-                'point_name' => $ev->sopPhotoPoint?->nama_titik ?? 'Bukti Loading',
-                'is_extra' => (bool) $ev->is_tambahan,
-                'tipe_item' => 'foto',
-                'timestamp_wib' => $ev->captured_at ? $ev->captured_at->format('d/m/Y H:i:s \W\I\B') : ($ev->created_at ? $ev->created_at->format('d/m/Y H:i:s \W\I\B') : '-'),
-                'image_src' => $src,
-            ]);
-        }
-
-        return $photoItems->sortBy(fn ($item) => $item['point_no'] ?? 999)->values();
-    }
-
-    /**
-     * Mempersiapkan base64 data URI teroptimasi untuk rendering DomPDF yang cepat dan ringan.
-     */
-    protected function prepareImageBase64ForPdf(string $filePath, int $maxDim = 1000): ?string
-    {
-        $info = @getimagesize($filePath);
-        if (! $info) {
-            return null;
-        }
-
-        $w = $info[0];
-        $h = $info[1];
-        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
-
-        if ($w > $h) {
-            $newW = min($w, $maxDim);
-            $newH = (int) round($h * ($newW / $w));
-        } else {
-            $newH = min($h, $maxDim);
-            $newW = (int) round($w * ($newH / $h));
-        }
-
-        $src = match ($ext) {
-            'png' => @imagecreatefrompng($filePath),
-            'webp' => @imagecreatefromwebp($filePath),
-            default => @imagecreatefromjpeg($filePath),
-        };
-
-        if (! $src) {
-            return 'data:image/jpeg;base64,'.base64_encode(file_get_contents($filePath));
-        }
-
-        $dst = imagecreatetruecolor($newW, $newH);
-        $white = imagecolorallocate($dst, 255, 255, 255);
-        imagefilledrectangle($dst, 0, 0, $newW, $newH, $white);
-
-        imagecopyresampled($dst, $src, 0, 0, 0, 0, $newW, $newH, $w, $h);
-        imagedestroy($src);
-
-        ob_start();
-        imagejpeg($dst, null, 75);
-        $data = ob_get_clean();
-        imagedestroy($dst);
-
-        if ($data) {
-            return 'data:image/jpeg;base64,'.base64_encode($data);
-        }
-
-        return null;
     }
 }

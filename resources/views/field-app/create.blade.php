@@ -1823,7 +1823,7 @@
                             requiredExpr="true"
                             :bold="true" />
                         <p style="font-size: 10px; color: #64748b; margin-top: 4px;">Data diambil dari master tabel EMKL.</p>
-                    </div>
+                   </div>
 
                     <!-- Tujuan Pengiriman (Customer) -->
                     <div>

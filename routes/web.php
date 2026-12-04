@@ -19,6 +19,8 @@ use App\Http\Controllers\TruckChecklistController;
 use App\Http\Controllers\SopSettingController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserSignatureController;
+use App\Http\Controllers\VerificationController;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 
@@ -34,17 +36,34 @@ Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->nam
 // Public Gate Pass QR Verification (untuk Security / Eksternal tanpa login)
 Route::get('/verify/gate-pass/{token}', [GatePassController::class, 'verify'])->name('gate-pass.verify');
 
+// Halaman Verifikasi Publik Tanda Tangan Elektronik (tanpa login, rate limited)
+Route::get('/v/{token}', [VerificationController::class, 'show'])
+    ->name('verification.show')
+    ->middleware('throttle:30,1');
+Route::get('/v/{token}/ttd', [VerificationController::class, 'ttdImage'])
+    ->name('verification.ttd')
+    ->middleware('throttle:60,1');
+Route::post('/v/{token}/check-pdf', [VerificationController::class, 'checkPdf'])
+    ->name('verification.check-pdf')
+    ->middleware('throttle:30,1');
+
 // Protected Routes (Session Required)
 Route::middleware('auth')->group(function () {
 
     // 1. Dashboard (All roles: superadmin, admin, operator)
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
+    // 1b. Manajemen Tanda Tangan Saya (Semua user terautentikasi)
+    Route::get('/tanda-tangan-saya', [UserSignatureController::class, 'index'])->name('signatures.index');
+    Route::post('/tanda-tangan-saya/drawn', [UserSignatureController::class, 'storeDrawn'])->name('signatures.store-drawn');
+    Route::post('/tanda-tangan-saya/upload', [UserSignatureController::class, 'storeUploaded'])->name('signatures.store-uploaded');
+    Route::get('/tanda-tangan-saya/{signature}/preview', [UserSignatureController::class, 'preview'])->name('signatures.preview')->whereNumber('signature');
+
     // 2. Monitoring Shipments (Viewable by all roles)
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
 
-    // 3. Downloads & Laporan (Admin & Superadmin)
-    Route::middleware('role:admin,superadmin')->group(function () {
+    // 3. Downloads & Laporan (Admin, Supervisor, Manager, Superadmin)
+    Route::middleware('role:admin,supervisor,manager,superadmin')->group(function () {
         Route::get('/shipments/download-batch-zip', [ShipmentController::class, 'downloadBatchZip'])->name('shipments.download-batch-zip');
         Route::get('/shipments/batch-zip-preview', [ShipmentController::class, 'previewBatchZip'])->name('shipments.batch-zip-preview');
         Route::get('/shipments/{shipment}/download-evidence', [ShipmentController::class, 'downloadZip'])->name('shipments.download-evidence')->whereNumber('shipment');
@@ -56,19 +75,34 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
         Route::get('/laporan/print-rekap', [LaporanController::class, 'printRekap'])->name('laporan.print-rekap');
         Route::get('/laporan/download-rekap-pdf', [LaporanController::class, 'downloadRekapPdf'])->name('laporan.download-rekap-pdf');
+    });
 
-        // Gate Pass Digital (Monitoring, Preview, Print, Download PDF)
+    // Gate Pass Digital (Admin, Supervisor, Manager, Security, Superadmin)
+    Route::middleware('role:admin,supervisor,manager,security,superadmin')->group(function () {
         Route::get('/gate-pass', [GatePassController::class, 'index'])->name('gate-pass.index');
+        Route::post('/gate-pass/draft', [GatePassController::class, 'createDraft'])
+            ->name('gate-pass.create-draft')
+            ->middleware('role:admin,superadmin');
         Route::get('/shipments/{shipment}/gate-pass', [GatePassController::class, 'show'])->name('gate-pass.show')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/preview', [GatePassController::class, 'preview'])->name('gate-pass.preview')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/pdf', [GatePassController::class, 'downloadPdf'])->name('gate-pass.pdf')->whereNumber('shipment');
+        Route::post('/gate-pass/{gatePass}/sign/{roleSlot}', [GatePassController::class, 'signStage'])
+            ->name('gate-pass.sign-stage')
+            ->whereNumber('gatePass');
+        Route::post('/shipments/{shipment}/gate-pass/retry-pdf', [GatePassController::class, 'retryPdf'])
+            ->name('gate-pass.retry-pdf')
+            ->whereNumber('shipment');
     });
 
-    // Gate Pass Approval & QR Signing (Hanya Superadmin / Manager)
+    // Gate Pass Approval & QR Signing (Manager / Superadmin - backward compatible endpoint)
     Route::post('/shipments/{shipment}/gate-pass/approve', [GatePassController::class, 'approve'])
         ->name('gate-pass.approve')
         ->whereNumber('shipment')
-        ->middleware('role:superadmin');
+        ->middleware('role:manager,superadmin');
+    Route::post('/shipments/{shipment}/gate-pass/revoke', [VerificationController::class, 'revoke'])
+        ->name('gate-pass.revoke')
+        ->whereNumber('shipment')
+        ->middleware('role:admin,superadmin');
 
     // 3b. Petugas Lapangan / Karyawan (Hanya Superadmin)
     Route::middleware('role:superadmin')->group(function () {
@@ -148,6 +182,11 @@ Route::middleware('auth')->group(function () {
 
         // Pengguna (User Management)
         Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
+
+        // Persetujuan Tanda Tangan User
+        Route::get('/tanda-tangan', [UserSignatureController::class, 'adminIndex'])->name('signatures.index');
+        Route::post('/tanda-tangan/{signature}/approve', [UserSignatureController::class, 'approve'])->name('signatures.approve')->whereNumber('signature');
+        Route::post('/tanda-tangan/{signature}/reject', [UserSignatureController::class, 'reject'])->name('signatures.reject')->whereNumber('signature');
         Route::get('/pengguna/template', [UserController::class, 'downloadTemplate'])->name('users.template');
         Route::get('/pengguna/export-excel', [UserController::class, 'exportExcel'])->name('users.export-excel');
         Route::post('/pengguna/import-excel', [UserController::class, 'importExcel'])->name('users.import-excel');

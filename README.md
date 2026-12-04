@@ -211,3 +211,47 @@ php artisan test
 ## 📄 Lisensi & Hak Cipta
 
 Proyek ini dikembangkan khusus untuk keperluan operasional pergudangan dan logistik **PT. South Pacific Viscose (Lenzing AG)**. Seluruh hak cipta dan merek dagang dilindungi oleh perusahaan terkait.
+
+
+---
+
+## 📱 Uji Coba Scan QR Verifikasi dari HP (Lokal)
+
+QR verifikasi pada Surat Jalan hanya menyimpan `token` di database dan membentuk URL penuh dari `VERIFY_BASE_URL` di `.env` (`{VERIFY_BASE_URL}/v/{token}`). Agar QR bisa langsung di-scan menggunakan kamera HP saat pengembangan lokal, pilih salah satu cara berikut:
+
+### Opsi 1: Wi-Fi LAN (Satu Jaringan Laptop & HP)
+1. Cek IP LAN laptop (mis. `192.168.1.25` via `ipconfig`).
+2. Ubah `.env`:
+   ```env
+   VERIFY_BASE_URL=http://192.168.1.25:8000
+   ```
+3. Jalankan server Laravel pada `0.0.0.0`:
+   ```bash
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
+4. Pastikan firewall Windows mengizinkan port `8000` untuk jaringan lokal, lalu scan QR dari HP.
+
+### Opsi 2: Tunnel (`cloudflared` atau `ngrok`)
+1. Jalankan tunnel ke port lokal `8000`:
+   ```bash
+   ./cloudflared.exe tunnel --url http://localhost:8000
+   ```
+2. Salin URL HTTPS yang diberikan (mis. `https://xxxx.trycloudflare.com`), lalu set di `.env`:
+   ```env
+   VERIFY_BASE_URL=https://xxxx.trycloudflare.com
+   ```
+
+### Seeder Demo & Reset Data Uji Lokal
+- **Seeder penandatangan + TTD contoh (`approved`)**:
+  ```bash
+  php artisan db:seed --class=SignatureDemoSeeder
+  ```
+  Akun demo: username `dadan.demo` / password `password`.
+- **Reset data uji lokal** (menolak berjalan jika `APP_ENV=production`):
+  ```bash
+  php artisan stamp:reset-local
+  ```
+- **Coba ulang PDF yang gagal terbit**:
+  ```bash
+  php artisan gate-pass:retry-pdf
+  ```

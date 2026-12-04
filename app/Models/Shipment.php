@@ -331,6 +331,16 @@ class Shipment extends Model
         return $this->hasOne(GatePass::class);
     }
 
+    public function gatePasses(): BelongsToMany
+    {
+        return $this->belongsToMany(GatePass::class, 'gate_pass_shipments')->withTimestamps();
+    }
+
+    public function resolvedGatePass(): ?GatePass
+    {
+        return $this->gatePasses()->first() ?? $this->gatePass;
+    }
+
     /**
      * Commodity form resolver: menentukan formulir inspeksi fisik yang berlaku.
      * - Fiber  : container (jika pakai kontainer/export) atau truck_checklist (jika truk non-kontainer '0') + bale

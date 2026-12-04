@@ -187,18 +187,18 @@
         .gp-label { width: 102px; white-space: nowrap; font-size: 8.4pt; vertical-align: top; }
         .gp-line { border-bottom: 1px dashed #4b5563; padding: 1.5px 4px 2px 0; min-height: 16px; font-size: 8.4pt; font-weight: bold; word-wrap: break-word; line-height: 1.24; }
         .gp-factory { font-size: 7.4pt; line-height: 1.25; }
-        .gp-checklist { width: 100%; border-collapse: collapse; margin: 5px 0 7px 0; }
-        .gp-checklist td { padding: 2px 3px; font-size: 8.3pt; vertical-align: middle; }
+        .gp-checklist { width: 100%; border-collapse: collapse; margin: 4px 0 5px 0; }
+        .gp-checklist td { padding: 1.5px 3px; font-size: 8pt; vertical-align: middle; }
         .gp-cb { display: inline-block; width: 13px; height: 13px; border: 1.2px solid #111827; text-align: center; line-height: 11px; font-size: 9pt; font-weight: bold; margin-right: 5px; vertical-align: middle; }
-        .gp-items { width: 100%; border-collapse: collapse; margin-bottom: 5px; }
-        .gp-items th, .gp-items td { border: 1px solid #111827; padding: 2.5px 6px; font-size: 8.5pt; word-wrap: break-word; line-height: 1.22; }
-        .gp-items th { background-color: #f8fafc; font-weight: bold; text-align: center; font-size: 8.7pt; padding: 3.5px 6px; }
-        .gp-items td { height: 22px; vertical-align: middle; }
-        .gp-sig { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
-        .gp-sig td { border: 1px solid #111827; width: 33.33%; height: 88px; vertical-align: top; padding: 3.5px 6px; font-size: 7.6pt; }
+        .gp-items { width: 100%; border-collapse: collapse; margin-bottom: 3px; }
+        .gp-items th, .gp-items td { border: 1px solid #111827; padding: 1.5px 5px; font-size: 8pt; word-wrap: break-word; line-height: 1.14; }
+        .gp-items th { background-color: #f8fafc; font-weight: bold; text-align: center; font-size: 8.2pt; padding: 2.5px 5px; }
+        .gp-items td { height: 16px; vertical-align: middle; }
+        .gp-sig { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+        .gp-sig td { border: 1px solid #111827; width: 33.33%; height: 74px; vertical-align: top; padding: 2.5px 5px; font-size: 7.3pt; }
         .gp-sig-hdr { width: 100%; border-collapse: collapse; }
-        .gp-sig-hdr td { border: none !important; height: auto !important; padding: 0 !important; font-size: 7.5pt; white-space: nowrap; }
-        .gp-note-tbl { width: 100%; border-collapse: collapse; font-size: 7pt; line-height: 1.24; }
+        .gp-sig-hdr td { border: none !important; height: auto !important; padding: 0 !important; font-size: 7.2pt; white-space: nowrap; }
+        .gp-note-tbl { width: 100%; border-collapse: collapse; font-size: 6.6pt; line-height: 1.15; }
         .gp-note-tbl td { vertical-align: top; }
 
         .badge-status {
@@ -1798,12 +1798,20 @@
             <table class="gp-sig">
                 <tr>
                     <td>
-                        <table class="gp-sig-hdr"><tr><td>Requested by</td><td style="text-align: right; padding-right: 20px !important;">Date</td></tr></table>
-                        <div style="margin-top: 44px; font-size: 7.3pt;">Name</div>
+                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Requested by</td><td style="text-align: right; padding-right: 12px !important;">Date</td></tr></table>
+                        @if(! empty($allStamps['requested_issued']))
+                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['requested_issued']])
+                        @else
+                            <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
+                        @endif
                     </td>
                     <td>
-                        <table class="gp-sig-hdr"><tr><td>Issued by</td><td style="text-align: right; padding-right: 20px !important;">Date</td></tr></table>
-                        <div style="margin-top: 44px; font-size: 7.3pt;">Name</div>
+                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Issued by</td><td style="text-align: right; padding-right: 12px !important;">Date</td></tr></table>
+                        @if(! empty($allStamps['requested_issued']))
+                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['requested_issued']])
+                        @else
+                            <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
+                        @endif
                     </td>
                     <td>
                         <table class="gp-sig-hdr"><tr><td>Carrier</td></tr></table>
@@ -1816,7 +1824,9 @@
                 <tr>
                     <td>
                         <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Authorized by</td><td style="text-align: right; font-size: 6.8pt;">Date<br>Time</td></tr></table>
-                        @if(! empty($gatePassStampDataUri))
+                        @if(! empty($allStamps['authorized_by'] ?? $stampData))
+                            @include('gate-pass.partials.stamp-box', ['stampData' => ($allStamps['authorized_by'] ?? $stampData)])
+                        @elseif(! empty($gatePassStampDataUri))
                             <div style="margin-top: 2px;">
                                 <img src="{{ $gatePassStampDataUri }}" alt="QR Approval Stamp" style="max-width: 100%; height: 58px; width: auto; display: block;">
                             </div>
@@ -1825,8 +1835,12 @@
                         @endif
                     </td>
                     <td>
-                        <table class="gp-sig-hdr"><tr><td>Security checked by</td><td style="text-align: right;">Date<br>Time</td></tr></table>
-                        <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
+                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Security checked by</td><td style="text-align: right;">Date<br>Time</td></tr></table>
+                        @if(! empty($allStamps['security_checked']))
+                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['security_checked']])
+                        @else
+                            <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
+                        @endif
                     </td>
                     <td>
                         <table class="gp-sig-hdr"><tr><td>Vendor recipient</td><td style="text-align: right;">Date<br>Time</td></tr></table>

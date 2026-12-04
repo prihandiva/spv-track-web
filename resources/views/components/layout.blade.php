@@ -267,7 +267,7 @@
             </a>
             @endif
 
-            @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin())
+            @if(auth()->user()?->canAccessGatePass())
             <div class="my-3 mx-1" style="border-top: 1px solid rgba(255,255,255,0.07);"></div>
             <p class="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.15em]" style="color: rgba(255,255,255,0.35);">Sistem</p>
 
@@ -286,6 +286,7 @@
                 @endif
             </a>
 
+            @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin() || auth()->user()?->isSupervisor() || auth()->user()?->isManager())
             <a href="{{ route('laporan.index') }}"
                @click="sidebarOpen = false"
                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('laporan.*') ? 'active-glow' : 'inactive' }}"
@@ -294,6 +295,15 @@
                 <span class="text-sm font-medium">Laporan</span>
             </a>
             @endif
+            @endif
+
+            <a href="{{ route('signatures.index') }}"
+               @click="sidebarOpen = false"
+               class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('signatures.*') ? 'active-glow' : 'inactive' }}"
+               style="{{ request()->routeIs('signatures.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+                <i class="ph-fill ph-pen-nib nav-icon text-xl shrink-0"></i>
+                <span class="text-sm font-medium">Tanda Tangan Saya</span>
+            </a>
 
             <!-- Pengaturan: HANYA SUPERADMIN -->
             @if(auth()->user()?->isSuperadmin())
