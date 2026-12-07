@@ -188,8 +188,10 @@
                 <tbody class="divide-y divide-gray-100">
                     @forelse($shipments as $shipment)
                         @php
-                            $gp = $shipment->gatePass;
+                            $gp = $shipment->resolvedGatePass();
+                            $opStatus = $shipment->operationalStatusInfo();
                             $isApproved = $gp && $gp->isApproved();
+                            $isPrintable = $gp && $gp->isPrintable();
                             $sjRaw = $shipment->baleInspection?->nomor_surat_jalan
                                 ?: ($shipment->sodiumPickingInspection?->surat_jalan ?: $shipment->packing_list_no);
                             $sjLabel = \App\Services\GatePassApprovalService::formatSuratJalan($sjRaw);
@@ -230,17 +232,14 @@
                                 </p>
                             </td>
                             <td class="py-3 px-3 whitespace-nowrap">
-                                @if($isApproved)
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <i class="ph-fill ph-check-circle text-xs"></i>
-                                        Approved
-                                    </span>
-                                    <p class="text-[10px] text-gray-500 mt-1">{{ $gp->signer_name }}</p>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                        <i class="ph-fill ph-clock text-xs"></i>
-                                        Menunggu Approval
-                                    </span>
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $opStatus['badge_class'] }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $opStatus['dot_class'] }}"></span>
+                                    {{ $opStatus['label'] }}
+                                </span>
+                                @if($gp?->gate_pass_no)
+                                    <p class="text-[10px] text-gray-500 font-mono mt-1">{{ $gp->gate_pass_no }}</p>
+                                @elseif(!empty($opStatus['sublabel']))
+                                    <p class="text-[10px] text-gray-400 mt-1">{{ $opStatus['sublabel'] }}</p>
                                 @endif
                             </td>
                             <td class="py-3 px-4 text-right whitespace-nowrap">

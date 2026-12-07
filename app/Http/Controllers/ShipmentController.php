@@ -22,7 +22,7 @@ class ShipmentController extends Controller
         $showingTrashed = $isSuperadmin && $request->boolean('trashed');
 
         $query = ($showingTrashed ? Shipment::onlyTrashed() : Shipment::query())
-            ->with(['karyawan', 'karyawans', 'user', 'evidenceItems'])
+            ->with(['karyawan', 'karyawans', 'user', 'evidenceItems', 'gatePass', 'gatePasses'])
             ->latest();
 
         if ($search = $request->input('search')) {

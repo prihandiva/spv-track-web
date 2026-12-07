@@ -205,8 +205,13 @@
                                 <div class="mt-2.5">
                                     <div class="flex items-center justify-between text-[10px] mb-1">
                                         <span class="text-gray-500 font-medium">Progress SOP Foto</span>
+                                        @php
+                                            $totalSopPoints = max(1, \App\Models\SopPhotoPoint::count());
+                                            $evidenceDone = $staging->evidenceItems->whereNotNull('sop_photo_point_id')->pluck('sop_photo_point_id')->unique()->count();
+                                            $percent = min(100, round(($evidenceDone / $totalSopPoints) * 100));
+                                        @endphp
                                         <span class="font-bold {{ $evidenceDone > 0 ? 'text-spv-blue' : 'text-gray-400' }}">
-                                            {{ $evidenceDone }}/27 ({{ $percent }}%)
+                                            {{ $evidenceDone }}/{{ $totalSopPoints }} ({{ $percent }}%)
                                         </span>
                                     </div>
                                     <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
@@ -354,16 +359,13 @@
                             </td>
                             <td class="px-3 py-2.5"><p class="text-[10px] text-gray-500 font-medium">{{ $shipment->created_at->format('d M Y, H:i') }} WIB</p></td>
                             <td class="px-2.5 py-2.5">
-                                @if($shipment->status === 'submitted')
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                                        Submitted
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                        Draft
-                                    </span>
+                                @php $opStatus = $shipment->operationalStatusInfo(); @endphp
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $opStatus['badge_class'] }}">
+                                    <span class="w-1.5 h-1.5 rounded-full {{ $opStatus['dot_class'] }}"></span>
+                                    {{ $opStatus['label'] }}
+                                </span>
+                                @if(!empty($opStatus['sublabel']) && $shipment->status === 'submitted')
+                                    <p class="text-[9px] text-gray-400 font-mono mt-0.5">{{ $opStatus['sublabel'] }}</p>
                                 @endif
                             </td>
                             <td class="px-3.5 py-2.5 text-right">
@@ -470,17 +472,11 @@
                         </div>
 
                         <!-- Status Badge -->
-                        @if($shipment->status === 'submitted')
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200 shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
-                                Submitted
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0">
-                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                Draft
-                            </span>
-                        @endif
+                        @php $opStatusMobile = $shipment->operationalStatusInfo(); @endphp
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 {{ $opStatusMobile['badge_class'] }}">
+                            <span class="w-1.5 h-1.5 rounded-full {{ $opStatusMobile['dot_class'] }}"></span>
+                            {{ $opStatusMobile['label'] }}
+                        </span>
                     </div>
 
                     <!-- Meta specs row -->

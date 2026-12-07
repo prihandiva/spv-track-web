@@ -259,23 +259,23 @@
                             <i class="ph-bold ph-question text-base"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-bold text-gray-800 leading-tight">Bantuan Alur Penggunaan Sistem</h2>
-                            <p class="text-[10px] text-gray-400">4 langkah standar operasional staging SPV-Track</p>
+                            <h2 class="text-sm font-bold text-gray-800 leading-tight">Alur Operasional Terbaru</h2>
+                            <p class="text-[10px] text-gray-400">6 langkah ringkas dari staging hingga Gate Pass siap keluar</p>
                         </div>
                     </div>
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">
-                        SOP Guide
+                        SOP &amp; Gate Pass
                     </span>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <!-- Step 1 -->
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-spv-blue text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Inisiasi & OCR Surat Jalan</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Input &amp; Auto-Save Draft</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Buka Field App, foto dokumen DO / Surat Jalan. Data kontainer & plat akan terisi otomatis.
+                                Operator mengisi form di Field App. Data langsung tersimpan otomatis sebagai Draft ke server.
                             </p>
                         </div>
                     </div>
@@ -284,9 +284,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">27 Foto Bukti SOP</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">29 Titik SOP &amp; Inspeksi</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Operator mengambil 27 foto staging secara berurutan dengan stempel waktu otomatis (WIB).
+                                Unggah foto/video 29 titik SOP berstempel waktu (WIB) serta lengkapi form inspeksi fisik.
                             </p>
                         </div>
                     </div>
@@ -295,20 +295,42 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Validasi & Submit Final</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Submit Staging</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Verifikasi kelengkapan seluruh foto. Klik submit untuk mengunci data sebelum armada berangkat.
+                                Pastikan seluruh bukti wajib lengkap, lalu klik Submit agar data terkunci dan siap diproses Admin.
                             </p>
                         </div>
                     </div>
 
                     <!-- Step 4 -->
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
-                        <span class="w-6 h-6 rounded-lg bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">4</span>
+                        <span class="w-6 h-6 rounded-lg bg-amber-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">4</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Monitoring & Laporan</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Draft Gate Pass (Admin)</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Supervisor memantau KPI di dashboard ini, cetak PDF resmi, atau download Batch ZIP bukti foto.
+                                Admin memilih 1 atau beberapa shipment (truk &amp; sopir sama) menjadi Draft Surat Jalan / Gate Pass.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">5</span>
+                        <div>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">TTD QR Supervisor &amp; Manager</p>
+                            <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
+                                Supervisor TTD <em>Requested &amp; Issued</em>, dilanjut Manager TTD <em>Authorized by</em> berstempel QR verifikasi.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 6 -->
+                    <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                        <span class="w-6 h-6 rounded-lg bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">6</span>
+                        <div>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Security &amp; Cetak PDF Resmi</p>
+                            <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
+                                Security TTD pos keluar, PDF resmi terbit untuk dicetak/unduh, dan status tampil di Papan Staging TV.
                             </p>
                         </div>
                     </div>
@@ -334,8 +356,8 @@
                             <i class="ph-bold ph-bookmarks text-base"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-bold text-gray-800 leading-tight">Penjelasan Status & Kategori</h2>
-                            <p class="text-[10px] text-gray-400">Arti indikator status staging dan jenis pengiriman</p>
+                            <h2 class="text-sm font-bold text-gray-800 leading-tight">Arti Masing-Masing Status</h2>
+                            <p class="text-[10px] text-gray-400">Panduan status Staging Shipment &amp; Gate Pass</p>
                         </div>
                     </div>
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
@@ -343,31 +365,50 @@
                     </span>
                 </div>
 
-                <div class="space-y-2.5">
-                    <!-- Status Draft -->
-                    <div class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0 mt-0.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Draft
+                <div class="space-y-2">
+                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0 mt-0.5 w-28 justify-center">
+                            Draft
                         </span>
-                        <div>
-                            <p class="text-xs font-bold text-gray-700">Dalam Pengerjaan Staging (Sedang Berjalan)</p>
-                            <p class="text-[10px] text-gray-500 leading-relaxed">
-                                Petugas sedang mengambil foto SOP 27 titik secara bertahap. Data masih dapat diubah dan belum disubmit ke server pusat.
-                            </p>
-                        </div>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            <strong>Staging Berjalan:</strong> Data &amp; foto 29 titik SOP masih dalam proses pengisian (auto-save aktif) dan belum dikunci.
+                        </p>
                     </div>
 
-                    <!-- Status Submitted -->
-                    <div class="flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-green-50 text-green-700 border border-green-200 shrink-0 mt-0.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> Submitted
+                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 shrink-0 mt-0.5 w-28 justify-center">
+                            Submitted
                         </span>
-                        <div>
-                            <p class="text-xs font-bold text-gray-700">Berhasil & Selesai Valid (Terkunci)</p>
-                            <p class="text-[10px] text-gray-500 leading-relaxed">
-                                Seluruh 27 titik foto SOP, surat jalan, dan detail kontainer telah lengkap tervalidasi. Siap cetak laporan dan rilis armada.
-                            </p>
-                        </div>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            <strong>Staging Selesai:</strong> Seluruh bukti SOP &amp; inspeksi lengkap terkunci; siap dibuatkan Draft Gate Pass oleh Admin.
+                        </p>
+                    </div>
+
+                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0 mt-0.5 w-28 justify-center">
+                            TTD Supervisor
+                        </span>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            <strong>Requested &amp; Issued:</strong> Draft Gate Pass sudah ditandatangani Supervisor, menunggu otorisasi Manager.
+                        </p>
+                    </div>
+
+                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0 mt-0.5 w-28 justify-center">
+                            Authorized
+                        </span>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            <strong>Otorisasi Manager:</strong> Sudah ditandatangani Manager (QR aktif), hanya bisa <em>Preview</em> sampai Security tanda tangan.
+                        </p>
+                    </div>
+
+                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 mt-0.5 w-28 justify-center">
+                            Siap Keluar
+                        </span>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            <strong>Security Checked:</strong> Seluruh 3 QR TTD lengkap, PDF resmi terbit untuk dicetak/unduh, dan armada diizinkan keluar.
+                        </p>
                     </div>
 
                     <!-- Kategori Armada -->
@@ -522,8 +563,8 @@
 
         </div>
 
-        <!-- 5. GRID BERBAGAI CHART PENDUKUNG (STATUS, JENIS PENGIRIMAN, SHIFT OPERASIONAL) -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- 5. GRID BERBAGAI CHART PENDUKUNG (2x2: STATUS, EXPORT VS LOKAL, KOMODITAS, SHIFT) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             
             <!-- Chart 2: Komposisi Status Pengiriman (Doughnut Chart) -->
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_12px_rgba(40,84,145,0.04)] flex flex-col justify-between">
@@ -567,22 +608,22 @@
                 </div>
             </div>
 
-            <!-- Chart 3: Jenis Pengiriman & Produk (Grouped Bar Chart) -->
+            <!-- Chart 3: Diagram Batang Pengiriman Export vs Lokal (Terpisah) -->
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_12px_rgba(40,84,145,0.04)] flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-blue-50 text-spv-blue flex items-center justify-center font-bold">
-                                <i class="ph-fill ph-truck text-base"></i>
+                            <div class="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
+                                <i class="ph-fill ph-globe-hemisphere-east text-base"></i>
                             </div>
-                            <h3 class="text-sm font-bold text-gray-800">Jenis Armada & Produk</h3>
+                            <h3 class="text-sm font-bold text-gray-800">Pengiriman Export vs Lokal</h3>
                         </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-spv-blue">
-                            Komposisi
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">
+                            Jenis Pengiriman
                         </span>
                     </div>
-                    <p class="text-[11px] text-gray-400 mb-4">Volume kontainer export vs truk lokal & komoditas</p>
-                    
+                    <p class="text-[11px] text-gray-400 mb-4">Perbandingan volume kontainer Export dan truk Lokal</p>
+
                     <div class="relative w-full h-48">
                         <canvas id="typeBarChart"></canvas>
                     </div>
@@ -596,6 +637,47 @@
                     <div class="p-2 rounded-xl bg-blue-50/70 border border-blue-100">
                         <p class="text-[10px] font-bold text-spv-blue">Lokal Truk</p>
                         <p class="text-base font-extrabold text-blue-900">{{ $typeDistribution['lokal'] }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart 3b: Diagram Batang Komoditas Produk (Terpisah) -->
+            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_12px_rgba(40,84,145,0.04)] flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2">
+                            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                                <i class="ph-fill ph-cube text-base"></i>
+                            </div>
+                            <h3 class="text-sm font-bold text-gray-800">Komposisi Komoditas Produk</h3>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
+                            Produk
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-gray-400 mb-4">Distribusi jumlah staging per komoditas (Fiber, Sodium, Yarn, Sliver)</p>
+
+                    <div class="relative w-full h-48">
+                        <canvas id="commodityBarChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-100 grid grid-cols-4 gap-1.5 text-center text-xs">
+                    <div class="p-1.5 rounded-lg bg-emerald-50/70">
+                        <p class="text-[10px] text-emerald-700 font-bold">Fiber</p>
+                        <p class="font-extrabold text-emerald-900">{{ $typeDistribution['fiber'] ?? 0 }}</p>
+                    </div>
+                    <div class="p-1.5 rounded-lg bg-teal-50/70">
+                        <p class="text-[10px] text-teal-700 font-bold">Sodium</p>
+                        <p class="font-extrabold text-teal-900">{{ $typeDistribution['sodium'] ?? 0 }}</p>
+                    </div>
+                    <div class="p-1.5 rounded-lg bg-amber-50/70">
+                        <p class="text-[10px] text-amber-700 font-bold">Yarn</p>
+                        <p class="font-extrabold text-amber-900">{{ $typeDistribution['yarn'] ?? 0 }}</p>
+                    </div>
+                    <div class="p-1.5 rounded-lg bg-sky-50/70">
+                        <p class="text-[10px] text-sky-700 font-bold">Sliver</p>
+                        <p class="font-extrabold text-sky-900">{{ $typeDistribution['sliver'] ?? 0 }}</p>
                     </div>
                 </div>
             </div>
@@ -932,6 +1014,7 @@
                 mainKpiChart: null,
                 donutChart: null,
                 typeChart: null,
+                commodityChart: null,
                 shiftChart: null,
 
                 get currentSummary() {
@@ -967,6 +1050,7 @@
                         this.renderMainChart();
                         this.renderDonutChart();
                         this.renderTypeChart();
+                        this.renderCommodityChart();
                         this.renderShiftChart();
                     });
                 },
@@ -1136,16 +1220,57 @@
                     this.typeChart = new Chart(ctx, {
                         type: 'bar',
                         data: {
-                            labels: ['Export', 'Lokal', 'Fiber', 'Sodium'],
+                            labels: ['Export', 'Lokal'],
+                            datasets: [{
+                                label: 'Jumlah Pengiriman',
+                                data: [
+                                    this.typeDistribution.export,
+                                    this.typeDistribution.lokal
+                                ],
+                                backgroundColor: ['#8b5cf6', '#285491'],
+                                borderRadius: 8,
+                                barThickness: 48
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { display: false }
+                            },
+                            scales: {
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { font: { size: 11, weight: 'bold' } }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: '#f1f5f9' },
+                                    ticks: { precision: 0, font: { size: 10 } }
+                                }
+                            }
+                        }
+                    });
+                },
+
+                renderCommodityChart() {
+                    const canvas = document.getElementById('commodityBarChart');
+                    if (!canvas || typeof Chart === 'undefined') return;
+
+                    const ctx = canvas.getContext('2d');
+                    this.commodityChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: ['Fiber', 'Sodium', 'Yarn', 'Sliver'],
                             datasets: [{
                                 label: 'Jumlah Staging',
                                 data: [
-                                    this.typeDistribution.export,
-                                    this.typeDistribution.lokal,
-                                    this.typeDistribution.fiber,
-                                    this.typeDistribution.sodium
+                                    this.typeDistribution.fiber || 0,
+                                    this.typeDistribution.sodium || 0,
+                                    this.typeDistribution.yarn || 0,
+                                    this.typeDistribution.sliver || 0
                                 ],
-                                backgroundColor: ['#8b5cf6', '#285491', '#059e3d', '#0d5950'],
+                                backgroundColor: ['#059e3d', '#0d5950', '#d97706', '#0284c7'],
                                 borderRadius: 6
                             }]
                         },

@@ -342,6 +342,71 @@ class Shipment extends Model
     }
 
     /**
+     * Ringkasan status operasional terpadu (Staging Shipment -> Gate Pass 3 Tahap -> Siap Keluar).
+     *
+     * @return array{key: string, label: string, badge_class: string, dot_class: string, sublabel: string}
+     */
+    public function operationalStatusInfo(): array
+    {
+        $gp = $this->resolvedGatePass();
+        if ($gp) {
+            if ($gp->isSecurityChecked()) {
+                return [
+                    'key' => 'ready',
+                    'label' => 'Siap Keluar',
+                    'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    'dot_class' => 'bg-emerald-500',
+                    'sublabel' => $gp->gate_pass_no ?: 'Security Checked',
+                ];
+            }
+            if ($gp->isApproved()) {
+                return [
+                    'key' => 'authorized',
+                    'label' => 'Authorized',
+                    'badge_class' => 'bg-purple-50 text-purple-700 border-purple-200',
+                    'dot_class' => 'bg-purple-500 animate-pulse',
+                    'sublabel' => $gp->gate_pass_no ?: 'Menunggu Security',
+                ];
+            }
+            if ($gp->isSupervisorSigned()) {
+                return [
+                    'key' => 'supervisor',
+                    'label' => 'TTD Supervisor',
+                    'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200',
+                    'dot_class' => 'bg-blue-500',
+                    'sublabel' => $gp->gate_pass_no ?: 'Menunggu Manager',
+                ];
+            }
+
+            return [
+                'key' => 'draft_gp',
+                'label' => 'Draft GP',
+                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-300',
+                'dot_class' => 'bg-slate-500',
+                'sublabel' => $gp->gate_pass_no ?: 'Menunggu Supervisor',
+            ];
+        }
+
+        if ($this->status === 'submitted') {
+            return [
+                'key' => 'submitted',
+                'label' => 'Submitted',
+                'badge_class' => 'bg-teal-50 text-teal-700 border-teal-200',
+                'dot_class' => 'bg-teal-500',
+                'sublabel' => 'Belum ada Gate Pass',
+            ];
+        }
+
+        return [
+            'key' => 'draft',
+            'label' => 'Draft',
+            'badge_class' => 'bg-amber-50 text-amber-700 border-amber-200',
+            'dot_class' => 'bg-amber-500',
+            'sublabel' => 'Staging berjalan',
+        ];
+    }
+
+    /**
      * Commodity form resolver: menentukan formulir inspeksi fisik yang berlaku.
      * - Fiber  : container (jika pakai kontainer/export) atau truck_checklist (jika truk non-kontainer '0') + bale
      * - Sodium : sodium_container (jika pakai container/export) + sodium_picking

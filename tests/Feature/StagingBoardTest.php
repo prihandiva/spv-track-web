@@ -60,7 +60,7 @@ class StagingBoardTest extends TestCase
                 'shipment_no' => '803289999',
                 'plate_no' => 'B 9588 UIY',
                 'driver_name' => 'AHMAD',
-                'status_label' => 'STAGING SELESAI',
+                'status_label' => 'SUBMITTED',
             ]);
     }
 }

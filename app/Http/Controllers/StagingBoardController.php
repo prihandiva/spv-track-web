@@ -95,24 +95,24 @@ class StagingBoardController extends Controller
                 return ['SIAP KELUAR', 'ready'];
             }
             if ($gp->isApproved()) {
-                return ['MENUNGGU SECURITY', 'security'];
+                return ['AUTHORIZED', 'security'];
             }
             if ($gp->isSupervisorSigned()) {
-                return ['TTD MANAGER', 'manager'];
+                return ['TTD SUPERVISOR', 'supervisor'];
             }
 
-            return ['TTD SUPERVISOR', 'supervisor'];
+            return ['DRAFT GP', 'manager'];
         }
 
         if ($s->status === 'submitted') {
-            return ['STAGING SELESAI', 'submitted'];
+            return ['SUBMITTED', 'submitted'];
         }
 
         if ($uploadedCount > 0) {
             return ['PROSES STAGING', 'loading'];
         }
 
-        return ['ANTRIAN / DRAFT', 'waiting'];
+        return ['DRAFT', 'waiting'];
     }
 
     protected function buildSummary(array $rows): array

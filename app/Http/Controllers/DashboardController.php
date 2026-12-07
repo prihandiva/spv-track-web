@@ -98,6 +98,8 @@ class DashboardController extends Controller
             'lokal' => $allShipments->filter(fn ($s) => strtolower($s->jenis_pengiriman ?? '') === 'lokal')->count(),
             'fiber' => $allShipments->filter(fn ($s) => strtolower($s->jenis_produk ?? '') === 'fiber')->count(),
             'sodium' => $allShipments->filter(fn ($s) => strtolower($s->jenis_produk ?? '') === 'sodium')->count(),
+            'yarn' => $allShipments->filter(fn ($s) => strtolower($s->jenis_produk ?? '') === 'yarn')->count(),
+            'sliver' => $allShipments->filter(fn ($s) => strtolower($s->jenis_produk ?? '') === 'sliver')->count(),
         ];
 
         // 4. Shift & Location operational distribution
