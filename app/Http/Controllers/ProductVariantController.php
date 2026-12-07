@@ -301,6 +301,11 @@ class ProductVariantController extends Controller
             }
         }
 
-        return back()->with('success', "Import Varian Produk selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        $redirect = back()->with('success', "Import Varian Produk selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        if ($emptyNotice = $excel->buildEmptyColumnsPopupNotice($parsed['rows'])) {
+            $redirect->with('import_empty_notice', $emptyNotice);
+        }
+
+        return $redirect;
     }
 }

@@ -285,8 +285,13 @@ class KaryawanController extends Controller
             }
         }
 
-        return redirect()->route('karyawan.index')
+        $redirect = redirect()->route('karyawan.index')
             ->with('success', "Import Karyawan selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        if ($emptyNotice = $excel->buildEmptyColumnsPopupNotice($parsed['rows'])) {
+            $redirect->with('import_empty_notice', $emptyNotice);
+        }
+
+        return $redirect;
     }
 
     /**

@@ -82,7 +82,7 @@ class SettingsTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Pusat Pengaturan &amp; Master Data', false);
         $response->assertSee('Manajemen Pengguna');
-        $response->assertSee('Master 27 Titik SOP');
+        $response->assertSee('Master 29 Titik SOP');
     }
 
     public function test_users_page_lists_users(): void

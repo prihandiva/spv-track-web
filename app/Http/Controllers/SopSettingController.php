@@ -337,8 +337,13 @@ class SopSettingController extends Controller
             }
         }
 
-        return redirect()->route('settings.sop.index')
+        $redirect = redirect()->route('settings.sop.index')
             ->with('success', "Import Master SOP selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        if ($emptyNotice = $excel->buildEmptyColumnsPopupNotice($parsed['rows'])) {
+            $redirect->with('import_empty_notice', $emptyNotice);
+        }
+
+        return $redirect;
     }
 
     /**
@@ -361,6 +366,6 @@ class SopSettingController extends Controller
         }
 
         return redirect()->route('settings.sop.index')
-            ->with('success', 'Master Data 27 Titik SOP standar berhasil diselaraskan dan diperbarui ke database.');
+            ->with('success', 'Master Data 29 Titik SOP standar berhasil diselaraskan dan diperbarui ke database.');
     }
 }

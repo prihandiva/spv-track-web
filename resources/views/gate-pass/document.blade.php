@@ -512,8 +512,8 @@
                             <td style="text-align:right; font-size:7pt;">Date<br>Time</td>
                         </tr>
                     </table>
-                    @if(! empty($allStamps['authorized_by'] ?? $stampData))
-                        @include('gate-pass.partials.stamp-box', ['stampData' => ($allStamps['authorized_by'] ?? $stampData)])
+                    @if(! empty($allStamps['authorized_by']))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['authorized_by']])
                     @elseif($gatePass && $gatePass->isApproved() && $stampDataUri)
                         <div class="stamp-wrap">
                             <img src="{{ $stampDataUri }}" class="stamp-img" alt="QR Approval Stamp">

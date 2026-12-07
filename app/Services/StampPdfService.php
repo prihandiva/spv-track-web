@@ -230,6 +230,7 @@ class StampPdfService
             $photoItems->push([
                 'point_no' => $ev->sopPhotoPoint?->urutan,
                 'point_name' => $ev->sopPhotoPoint?->nama_titik ?? 'Bukti Loading',
+                'point_desc' => $ev->sopPhotoPoint?->deskripsi ?? null,
                 'is_extra' => (bool) $ev->is_tambahan,
                 'tipe_item' => 'foto',
                 'timestamp_wib' => $ev->captured_at

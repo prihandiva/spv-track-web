@@ -280,7 +280,12 @@ class CustomerController extends Controller
             }
         }
 
-        return redirect()->route('settings.customers.index')
+        $redirect = redirect()->route('settings.customers.index')
             ->with('success', "Import Customer selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        if ($emptyNotice = $excel->buildEmptyColumnsPopupNotice($parsed['rows'])) {
+            $redirect->with('import_empty_notice', $emptyNotice);
+        }
+
+        return $redirect;
     }
 }

@@ -393,9 +393,12 @@
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">Role & Tingkat Akses <span class="text-red-500">*</span></label>
                                     <select name="role" required
                                             class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
-                                        <option value="operator">Operator Lapangan (Field App Staging & Upload Foto)</option>
-                                        <option value="admin">Admin Warehouse (+ Download Laporan PDF/ZIP/Excel & Audit)</option>
-                                        <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP & Sistem)</option>
+                                        <option value="operator">Operator Lapangan (Field App Staging &amp; Upload Foto)</option>
+                                        <option value="admin">Admin Warehouse (+ Buat Draft Gate Pass &amp; Laporan)</option>
+                                        <option value="supervisor">Supervisor Warehouse (+ TTD Requested &amp; Issued by)</option>
+                                        <option value="manager">Manager (+ TTD Authorized by)</option>
+                                        <option value="security">Security (+ TTD Security Checked by)</option>
+                                        <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP &amp; Sistem)</option>
                                     </select>
                                 </div>
 
@@ -510,9 +513,12 @@
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">Role & Tingkat Akses <span class="text-red-500">*</span></label>
                                     <select name="role" x-model="editUser.role" required
                                             class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
-                                        <option value="operator">Operator Lapangan (Field App Staging & Upload Foto)</option>
-                                        <option value="admin">Admin Warehouse (+ Download Laporan PDF/ZIP/Excel & Audit)</option>
-                                        <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP & Sistem)</option>
+                                        <option value="operator">Operator Lapangan (Field App Staging &amp; Upload Foto)</option>
+                                        <option value="admin">Admin Warehouse (+ Buat Draft Gate Pass &amp; Laporan)</option>
+                                        <option value="supervisor">Supervisor Warehouse (+ TTD Requested &amp; Issued by)</option>
+                                        <option value="manager">Manager (+ TTD Authorized by)</option>
+                                        <option value="security">Security (+ TTD Security Checked by)</option>
+                                        <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP &amp; Sistem)</option>
                                     </select>
                                 </div>
 
@@ -608,7 +614,7 @@
             :templateUrl="route('settings.users.template')"
             :exportUrl="route('settings.users.export-excel')"
             :importUrl="route('settings.users.import-excel')"
-            notes="Kolom <strong>Role</strong>: <code>operator</code>, <code>admin</code>, atau <code>superadmin</code>. Untuk pengguna baru, <strong>Password</strong> minimal 6 karakter." />
+            notes="Kolom <strong>Role</strong>: <code>operator</code>, <code>admin</code>, <code>supervisor</code>, <code>manager</code>, <code>security</code>, atau <code>superadmin</code>. Untuk pengguna baru, <strong>Password</strong> minimal 6 karakter." />
 
     </div>
 

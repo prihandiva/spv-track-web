@@ -108,8 +108,11 @@ class MasterExcelService
         }
 
         $mappedRows = [];
-        foreach ($rawRows as $row) {
-            $assoc = [];
+        foreach ($rawRows as $rawIdx => $row) {
+            $assoc = [
+                '_row' => $rawIdx + 2, // Baris 1 adalah header
+                '_empty_columns' => [],
+            ];
             $hasAnyContent = false;
 
             foreach ($columnMap as $key => $label) {
@@ -119,6 +122,8 @@ class MasterExcelService
                 }
                 if ($val !== '') {
                     $hasAnyContent = true;
+                } else {
+                    $assoc['_empty_columns'][] = $label;
                 }
                 $assoc[$key] = $val;
             }
@@ -132,6 +137,34 @@ class MasterExcelService
             'rows' => $mappedRows,
             'missing_headers' => $missingHeaders,
             'total_raw_rows' => count($rawRows),
+        ];
+    }
+
+    /**
+     * Susun ringkasan pop-up notifikasi untuk baris Excel yang memiliki kolom kosong (diisi NULL/default).
+     */
+    public function buildEmptyColumnsPopupNotice(array $rows, array $skippedReasons = []): ?array
+    {
+        $items = [];
+        foreach ($rows as $row) {
+            $rowNo = $row['_row'] ?? null;
+            $emptyCols = $row['_empty_columns'] ?? [];
+            if ($rowNo && ! empty($emptyCols)) {
+                $items[] = [
+                    'row' => $rowNo,
+                    'columns' => $emptyCols,
+                    'note' => $skippedReasons[$rowNo] ?? 'Kolom kosong diisi NULL / nilai default.',
+                ];
+            }
+        }
+
+        if (empty($items)) {
+            return null;
+        }
+
+        return [
+            'total_rows' => count($items),
+            'items' => $items,
         ];
     }
 

@@ -87,8 +87,8 @@
                         {{ $totalSop }} Titik SOP
                     </span>
                 </div>
-                <h3 class="text-base font-bold text-gray-800">Master 27 Titik SOP</h3>
-                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Standar baku 27 titik foto/dokumen/video staging di database dan urutan kartu.</p>
+                <h3 class="text-base font-bold text-gray-800">Master 29 Titik SOP</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Standar baku 29 titik foto/dokumen/video staging di database dan urutan kartu.</p>
 
                 <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between text-gray-600">

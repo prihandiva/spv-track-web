@@ -1569,7 +1569,7 @@
                 </table>
             </div>
 
-            <div class="section-title">4. Bukti Foto Loading Evidence (27 Titik SOP Inspeksi)</div>
+            <div class="section-title">4. Bukti Foto Loading Evidence (29 Titik SOP Inspeksi)</div>
             <div style="padding: 30px; text-align: center; border: 1px dashed #cbd5e1; border-radius: 6px; color: #64748b; font-size: 10px; margin-top: 15px;">
                 Belum ada bukti foto SOP yang diunggah untuk shipment ini.
             </div>
@@ -1609,7 +1609,7 @@
                 </div>
 
                 @if($gIndex === 0)
-                    <div class="section-title">4. Bukti Foto Loading Evidence (27 Titik SOP Inspeksi)</div>
+                    <div class="section-title">4. Bukti Foto Loading Evidence (29 Titik SOP Inspeksi)</div>
                 @else
                     <div class="section-title">4. Bukti Foto Loading Evidence (Lanjutan Bagian {{ $gIndex + 1 }} dari {{ $totalGalleryPages }})</div>
                 @endif
@@ -1629,7 +1629,12 @@
                                                     <span style="background: rgba(255,255,255,0.25); padding: 1px 4px; border-radius: 2px; font-size: 7pt;">EKSTRA</span>
                                                 @endif
                                             </div>
-                                            <span>Titik {{ $item['point_no'] ? sprintf('%02d', $item['point_no']) : '-' }}: {{ $item['point_name'] }}</span>
+                                            <div>
+                                                <span>Titik {{ $item['point_no'] ? sprintf('%02d', $item['point_no']) : '-' }}: {{ $item['point_name'] }}</span>
+                                                @if(! empty($item['point_desc']) && strcasecmp(trim((string) $item['point_desc']), trim((string) $item['point_name'])) !== 0)
+                                                    <div style="font-size: 7pt; font-weight: 400; color: #475569; margin-top: 1px; line-height: 1.2;">{{ $item['point_desc'] }}</div>
+                                                @endif
+                                            </div>
                                         </div>
                                         <div class="photo-wrapper">
                                             <img src="{{ $item['image_src'] }}" class="photo-img" alt="{{ $item['point_name'] }}">
@@ -1824,8 +1829,8 @@
                 <tr>
                     <td>
                         <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Authorized by</td><td style="text-align: right; font-size: 6.8pt;">Date<br>Time</td></tr></table>
-                        @if(! empty($allStamps['authorized_by'] ?? $stampData))
-                            @include('gate-pass.partials.stamp-box', ['stampData' => ($allStamps['authorized_by'] ?? $stampData)])
+                        @if(! empty($allStamps['authorized_by']))
+                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['authorized_by']])
                         @elseif(! empty($gatePassStampDataUri))
                             <div style="margin-top: 2px;">
                                 <img src="{{ $gatePassStampDataUri }}" alt="QR Approval Stamp" style="max-width: 100%; height: 58px; width: auto; display: block;">

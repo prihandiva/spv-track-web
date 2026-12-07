@@ -194,7 +194,12 @@ class EmklController extends Controller
             }
         }
 
-        return redirect()->route('settings.emkl.index')
+        $redirect = redirect()->route('settings.emkl.index')
             ->with('success', "Import EMKL selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        if ($emptyNotice = $excel->buildEmptyColumnsPopupNotice($parsed['rows'])) {
+            $redirect->with('import_empty_notice', $emptyNotice);
+        }
+
+        return $redirect;
     }
 }

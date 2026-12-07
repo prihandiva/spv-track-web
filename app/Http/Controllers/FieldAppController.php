@@ -121,6 +121,115 @@ class FieldAppController extends Controller
         return view('field-app.create', compact('karyawans', 'history', 'externalWarehouses', 'emkls', 'customers', 'productVariantsByCommodity'));
     }
 
+    /**
+     * Auto-save real-time ke database (status: draft) saat operator mengisi form create/edit.
+     */
+    public function autosaveDraft(Request $request): JsonResponse
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return response()->json(['success' => false, 'message' => 'Unauthenticated'], 401);
+        }
+
+        $draftId = $request->input('draft_shipment_id');
+        $shipment = $draftId ? Shipment::find((int) $draftId) : null;
+
+        if ($shipment) {
+            if ($shipment->status !== 'draft' || ! $user->canEditShipment($shipment)) {
+                return response()->json(['success' => false, 'message' => 'Tidak berhak memperbarui draft ini.'], 403);
+            }
+        } else {
+            if (! $user->canCreateShipment()) {
+                return response()->json(['success' => false, 'message' => 'Tidak berhak membuat draft shipment.'], 403);
+            }
+
+            $meaningfulFields = [
+                $request->input('packing_list_no'),
+                $request->input('shipment_group'),
+                $request->input('shipment_no'),
+                $request->input('nomor_container_atau_plat'),
+                $request->input('plat_nomor'),
+                $request->input('nama_sopir'),
+                $request->input('nomor_seal'),
+                $request->input('agen_forwarding'),
+                $request->input('tujuan_pengiriman'),
+            ];
+            $hasAny = collect($meaningfulFields)->contains(fn ($v) => trim((string) $v) !== '');
+            if (! $hasAny) {
+                return response()->json(['success' => false, 'skipped' => true]);
+            }
+        }
+
+        $jenisProduk = strtolower(trim((string) ($request->input('jenis_produk') ?: ($shipment?->jenis_produk ?: 'fiber'))));
+        if ($jenisProduk === 'others' || $jenisProduk === '') {
+            $jenisProduk = 'fiber';
+        }
+        $jenisPengiriman = in_array($request->input('jenis_pengiriman'), ['export', 'lokal'], true)
+            ? $request->input('jenis_pengiriman')
+            : ($shipment?->jenis_pengiriman ?: 'export');
+        $cuaca = in_array($request->input('cuaca'), ['kering', 'mendung', 'hujan', 'gerimis'], true)
+            ? $request->input('cuaca')
+            : ($shipment?->cuaca ?: 'kering');
+        $waktu = in_array($request->input('waktu'), ['pagi', 'siang', 'sore', 'malam'], true)
+            ? $request->input('waktu')
+            : ($shipment?->waktu ?: Shipment::resolveShiftByTime());
+
+        $karyawanIds = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('karyawan_ids', [])))));
+
+        $payload = [
+            'jenis_produk' => $jenisProduk,
+            'jenis_pengiriman' => $jenisPengiriman,
+            'packing_list_no' => trim((string) $request->input('packing_list_no', '')) ?: null,
+            'shipment_group' => $jenisPengiriman === 'lokal' ? null : (trim((string) $request->input('shipment_group', '')) ?: null),
+            'shipment_no' => trim((string) $request->input('shipment_no', '')) ?: null,
+            'agen_forwarding' => FormatHelper::toUpper($request->input('agen_forwarding')) ?: null,
+            'tujuan_pengiriman' => FormatHelper::toUpper($request->input('tujuan_pengiriman')) ?: null,
+            'plat_nomor' => FormatHelper::formatPlatNomor($request->input('plat_nomor')) ?: null,
+            'nama_sopir' => FormatHelper::toUpper($request->input('nama_sopir')) ?: null,
+            'nomor_seal' => $jenisPengiriman === 'lokal' ? null : (FormatHelper::toUpper($request->input('nomor_seal')) ?: null),
+            'nomor_container_atau_plat' => FormatHelper::toUpper($request->input('nomor_container_atau_plat')) ?: '',
+            'cuaca' => $cuaca,
+            'waktu' => $waktu,
+            'tanggal_staging' => $request->input('tanggal_staging') ?: ($shipment?->tanggal_staging?->format('Y-m-d') ?: date('Y-m-d')),
+            'warehouse_type' => in_array($request->input('warehouse_type'), ['internal', 'external'], true) ? $request->input('warehouse_type') : 'internal',
+            'warehouse_lokasi' => trim((string) $request->input('warehouse_lokasi', '')) ?: ($shipment?->warehouse_lokasi ?: 'atas'),
+            'product_variant_id' => $request->filled('product_variant_id') ? (int) $request->input('product_variant_id') : null,
+        ];
+
+        if (! empty($karyawanIds)) {
+            $payload['karyawan_id'] = $karyawanIds[0];
+        }
+
+        if ($request->filled('waktu_kedatangan_container')) {
+            try {
+                $payload['waktu_kedatangan_container'] = Carbon::parse($request->input('waktu_kedatangan_container'))->toDateTimeString();
+            } catch (\Throwable) {
+            }
+        }
+
+        $this->applyVariantSnapshot($payload, $jenisProduk);
+
+        if ($shipment) {
+            $shipment->update($payload);
+        } else {
+            $payload['user_id'] = $user->id;
+            $payload['status'] = 'draft';
+            $shipment = Shipment::create($payload);
+        }
+
+        if (! empty($karyawanIds)) {
+            $shipment->karyawans()->sync($karyawanIds);
+        }
+
+        return response()->json([
+            'success' => true,
+            'shipment_id' => $shipment->id,
+            'saved_at' => now('Asia/Jakarta')->format('H:i:s').' WIB',
+            'update_url' => route('field-app.update', $shipment->id, false),
+            'edit_url' => route('field-app.edit', $shipment->id, false),
+        ]);
+    }
+
     // =========================================================================
     // NAMA FUNCTION : store
     // FUNGSI        : Memvalidasi & menyimpan data staging awal shipment (status: draft),

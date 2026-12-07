@@ -6,7 +6,7 @@
 
     $sopPointsJsData = $points->map(function ($p) use ($shipment) {
         $existing = $shipment->evidenceItems->firstWhere('sop_photo_point_id', $p->id);
-        $isVideo = ($p->tipe_item === 'video' || $p->urutan == 27 || stripos($p->nama_titik, 'video') !== false);
+        $isVideo = ($p->tipe_item === 'video' || stripos($p->nama_titik, 'video') !== false);
         return [
             'id' => (int) $p->id,
             'urutan' => (int) $p->urutan,
@@ -615,7 +615,7 @@
                 </div>
                 <div>
                     <h3 style="font-size: 12px; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.04em; margin: 0;">Unggah Evidence</h3>
-                    <p style="font-size: 10px; color: #64748b; margin: 1px 0 0;">Posting bukti foto &amp; video staging sesuai urutan 27 titik SOP</p>
+                    <p style="font-size: 10px; color: #64748b; margin: 1px 0 0;">Posting bukti foto &amp; video staging sesuai urutan {{ $points->count() }} titik SOP</p>
                 </div>
             </div>
             <span style="font-size: 10px; font-weight: 700; color: #285491; background: #eff4fc; border: 1px solid #bfcfe8; padding: 2px 8px; border-radius: 20px;">
@@ -630,7 +630,7 @@
         @foreach($points as $point)
         @php
             $existing = $shipment->evidenceItems->firstWhere('sop_photo_point_id', $point->id);
-            $isVideoPoint = ($point->tipe_item === 'video' || $point->urutan == 27 || stripos($point->nama_titik, 'video') !== false);
+            $isVideoPoint = ($point->tipe_item === 'video' || stripos($point->nama_titik, 'video') !== false);
             $isExistingVideo = $existing && ($existing->tipe_item === 'video' || preg_match('/\.(mp4|mov|webm|3gp|avi|m4v)$/i', $existing->file_path));
         @endphp
         <div style="display: flex; gap: 12px; align-items: flex-start; position: relative; z-index: 1;">
@@ -1455,7 +1455,7 @@
                 <div class="sop-cam-reel-container">
                     <div class="sop-cam-reel-header-hint">
                         <span><i class="ph-bold ph-hand-tap"></i> Ketuk kotak titik manapun (tidak harus berurutan)</span>
-                        <span id="sop-cam-counter-label" style="font-weight: 700; color: #38bdf8;">0/26 Wajib</span>
+                        <span id="sop-cam-counter-label" style="font-weight: 700; color: #38bdf8;">0/{{ $points->where('wajib', true)->count() }} Wajib</span>
                     </div>
 
                     <div class="sop-cam-reel-scroll" id="sop-cam-reel">

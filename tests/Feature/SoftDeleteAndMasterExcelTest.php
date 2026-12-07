@@ -334,4 +334,58 @@ class SoftDeleteAndMasterExcelTest extends TestCase
             'status' => 'aktif',
         ]);
     }
+
+    public function test_user_excel_import_supports_all_six_roles(): void
+    {
+        $userCsv = implode("\n", [
+            'Nama Warehouse,Username,Email,Password,Role,Posisi,Departemen,Nomor Karyawan',
+            'SUPERVISOR IMPORT,spv_imp,spv_imp@spvtrack.test,secret123,supervisor,Warehouse Supervisor,Logistics,SPV-101',
+            'MANAGER IMPORT,mgr_imp,mgr_imp@spvtrack.test,secret123,manager,Logistics Manager,Logistics,MGR-101',
+            'SECURITY IMPORT,sec_imp,sec_imp@spvtrack.test,secret123,security,Security Officer,GA,SEC-101',
+        ]);
+        $uFile = UploadedFile::fake()->createWithContent('users.csv', $userCsv);
+
+        $this->actingAs($this->superadmin)
+            ->post(route('settings.users.import-excel'), [
+                'file' => $uFile,
+                'update_existing' => '1',
+            ])
+            ->assertRedirect(route('settings.users.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseHas('users', ['email' => 'spv_imp@spvtrack.test', 'role' => 'supervisor', 'nomor_karyawan' => 'SPV-101']);
+        $this->assertDatabaseHas('users', ['email' => 'mgr_imp@spvtrack.test', 'role' => 'manager', 'nomor_karyawan' => 'MGR-101']);
+        $this->assertDatabaseHas('users', ['email' => 'sec_imp@spvtrack.test', 'role' => 'security', 'nomor_karyawan' => 'SEC-101']);
+    }
+
+    public function test_excel_import_with_empty_columns_stores_null_and_flashes_popup_notice(): void
+    {
+        $userCsv = implode("\n", [
+            'Nama Warehouse,Username,Email,Password,Role,Posisi,Departemen,Nomor Karyawan',
+            'USER TANPA JABATAN,user_null,user_null@spvtrack.test,secret123,operator,,,',
+        ]);
+        $uFile = UploadedFile::fake()->createWithContent('users_partial.csv', $userCsv);
+
+        $response = $this->actingAs($this->superadmin)
+            ->post(route('settings.users.import-excel'), [
+                'file' => $uFile,
+                'update_existing' => '1',
+            ]);
+
+        $response->assertRedirect(route('settings.users.index'))
+            ->assertSessionHas('success')
+            ->assertSessionHas('import_empty_notice');
+
+        $notice = session('import_empty_notice');
+        $this->assertEquals(1, $notice['total_rows']);
+        $this->assertEquals(2, $notice['items'][0]['row']);
+        $this->assertEquals(['Posisi', 'Departemen', 'Nomor Karyawan'], $notice['items'][0]['columns']);
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'user_null@spvtrack.test',
+            'posisi' => null,
+            'departemen' => null,
+            'nomor_karyawan' => null,
+        ]);
+    }
 }

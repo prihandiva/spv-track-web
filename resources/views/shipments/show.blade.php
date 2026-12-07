@@ -1007,7 +1007,7 @@
         @endif
     </div>
 
-    <!-- Section 3: Galeri Bukti Foto & Video SOP (27 Titik Inspeksi) -->
+    <!-- Section 3: Galeri Bukti Foto & Video SOP (29 Titik Inspeksi) -->
     @php
         $galleryItems = [];
         foreach ($points as $p) {
@@ -1197,7 +1197,7 @@
             <div>
                 <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2">
                     <i class="ph-fill ph-camera text-spv-blue text-base"></i>
-                    Galeri Loading Evidence (27 Titik SOP Inspeksi)
+                    Galeri Loading Evidence ({{ $allPoints->count() }} Titik SOP Inspeksi)
                 </h2>
                 <p class="text-xs text-gray-400 mt-0.5">Bukti foto & video dilengkapi stempel timestamp waktu nyata server (WIB) dan tersimpan secara permanen.</p>
             </div>

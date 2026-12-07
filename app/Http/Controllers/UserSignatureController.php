@@ -13,9 +13,13 @@ use InvalidArgumentException;
 
 class UserSignatureController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
         $user = auth()->user();
+        if ($user && $user->isSuperadmin()) {
+            return redirect()->route('settings.signatures.index');
+        }
+
         $signatures = $user->signatures()->get();
         $activeSignature = $signatures->first(fn ($s) => $s->is_active && $s->status === UserSignature::STATUS_APPROVED);
 
@@ -24,6 +28,10 @@ class UserSignatureController extends Controller
 
     public function storeDrawn(Request $request, UserSignatureService $service): RedirectResponse
     {
+        if (auth()->user()?->isSuperadmin()) {
+            return redirect()->route('settings.signatures.index')
+                ->with('error', 'Akun Superadmin tidak membuat tanda tangan transaksi dan hanya bertugas menyetujui TTD user.');
+        }
         $validated = $request->validate([
             'signature_data_uri' => ['required', 'string'],
         ], [
@@ -42,6 +50,10 @@ class UserSignatureController extends Controller
 
     public function storeUploaded(Request $request, UserSignatureService $service): RedirectResponse
     {
+        if (auth()->user()?->isSuperadmin()) {
+            return redirect()->route('settings.signatures.index')
+                ->with('error', 'Akun Superadmin tidak membuat tanda tangan transaksi dan hanya bertugas menyetujui TTD user.');
+        }
         $request->validate([
             'signature_file' => ['required', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
             'processed_data_uri' => ['nullable', 'string'],

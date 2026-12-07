@@ -3,11 +3,8 @@
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] flex items-center justify-between gap-4">
             <div>
                 <h1 class="text-lg sm:text-xl font-black text-gray-800">Persetujuan Tanda Tangan User</h1>
-                <p class="text-xs text-gray-500 mt-1">Hanya tanda tangan berstatus approved yang dapat digunakan untuk stempel Gate Pass.</p>
+                <p class="text-xs text-gray-500 mt-1">Hanya tanda tangan berstatus approved yang dapat digunakan untuk stempel Gate Pass oleh Supervisor, Manager, dan Security.</p>
             </div>
-            <a href="{{ route('signatures.index') }}" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-gray-700 text-xs font-bold">
-                Tanda Tangan Saya
-            </a>
         </div>
 
         <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)]">

@@ -42,7 +42,7 @@ class SignatureVerificationTest extends TestCase
             'username' => 'dadan',
             'email' => 'dadan@spvtrack.test',
             'password' => bcrypt('password'),
-            'role' => 'superadmin',
+            'role' => 'manager',
             'posisi' => 'Logistics & Warehouse Manager',
             'departemen' => 'Logistics & Warehouse',
             'nomor_karyawan' => 'SPV-MGR-001',
@@ -202,11 +202,19 @@ class SignatureVerificationTest extends TestCase
         $stamp = SignatureStamp::firstOrFail();
         $docV1 = StampDocument::where('stamp_id', $stamp->id)->where('version', 1)->firstOrFail();
 
-        $res1 = $this->actingAs($this->signer)->get(route('shipments.download-pdf', $shipment->id));
+        $superadmin = User::create([
+            'nama_warehouse' => 'SUPERADMIN',
+            'username' => 'sysadmin',
+            'email' => 'sysadmin@spvtrack.test',
+            'password' => bcrypt('password'),
+            'role' => 'superadmin',
+        ]);
+
+        $res1 = $this->actingAs($superadmin)->get(route('shipments.download-pdf', $shipment->id));
         $res1->assertStatus(200);
         $hash1 = hash_file('sha256', $res1->getFile()->getPathname());
 
-        $res2 = $this->actingAs($this->signer)->get(route('shipments.download-pdf', $shipment->id));
+        $res2 = $this->actingAs($superadmin)->get(route('shipments.download-pdf', $shipment->id));
         $res2->assertStatus(200);
         $hash2 = hash_file('sha256', $res2->getFile()->getPathname());
 

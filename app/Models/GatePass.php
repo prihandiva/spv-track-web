@@ -138,8 +138,7 @@ class GatePass extends Model
 
     public function signatureStamp(): ?SignatureStamp
     {
-        return $this->stampForRole(SignatureStamp::ROLE_AUTHORIZED_BY)
-            ?? $this->allStamps()->last();
+        return $this->stampForRole(SignatureStamp::ROLE_AUTHORIZED_BY);
     }
 
     public function isSupervisorSigned(): bool

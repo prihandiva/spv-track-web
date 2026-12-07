@@ -308,8 +308,8 @@ class GatePassController extends Controller
         $gatePass = $shipment->resolvedGatePass();
         $gatePassShipments = $gatePass ? $gatePass->allShipments() : collect([$shipment]);
         $defaults = $service->buildDefaultDataForShipments($gatePassShipments);
-        $stampData = $pdfService->buildStampViewData($gatePass?->signatureStamp());
         $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
+        $stampData = $allStamps['authorized_by'];
         $stampDataUri = $stampData ? null : $service->resolveStampDataUri($gatePass);
 
         return view('gate-pass.document', [
@@ -344,8 +344,8 @@ class GatePassController extends Controller
 
         $gatePassShipments = $gatePass->allShipments();
         $defaults = $service->buildDefaultDataForShipments($gatePassShipments);
-        $stampData = $pdfService->buildStampViewData($gatePass?->signatureStamp());
         $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
+        $stampData = $allStamps['authorized_by'];
         $stampDataUri = $stampData ? null : $service->resolveStampDataUri($gatePass);
 
         $fileCode = $gatePass?->gate_pass_no ?: ($shipment->packing_list_no ?: ('shipment-'.$shipment->id));

@@ -304,11 +304,14 @@
             waktu: {{ Js::from(old('waktu', $shipment->waktu ?? \App\Models\Shipment::resolveShiftByTime())) }},
             tanggalStaging: {{ Js::from(old('tanggal_staging', isset($shipment) && $shipment->tanggal_staging ? $shipment->tanggal_staging->format('Y-m-d') : date('Y-m-d'))) }},
 
-            // ── Google Form-Style Real-time Auto-Save (LocalStorage) ─
+            // ── Google Form-Style Real-time Auto-Save (Server DB + LocalStorage) ─
             isEditMode: {{ Js::from(isset($shipment)) }},
+            draftShipmentId: {{ Js::from(isset($shipment) ? $shipment->id : null) }},
+            isDraftStatus: {{ Js::from(!isset($shipment) || $shipment->status === 'draft') }},
             autoSaveStatus: 'idle', // 'idle' | 'saving' | 'saved'
             lastSavedText: '',
             hasRestoredDraft: false,
+            _serverSaveInFlight: false,
 
             formatPlatNomor(val) {
                 if (!val) return '';
@@ -332,19 +335,122 @@
                           .trim();
             },
 
+            _debounceTimer: null,
+            _serverTimer: null,
+
             init() {
                 if (this.platNomor) this.platNomor = this.formatPlatNomor(this.platNomor);
                 this.initDatePicker();
                 if (!this.isEditMode) {
                     this.loadDraftFromLocalStorage();
-                    // Debounce watcher untuk auto-save real-time setiap ada perubahan input
-                    let debounceTimer = null;
-                    this.$watch('$data', () => {
-                        clearTimeout(debounceTimer);
-                        debounceTimer = setTimeout(() => {
-                            this.saveDraftToLocalStorage();
-                        }, 400);
+                }
+                if (this.isDraftStatus) {
+                    const watchedProps = [
+                        'packingListNo', 'shipmentGroup', 'shipmentNo', 'nomorContainer',
+                        'platNomor', 'namaSopir', 'nomorSeal', 'agenForwarding', 'tujuanPengiriman',
+                        'productChoice', 'customProductText', 'productVariantId', 'jenisPengiriman',
+                        'cuaca', 'waktu', 'tanggalStaging', 'whType', 'whInternal',
+                        'whExternalSelect', 'whExternalCustom', 'selectedKaryawanIds', 'waktuKedatangan'
+                    ];
+                    watchedProps.forEach((prop) => {
+                        this.$watch(prop, () => this.scheduleAutosave());
                     });
+                }
+            },
+
+            scheduleAutosave() {
+                if (!this.isDraftStatus) return;
+
+                clearTimeout(this._debounceTimer);
+                this._debounceTimer = setTimeout(() => {
+                    if (!this.isEditMode) this.saveDraftToLocalStorage();
+                }, 400);
+
+                clearTimeout(this._serverTimer);
+                this._serverTimer = setTimeout(() => {
+                    this.autosaveDraftToServer();
+                }, 800);
+            },
+
+            async autosaveDraftToServer() {
+                if (!this.isDraftStatus || this._serverSaveInFlight) return;
+
+                const hasAny = this.nomorContainer || this.packingListNo || this.shipmentGroup || this.shipmentNo || this.platNomor || this.namaSopir || this.nomorSeal || this.agenForwarding || this.tujuanPengiriman;
+                if (!this.draftShipmentId && !hasAny) return;
+
+                this._serverSaveInFlight = true;
+                this.autoSaveStatus = 'saving';
+
+                try {
+                    const whLokasi = this.whType === 'internal'
+                        ? this.whInternal
+                        : (this.whExternalSelect === '__OTHER__' ? this.whExternalCustom : this.whExternalSelect);
+                    const produk = this.productChoice === 'others' ? this.customProductText : this.productChoice;
+
+                    const res = await fetch('{{ route('field-app.autosave', [], false) }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        },
+                        body: JSON.stringify({
+                            draft_shipment_id: this.draftShipmentId,
+                            jenis_produk: produk,
+                            jenis_pengiriman: this.jenisPengiriman,
+                            packing_list_no: this.packingListNo,
+                            shipment_group: this.shipmentGroup,
+                            shipment_no: this.shipmentNo,
+                            agen_forwarding: this.agenForwarding,
+                            tujuan_pengiriman: this.tujuanPengiriman,
+                            plat_nomor: this.platNomor,
+                            nama_sopir: this.namaSopir,
+                            nomor_seal: this.nomorSeal,
+                            nomor_container_atau_plat: this.nomorContainer,
+                            cuaca: this.cuaca,
+                            waktu: this.waktu,
+                            tanggal_staging: this.tanggalStaging,
+                            warehouse_type: this.whType,
+                            warehouse_lokasi: whLokasi,
+                            product_variant_id: this.productVariantId,
+                            karyawan_ids: this.selectedKaryawanIds,
+                            waktu_kedatangan_container: this.waktuKedatangan
+                        })
+                    });
+
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data.success && data.shipment_id) {
+                            this.draftShipmentId = data.shipment_id;
+                            const form = document.getElementById('stagingForm');
+                            if (form && data.update_url) {
+                                form.action = data.update_url;
+                                let methodInput = form.querySelector('input[name="_method"]');
+                                if (!methodInput) {
+                                    methodInput = document.createElement('input');
+                                    methodInput.type = 'hidden';
+                                    methodInput.name = '_method';
+                                    form.prepend(methodInput);
+                                }
+                                methodInput.value = 'PUT';
+                            }
+                            if (!this.isEditMode && data.edit_url && window.history && window.history.replaceState) {
+                                window.history.replaceState(null, '', data.edit_url);
+                            }
+                            this.lastSavedText = 'Tersimpan otomatis di Server (Draft #' + data.shipment_id + ' • ' + data.saved_at + ')';
+                            this.autoSaveStatus = 'saved';
+                            if (!this.isEditMode) this.saveDraftToLocalStorage();
+                        } else {
+                            this.autoSaveStatus = this.lastSavedText ? 'saved' : 'idle';
+                        }
+                    } else {
+                        this.autoSaveStatus = this.lastSavedText ? 'saved' : 'idle';
+                    }
+                } catch (e) {
+                    console.warn('Server auto-save error', e);
+                    this.autoSaveStatus = this.lastSavedText ? 'saved' : 'idle';
+                } finally {
+                    this._serverSaveInFlight = false;
                 }
             },
 
@@ -357,6 +463,7 @@
                 this.autoSaveStatus = 'saving';
                 try {
                     const draft = {
+                        draftShipmentId: this.draftShipmentId,
                         nomorContainer: this.nomorContainer,
                         shipmentGroup: this.shipmentGroup,
                         shipmentNo: this.shipmentNo,
@@ -404,6 +511,9 @@
                     const hasInput = draft.nomorContainer || draft.packingListNo || draft.shipmentGroup || draft.shipmentNo || draft.platNomor || draft.namaSopir;
                     if (!hasInput) return;
 
+                    if (draft.draftShipmentId) {
+                        this.draftShipmentId = draft.draftShipmentId;
+                    }
                     if (draft.nomorContainer) this.nomorContainer = draft.nomorContainer;
                     if (draft.shipmentGroup) this.shipmentGroup = draft.shipmentGroup;
                     if (draft.shipmentNo) this.shipmentNo = draft.shipmentNo;
@@ -1226,6 +1336,8 @@
 
     <form id="stagingForm" action="{{ isset($shipment) ? route('field-app.update', $shipment->id, false) : route('field-app.store', [], false) }}" method="POST" enctype="multipart/form-data"
           x-data="stagingFormData()"
+          @input="scheduleAutosave()"
+          @change="scheduleAutosave()"
           @submit="clearAutoSaveDraft()"
           style="display: flex; flex-direction: column; gap: 24px;">
         @csrf
@@ -1276,26 +1388,27 @@
             </div>
 
             <!-- Banner Notifikasi Saat Draf Berhasil Dipulihkan Dari Sesi Sebelumnya -->
-            <div x-cloak x-show="hasRestoredDraft" x-transition
-                 style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <div style="width: 32px; height: 32px; border-radius: 10px; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
-                        <i class="ph-bold ph-arrow-counter-clockwise" style="font-size: 18px;"></i>
+            <div x-cloak x-show="hasRestoredDraft" x-transition>
+                <div style="background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 14px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+                        <div style="width: 32px; height: 32px; border-radius: 10px; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(37,99,235,0.25);">
+                            <i class="ph-bold ph-arrow-counter-clockwise" style="font-size: 18px;"></i>
+                        </div>
+                        <div style="min-width: 0;">
+                            <p style="font-size: 12px; font-weight: 700; color: #1e40af; margin: 0;">
+                                Draf Formulir Sebelumnya Berhasil Dipulihkan!
+                            </p>
+                            <p style="font-size: 11px; color: #3b82f6; margin: 2px 0 0 0;">
+                                Data yang Anda ketik sebelum sesi tertutup/ter-logout telah otomatis dimuat kembali. Anda dapat langsung melanjutkan pengisian form.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <p style="font-size: 12px; font-weight: 700; color: #1e40af; margin: 0;">
-                            Draf Formulir Sebelumnya Berhasil Dipulihkan!
-                        </p>
-                        <p style="font-size: 11px; color: #3b82f6; margin: 2px 0 0 0;">
-                            Data yang Anda ketik sebelum sesi tertutup/ter-logout telah otomatis dimuat kembali. Anda dapat langsung melanjutkan pengisian form.
-                        </p>
-                    </div>
+                    <button type="button" @click="hasRestoredDraft = false"
+                            style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 4px; font-size: 18px; display: flex; align-items: center; flex-shrink: 0;"
+                            title="Tutup pemberitahuan">
+                        <i class="ph-bold ph-x"></i>
+                    </button>
                 </div>
-                <button type="button" @click="hasRestoredDraft = false"
-                        style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 4px; font-size: 18px; display: flex; align-items: center;"
-                        title="Tutup pemberitahuan">
-                    <i class="ph-bold ph-x"></i>
-                </button>
             </div>
         @endif
 

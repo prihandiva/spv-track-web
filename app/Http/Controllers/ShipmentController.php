@@ -695,8 +695,8 @@ class ShipmentController extends Controller
 
         $gatePass = $shipment->resolvedGatePass();
         $shipmentPhotos = $pdfService->collectReportPhotos($shipment, forPdf: false);
-        $stampData = $pdfService->buildStampViewData($gatePass?->signatureStamp());
         $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
+        $stampData = $allStamps['authorized_by'];
         $gatePassStampDataUri = $stampData ? null : $gatePassService->resolveStampDataUri($gatePass);
 
         return view('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri', 'stampData', 'allStamps') + ['isPdf' => false]);

@@ -118,8 +118,15 @@ class GatePassFlowTest extends TestCase
     public function test_draft_shipment_cannot_open_or_approve_gate_pass(): void
     {
         $shipment = $this->createSubmittedFiberShipment('draft');
+        $manager = User::create([
+            'nama_warehouse' => 'MANAGER DRAFT TEST',
+            'username' => 'mgr.draft',
+            'email' => 'mgr.draft@spvtrack.com',
+            'password' => bcrypt('password'),
+            'role' => 'manager',
+        ]);
 
-        $this->actingAs($this->superadmin);
+        $this->actingAs($manager);
         $this->get(route('gate-pass.show', $shipment->id))->assertRedirect(route('shipments.show', $shipment->id));
         $this->post(route('gate-pass.approve', $shipment->id), [
             'checklist_items' => ['spv_material'],
@@ -163,27 +170,37 @@ class GatePassFlowTest extends TestCase
         ])->assertRedirect(route('dashboard'))
             ->assertSessionHas('error');
 
-        // Superadmin (Manager) signs Gate Pass (needs active approved signature)
+        // Manager signs Gate Pass (needs active approved signature)
+        $manager = User::create([
+            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'username' => 'dadan.mgr',
+            'email' => 'dadan.mgr@spvtrack.com',
+            'password' => bcrypt('password'),
+            'role' => 'manager',
+            'posisi' => 'Logistics & Warehouse Manager',
+            'departemen' => 'Logistics & Warehouse',
+            'nomor_karyawan' => 'SPV-MGR-001',
+        ]);
         $img = imagecreatetruecolor(200, 80);
         ob_start();
         imagepng($img);
         $pngBytes = ob_get_clean();
         imagedestroy($img);
-        Storage::disk('local')->put('user-signatures/'.$this->superadmin->id.'/sig.png', $pngBytes);
+        Storage::disk('local')->put('user-signatures/'.$manager->id.'/sig.png', $pngBytes);
         UserSignature::create([
-            'user_id' => $this->superadmin->id,
-            'file_path' => 'user-signatures/'.$this->superadmin->id.'/sig.png',
+            'user_id' => $manager->id,
+            'file_path' => 'user-signatures/'.$manager->id.'/sig.png',
             'file_hash' => hash('sha256', $pngBytes),
             'source_type' => UserSignature::SOURCE_DRAWN,
             'status' => UserSignature::STATUS_APPROVED,
             'is_active' => true,
-            'uploaded_by' => $this->superadmin->id,
+            'uploaded_by' => $manager->id,
             'uploaded_at' => now('UTC'),
             'approved_by' => $this->superadmin->id,
             'approved_at' => now('UTC'),
         ]);
 
-        $this->actingAs($this->superadmin);
+        $this->actingAs($manager);
         $approveResponse = $this->post(route('gate-pass.approve', $shipment->id), [
             'checklist_items' => GatePass::DEFAULT_CHECKLIST,
             'to_recipient' => 'SOJITZ JAPAN',
@@ -219,7 +236,7 @@ class GatePassFlowTest extends TestCase
             ->assertSee('175324')
             ->assertSee('SJ803283240');
 
-        $pdfResponse = $this->get(route('gate-pass.pdf', $shipment->id));
+        $pdfResponse = $this->actingAs($this->superadmin)->get(route('gate-pass.pdf', $shipment->id));
         $pdfResponse->assertStatus(200);
         $this->assertStringStartsWith('%PDF', $pdfResponse->getContent());
     }

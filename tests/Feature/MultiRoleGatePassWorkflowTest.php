@@ -286,11 +286,18 @@ class MultiRoleGatePassWorkflowTest extends TestCase
             ->assertRedirect(route('dashboard'));
         $this->assertEquals(UserSignature::STATUS_PENDING, $pending->fresh()->status);
 
-        // Superadmin menyetujui TTD
+        // Superadmin menyetujui TTD & diarahkan langsung ke list approval (bukan Tanda Tangan Saya)
+        $this->actingAs($this->superadmin)
+            ->get(route('signatures.index'))
+            ->assertRedirect(route('settings.signatures.index'));
+
         $this->actingAs($this->superadmin)
             ->post(route('settings.signatures.approve', $pending->id))
             ->assertRedirect(route('settings.signatures.index'));
         $this->assertEquals(UserSignature::STATUS_APPROVED, $pending->fresh()->status);
         $this->assertTrue($pending->fresh()->is_active);
+        $this->assertFalse($this->superadmin->canSignGatePass());
+        $this->assertFalse($this->superadmin->canSignRequestedIssued());
+        $this->assertFalse($this->superadmin->canSignSecurity());
     }
 }

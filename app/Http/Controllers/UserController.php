@@ -240,7 +240,7 @@ class UserController extends Controller
         }
 
         $updateExisting = $request->boolean('update_existing', true);
-        $allowedRoles = ['operator', 'admin', 'superadmin'];
+        $allowedRoles = ['operator', 'admin', 'supervisor', 'manager', 'security', 'superadmin'];
         $created = 0;
         $updated = 0;
         $skipped = 0;
@@ -308,7 +308,12 @@ class UserController extends Controller
             }
         }
 
-        return redirect()->route('settings.users.index')
+        $redirect = redirect()->route('settings.users.index')
             ->with('success', "Import Pengguna selesai: {$created} baru, {$updated} diperbarui/dipulihkan, {$skipped} dilewati.");
+        if ($emptyNotice = $excel->buildEmptyColumnsPopupNotice($parsed['rows'])) {
+            $redirect->with('import_empty_notice', $emptyNotice);
+        }
+
+        return $redirect;
     }
 }

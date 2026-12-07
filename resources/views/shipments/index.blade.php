@@ -85,7 +85,7 @@
                     </div>
 
                     <h2 class="text-base sm:text-lg font-bold text-gray-800 leading-snug">Staging Sedang Berlangsung</h2>
-                    <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Armada aktif yang sedang dalam proses loading, inspeksi, dan upload bukti SOP 27 titik di warehouse.</p>
+                    <p class="text-xs text-gray-500 mt-0.5 leading-relaxed">Armada aktif yang sedang dalam proses loading, inspeksi, dan upload bukti SOP 29 titik di warehouse.</p>
                 </div>
 
                 <!-- Right Side Summary & Quick Controls -->

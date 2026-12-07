@@ -256,6 +256,14 @@
                 @endif
             </a>
 
+            <a href="{{ route('staging-board.index') }}"
+               @click="sidebarOpen = false"
+               class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('staging-board.*') ? 'active-glow' : 'inactive' }}"
+               style="{{ request()->routeIs('staging-board.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+                <i class="ph-fill ph-monitor-play nav-icon text-xl shrink-0"></i>
+                <span class="text-sm font-medium">Papan Staging (TV)</span>
+            </a>
+
             <!-- Petugas: HANYA SUPERADMIN -->
             @if(auth()->user()?->isSuperadmin())
             <a href="{{ route('karyawan.index') }}"
@@ -297,6 +305,15 @@
             @endif
             @endif
 
+            @if(auth()->user()?->isSuperadmin())
+            <a href="{{ route('settings.signatures.index') }}"
+               @click="sidebarOpen = false"
+               class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('settings.signatures.*') ? 'active-glow' : 'inactive' }}"
+               style="{{ request()->routeIs('settings.signatures.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+                <i class="ph-fill ph-check-square nav-icon text-xl shrink-0"></i>
+                <span class="text-sm font-medium">Persetujuan TTD User</span>
+            </a>
+            @else
             <a href="{{ route('signatures.index') }}"
                @click="sidebarOpen = false"
                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('signatures.*') ? 'active-glow' : 'inactive' }}"
@@ -304,6 +321,7 @@
                 <i class="ph-fill ph-pen-nib nav-icon text-xl shrink-0"></i>
                 <span class="text-sm font-medium">Tanda Tangan Saya</span>
             </a>
+            @endif
 
             <!-- Pengaturan: HANYA SUPERADMIN -->
             @if(auth()->user()?->isSuperadmin())

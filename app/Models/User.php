@@ -197,20 +197,20 @@ class User extends Authenticatable
 
     public function canSignRequestedIssued(): bool
     {
-        return in_array($this->role, ['superadmin', 'supervisor'], true);
+        return $this->isSupervisor();
     }
 
     /**
-     * Manager (or Superadmin) can authorize Gate Pass digitally (Authorized by).
+     * Only Manager can authorize Gate Pass digitally (Authorized by).
      */
     public function canSignGatePass(): bool
     {
-        return in_array($this->role, ['superadmin', 'manager'], true);
+        return $this->isManager();
     }
 
     public function canSignSecurity(): bool
     {
-        return in_array($this->role, ['superadmin', 'security'], true);
+        return $this->isSecurity();
     }
 
     public function canApproveUserSignatures(): bool

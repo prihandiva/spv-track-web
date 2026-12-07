@@ -17,6 +17,7 @@ use App\Http\Controllers\ShipmentController;
 use App\Http\Controllers\SodiumInspectionController;
 use App\Http\Controllers\TruckChecklistController;
 use App\Http\Controllers\SopSettingController;
+use App\Http\Controllers\StagingBoardController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserSignatureController;
@@ -61,6 +62,8 @@ Route::middleware('auth')->group(function () {
 
     // 2. Monitoring Shipments (Viewable by all roles)
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+    Route::get('/staging-board', [StagingBoardController::class, 'index'])->name('staging-board.index');
+    Route::get('/staging-board/data', [StagingBoardController::class, 'data'])->name('staging-board.data');
 
     // 3. Downloads & Laporan (Admin, Supervisor, Manager, Superadmin)
     Route::middleware('role:admin,supervisor,manager,superadmin')->group(function () {
@@ -94,11 +97,11 @@ Route::middleware('auth')->group(function () {
             ->whereNumber('shipment');
     });
 
-    // Gate Pass Approval & QR Signing (Manager / Superadmin - backward compatible endpoint)
+    // Gate Pass Approval & QR Signing (Manager - backward compatible endpoint)
     Route::post('/shipments/{shipment}/gate-pass/approve', [GatePassController::class, 'approve'])
         ->name('gate-pass.approve')
         ->whereNumber('shipment')
-        ->middleware('role:manager,superadmin');
+        ->middleware('role:manager');
     Route::post('/shipments/{shipment}/gate-pass/revoke', [VerificationController::class, 'revoke'])
         ->name('gate-pass.revoke')
         ->whereNumber('shipment')
@@ -124,6 +127,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/field-app/create', [FieldAppController::class, 'create'])->name('field-app.create');
         Route::post('/field-app', [FieldAppController::class, 'store'])->name('field-app.store');
     });
+    Route::post('/field-app/autosave-draft', [FieldAppController::class, 'autosaveDraft'])->name('field-app.autosave');
 
     // Edit & Update Shipment (Operator untuk draft; Admin & Superadmin untuk submitted & draft)
     Route::get('/field-app/{shipment}/edit', [FieldAppController::class, 'edit'])->name('field-app.edit');
