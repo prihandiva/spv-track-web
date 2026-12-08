@@ -2,8 +2,15 @@ node_modules
 vendor
 .git
 .env
+.env.production
 .phpunit.result.cache
 storage/logs/*.log
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
+storage/app/private/*
+storage/app/pdf_cache/*
+storage/app/tmp_excel/*
+cloudflared.exe
+tunnel.log
+data-spv

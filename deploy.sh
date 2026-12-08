@@ -134,7 +134,14 @@ fi
 
 log "Running Laravel migrations once..."
 dc run --rm --no-deps app php artisan migrate --force
-dc run --rm --no-deps app php artisan db:seed 
+
+if [[ "${RUN_SEED:-0}" == "1" ]]; then
+  log "Running database seeders (RUN_SEED=1)..."
+  dc run --rm --no-deps app php artisan db:seed --force
+fi
+
+log "Caching Laravel config, routes, and views..."
+dc run --rm --no-deps app php artisan optimize
 
 
 log "Starting Laravel app, queue worker, and Nginx..."

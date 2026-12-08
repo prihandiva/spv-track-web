@@ -89,6 +89,10 @@ COPY --from=frontend /app/public/build ./public/build
 RUN set -eux; \
     mkdir -p \
         storage/app/public \
+        storage/app/private/user-signatures \
+        storage/app/private/stamps \
+        storage/app/private/stamp-documents \
+        storage/app/tmp_excel \
         storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \
@@ -123,10 +127,11 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
         > "$PHP_INI_DIR/conf.d/opcache-production.ini"
 
 
-# Update php upload limit and post max size to 100M
+# Update php upload limit, post max size, and memory limit (for DomPDF & 50MB PDF verify)
 RUN printf '%s\n' \
-        'post_max_size=32M' \
-        'upload_max_filesize=32M' \
+        'post_max_size=64M' \
+        'upload_max_filesize=64M' \
+        'memory_limit=512M' \
         > "$PHP_INI_DIR/conf.d/uploads.ini"
 
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
