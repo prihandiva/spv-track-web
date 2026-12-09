@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class SystemSetting extends Model
@@ -53,13 +52,5 @@ class SystemSetting extends Model
                 'label' => ucwords(str_replace('_', ' ', $key)),
             ]);
         }
-    }
-
-    /**
-     * Get settings grouped by section.
-     */
-    public static function getGrouped(): Collection
-    {
-        return static::all()->groupBy('group');
     }
 }

@@ -58,14 +58,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the role model associated with this user.
-     */
-    public function roleModel()
-    {
-        return $this->belongsTo(Role::class, 'role', 'name');
-    }
-
-    /**
      * Get human-readable role name.
      */
     public function getRoleDisplayNameAttribute(): string
@@ -121,14 +113,6 @@ class User extends Authenticatable
     }
 
     /**
-     * Only Superadmin can access Settings (Role, Users, Master SOP, Parameter).
-     */
-    public function canAccessSettings(): bool
-    {
-        return $this->role === 'superadmin';
-    }
-
-    /**
      * Superadmin & Admin can download reports (PDF, Excel, ZIP).
      */
     public function canDownloadReports(): bool
@@ -163,7 +147,7 @@ class User extends Authenticatable
     // =========================================================================
     public function canViewShipment(?Shipment $shipment = null): bool
     {
-        if ($this->isSuperadmin() || $this->isAdmin()) {
+        if ($this->isSuperadmin() || $this->isAdmin() || $this->isSupervisor() || $this->isManager()) {
             return true;
         }
 
@@ -172,14 +156,6 @@ class User extends Authenticatable
         }
 
         return false;
-    }
-
-    /**
-     * Only Superadmin has permission to permanently delete shipments.
-     */
-    public function canDeleteShipment(): bool
-    {
-        return $this->isSuperadmin();
     }
 
     /**
@@ -211,11 +187,6 @@ class User extends Authenticatable
     public function canSignSecurity(): bool
     {
         return $this->isSecurity();
-    }
-
-    public function canApproveUserSignatures(): bool
-    {
-        return $this->isSuperadmin();
     }
 
     /**

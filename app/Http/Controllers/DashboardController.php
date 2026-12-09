@@ -157,7 +157,7 @@ class DashboardController extends Controller
         }
 
         // 6. Recent Shipments for table
-        $recentShipments = Shipment::with(['karyawan', 'karyawans', 'user'])
+        $recentShipments = Shipment::with(['karyawan', 'karyawans', 'user', 'gatePass', 'gatePasses'])
             ->latest()
             ->take(6)
             ->get();

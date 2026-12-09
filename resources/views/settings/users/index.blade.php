@@ -45,13 +45,13 @@
         <!-- Navigation Tabs -->
         @include('settings.tabs', ['active' => 'users'])
 
-        <!-- Metric Stat Cards (Clickable Filter) -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+        <!-- Metric Stat Cards (Clickable Filter - Total + 6 Roles) -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-5">
             <x-stat-card
                 label="Total Pengguna"
                 :value="$totalUsers"
                 icon="ph-fill ph-users"
-                theme="blue"
+                theme="slate"
                 :href="route('settings.users.index', array_filter(['search' => request('search')]))"
                 :active="empty($showingTrashed) && !request('role')" />
 
@@ -67,9 +67,33 @@
                 label="Admin"
                 :value="$totalAdmin"
                 icon="ph-fill ph-shield-check"
-                theme="teal"
+                theme="blue"
                 :href="route('settings.users.index', array_filter(['role' => 'admin', 'search' => request('search')]))"
                 :active="empty($showingTrashed) && request('role') === 'admin'" />
+
+            <x-stat-card
+                label="Supervisor"
+                :value="$totalSupervisor"
+                icon="ph-fill ph-user-check"
+                theme="teal"
+                :href="route('settings.users.index', array_filter(['role' => 'supervisor', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'supervisor'" />
+
+            <x-stat-card
+                label="Manager"
+                :value="$totalManager"
+                icon="ph-fill ph-seal-check"
+                theme="amber"
+                :href="route('settings.users.index', array_filter(['role' => 'manager', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'manager'" />
+
+            <x-stat-card
+                label="Security"
+                :value="$totalSecurity"
+                icon="ph-fill ph-shield"
+                theme="rose"
+                :href="route('settings.users.index', array_filter(['role' => 'security', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'security'" />
 
             <x-stat-card
                 label="Operator"
@@ -84,32 +108,44 @@
         <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 overflow-hidden">
 
             <!-- Toolbar & Filter -->
-            <form method="GET" action="{{ route('settings.users.index') }}" class="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4" style="border-bottom: 1px solid #f0f4f9;">
-                <div class="relative w-full md:w-80">
+            <form method="GET" action="{{ route('settings.users.index') }}" class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4" style="border-bottom: 1px solid #f0f4f9;">
+                <div class="relative w-full lg:w-72 shrink-0">
                     <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
                     <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama warehouse atau email..."
                            class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                 </div>
 
-                <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                     <a href="{{ route('settings.users.index', array_filter(['search' => request('search')])) }}"
-                       class="text-[11px] font-bold px-4 py-2 rounded-full whitespace-nowrap {{ !request('role') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
+                       class="text-[11px] font-bold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && !request('role') ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-500 border border-gray-200 hover:bg-gray-50' }}">
                         Semua ({{ $totalUsers }})
                     </a>
                     <a href="{{ route('settings.users.index', array_filter(['role' => 'superadmin', 'search' => request('search')])) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ request('role') === 'superadmin' ? 'bg-purple-600 text-white shadow-sm' : 'text-purple-700 border border-purple-200 hover:bg-purple-50' }}">
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'superadmin' ? 'bg-purple-600 text-white shadow-sm' : 'text-purple-700 border border-purple-200 hover:bg-purple-50' }}">
                         Superadmin ({{ $totalSuperadmin }})
                     </a>
                     <a href="{{ route('settings.users.index', array_filter(['role' => 'admin', 'search' => request('search')])) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ request('role') === 'admin' ? 'bg-spv-blue text-white shadow-sm' : 'text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'admin' ? 'bg-spv-blue text-white shadow-sm' : 'text-blue-700 border border-blue-200 hover:bg-blue-50' }}">
                         Admin ({{ $totalAdmin }})
                     </a>
+                    <a href="{{ route('settings.users.index', array_filter(['role' => 'supervisor', 'search' => request('search')])) }}"
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'supervisor' ? 'bg-teal-700 text-white shadow-sm' : 'text-teal-700 border border-teal-200 hover:bg-teal-50' }}">
+                        Supervisor ({{ $totalSupervisor }})
+                    </a>
+                    <a href="{{ route('settings.users.index', array_filter(['role' => 'manager', 'search' => request('search')])) }}"
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'manager' ? 'bg-amber-600 text-white shadow-sm' : 'text-amber-700 border border-amber-200 hover:bg-amber-50' }}">
+                        Manager ({{ $totalManager }})
+                    </a>
+                    <a href="{{ route('settings.users.index', array_filter(['role' => 'security', 'search' => request('search')])) }}"
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'security' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-700 border border-rose-200 hover:bg-rose-50' }}">
+                        Security ({{ $totalSecurity }})
+                    </a>
                     <a href="{{ route('settings.users.index', array_filter(['role' => 'operator', 'search' => request('search')])) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'operator' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'operator' ? 'bg-emerald-600 text-white shadow-sm' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
                         Operator ({{ $totalOperator }})
                     </a>
                     <a href="{{ route('settings.users.index', ['trashed' => 1, 'search' => request('search')]) }}"
-                       class="text-[11px] font-semibold px-4 py-2 rounded-full whitespace-nowrap {{ !empty($showingTrashed) ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ !empty($showingTrashed) ? 'bg-slate-700 text-white shadow-sm' : 'text-slate-600 border border-slate-200 hover:bg-slate-50' }}">
                         Arsip ({{ $totalTerhapus ?? 0 }})
                     </a>
                 </div>

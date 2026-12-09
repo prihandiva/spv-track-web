@@ -92,10 +92,10 @@ class StagingBoardController extends Controller
     {
         if ($gp) {
             if ($gp->isSecurityChecked()) {
-                return ['SIAP KELUAR', 'ready'];
+                return ['TTD SECURITY', 'ready'];
             }
             if ($gp->isApproved()) {
-                return ['AUTHORIZED', 'security'];
+                return ['TTD MANAGER', 'security'];
             }
             if ($gp->isSupervisorSigned()) {
                 return ['TTD SUPERVISOR', 'supervisor'];

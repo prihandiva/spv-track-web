@@ -10,10 +10,8 @@
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Local Fonts (Inter & JetBrains Mono, Offline) -->
+    <link rel="stylesheet" href="{{ asset('vendor/fonts/fonts.css') }}">
 
     <!-- Tailwind CSS (Offline Local Bundle + CDN Fallback) -->
     <script src="{{ asset('vendor/tailwind.min.js') }}"></script>
@@ -34,7 +32,8 @@
                         'spv-dark-teal': '#0d5950',
                     },
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        sans: ['"Inter Variable"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
                     }
                 }
             }

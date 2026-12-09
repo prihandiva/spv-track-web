@@ -89,6 +89,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/shipments/{shipment}/gate-pass', [GatePassController::class, 'show'])->name('gate-pass.show')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/preview', [GatePassController::class, 'preview'])->name('gate-pass.preview')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/pdf', [GatePassController::class, 'downloadPdf'])->name('gate-pass.pdf')->whereNumber('shipment');
+        Route::get('/shipments/{shipment}/gate-pass/versions/{version}', [GatePassController::class, 'previewVersion'])
+            ->name('gate-pass.version-preview')
+            ->whereNumber(['shipment', 'version']);
+        Route::get('/shipments/{shipment}/gate-pass/versions/{version}/stream', [GatePassController::class, 'streamVersion'])
+            ->name('gate-pass.version-stream')
+            ->whereNumber(['shipment', 'version']);
         Route::post('/gate-pass/{gatePass}/sign/{roleSlot}', [GatePassController::class, 'signStage'])
             ->name('gate-pass.sign-stage')
             ->whereNumber('gatePass');

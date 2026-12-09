@@ -40,7 +40,7 @@
                     </div>
 
                     <p class="text-xs lg:text-sm mt-3 leading-relaxed text-blue-100/80 max-w-2xl">
-                        Selamat datang pada sistem <strong class="text-white">{{ $appName ?? 'SPV-Track' }}</strong>. Pantau capaian KPI staging logistik, kepatuhan 27 titik foto SOP, serta status armada kontainer & truk harian, bulanan, kuartalan, hingga tahunan.
+                        Selamat datang pada sistem <strong class="text-white">{{ $appName ?? 'SPV-Track' }}</strong>. Pantau capaian KPI staging logistik, kepatuhan inspeksi &amp; dokumentasi SOP, serta proses otorisasi Gate Pass armada secara real-time.
                     </p>
 
                     <!-- Quick Action Buttons -->
@@ -48,17 +48,18 @@
                         @if(auth()->user()?->canCreateShipment())
                         <a href="{{ route('field-app.create') }}" target="_blank"
                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-900/30 transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
-                            <i class="ph-bold ph-device-mobile-camera text-base"></i>
-                            <span>Buka Field App Mobile</span>
+                            <i class="ph-bold ph-plus-circle text-base"></i>
+                            <span>Buat Staging Baru</span>
                             <i class="ph-bold ph-arrow-up-right text-xs opacity-75"></i>
                         </a>
-                        @else
-                        <button type="button" disabled
-                                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/10 text-white/50 border border-white/10 cursor-not-allowed opacity-60 w-full sm:w-auto select-none"
-                                title="Hanya akun Operator & Superadmin yang dapat membuat shipment baru.">
-                            <i class="ph-bold ph-lock-key text-base text-amber-300"></i>
-                            <span>Buka Field App (Khusus Operator)</span>
-                        </button>
+                        @endif
+
+                        @if(auth()->user()?->canAccessGatePass())
+                        <a href="{{ route('gate-pass.index') }}"
+                           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-sm transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
+                            <i class="ph-bold ph-seal-check text-base text-emerald-300"></i>
+                            <span>Gate Pass &amp; TTD</span>
+                        </a>
                         @endif
 
                         <a href="{{ route('shipments.index') }}"
@@ -67,11 +68,13 @@
                             <span>Kelola Semua Shipment</span>
                         </a>
 
+                        @if(auth()->user()?->canDownloadReports())
                         <a href="{{ route('shipments.batch-zip-preview') }}"
                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
                             <i class="ph-bold ph-file-zip text-base"></i>
                             <span>Unduh Batch ZIP Foto</span>
                         </a>
+                        @endif
                     </div>
                 </div>
 
@@ -868,50 +871,62 @@
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="px-3 py-2.5">
-                                        @if($s->status === 'submitted')
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>Submitted
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Draft
-                                            </span>
+                                    @php $opStatus = $s->operationalStatusInfo(); @endphp
+                                    <td class="px-3 py-2.5 whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $opStatus['badge_class'] }}">
+                                            <span class="w-1.5 h-1.5 rounded-full {{ $opStatus['dot_class'] }}"></span>
+                                            {{ $opStatus['label'] }}
+                                        </span>
+                                        @if(!empty($opStatus['sublabel']))
+                                            <p class="text-[10px] text-gray-400 mt-0.5 leading-tight">{{ $opStatus['sublabel'] }}</p>
                                         @endif
                                     </td>
 
                                     <!-- Aksi -->
                                     <td class="px-3.5 py-2.5 text-right">
                                         <div class="flex items-center justify-end gap-1">
-                                            <a href="{{ route('shipments.show', $s->id) }}"
-                                                title="Lihat Detail Shipment"
-                                                class="p-1.5 rounded-lg text-gray-400 hover:text-spv-blue hover:bg-blue-50 transition-colors">
-                                                <i class="ph-bold ph-eye text-base"></i>
-                                            </a>
-
-                                            @if($s->status === 'draft')
-                                                @if($canEdit)
-                                                    <a href="{{ route('field-app.edit', $s->id) }}"
-                                                       title="Lanjutkan Pengisian Draft Staging (Sebelum Ambil Foto)"
-                                                       class="p-1.5 rounded-lg text-amber-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
-                                                        <i class="ph-bold ph-pencil-simple-line text-base"></i>
-                                                    </a>
-                                                @endif
+                                            @if(auth()->user()?->isSecurity())
+                                                <button type="button" disabled
+                                                    title="Tidak mendapat akses (khusus departemen Warehouse)"
+                                                    class="p-1.5 rounded-lg text-gray-300 cursor-not-allowed opacity-50">
+                                                    <i class="ph-bold ph-eye text-base"></i>
+                                                </button>
+                                                <button type="button" disabled
+                                                    title="Tidak mendapat akses (khusus departemen Warehouse)"
+                                                    class="p-1.5 rounded-lg text-gray-300 cursor-not-allowed opacity-50">
+                                                    <i class="ph-bold ph-file-pdf text-base"></i>
+                                                </button>
                                             @else
-                                                @if($canEdit)
-                                                    <a href="{{ route('field-app.edit', $s->id) }}"
-                                                       title="Edit Dokumen Shipment"
-                                                       class="p-1.5 rounded-lg text-gray-400 hover:text-spv-blue hover:bg-blue-50 transition-colors">
-                                                        <i class="ph-bold ph-pencil-simple text-base"></i>
-                                                    </a>
-                                                @endif
-                                            @endif
+                                                <a href="{{ route('shipments.show', $s->id) }}"
+                                                    title="Lihat Detail Shipment"
+                                                    class="p-1.5 rounded-lg text-gray-400 hover:text-spv-blue hover:bg-blue-50 transition-colors">
+                                                    <i class="ph-bold ph-eye text-base"></i>
+                                                </a>
 
-                                            <a href="{{ route('shipments.download-pdf', $s->id) }}"
-                                                title="Download PDF Laporan"
-                                                class="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors">
-                                                <i class="ph-bold ph-file-pdf text-base"></i>
-                                            </a>
+                                                @if($s->status === 'draft')
+                                                    @if($canEdit)
+                                                        <a href="{{ route('field-app.edit', $s->id) }}"
+                                                           title="Lanjutkan Pengisian Draft Staging (Sebelum Ambil Foto)"
+                                                           class="p-1.5 rounded-lg text-amber-500 hover:text-amber-600 hover:bg-amber-50 transition-colors">
+                                                            <i class="ph-bold ph-pencil-simple-line text-base"></i>
+                                                        </a>
+                                                    @endif
+                                                @else
+                                                    @if($canEdit)
+                                                        <a href="{{ route('field-app.edit', $s->id) }}"
+                                                           title="Edit Dokumen Shipment"
+                                                           class="p-1.5 rounded-lg text-gray-400 hover:text-spv-blue hover:bg-blue-50 transition-colors">
+                                                            <i class="ph-bold ph-pencil-simple text-base"></i>
+                                                        </a>
+                                                    @endif
+                                                @endif
+
+                                                <a href="{{ route('shipments.download-pdf', $s->id) }}"
+                                                    title="Download PDF Laporan"
+                                                    class="p-1.5 rounded-lg text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors">
+                                                    <i class="ph-bold ph-file-pdf text-base"></i>
+                                                </a>
+                                            @endif
                                         </div>
                                     </td>
                                 </tr>

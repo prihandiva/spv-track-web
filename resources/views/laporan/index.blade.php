@@ -73,7 +73,7 @@
 
                     <!-- Unduh Batch PDF -->
                     <a href="{{ route('laporan.download-rekap-pdf', request()->query()) }}"
-                       class="inline-flex items-center justify-center gap-1.5 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all whitespace-nowrap flex-1 sm:flex-none">
+                       class="inline-flex items-center justify-center gap-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all whitespace-nowrap flex-1 sm:flex-none">
                         <i class="ph-bold ph-file-pdf text-base"></i>
                         <span>PDF</span>
                     </a>

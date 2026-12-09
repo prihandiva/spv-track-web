@@ -67,6 +67,12 @@ class ShipmentController extends Controller
 
     public function show(Shipment $shipment)
     {
+        $user = auth()->user();
+        if ($user && ! $user->canViewShipment($shipment)) {
+            return redirect()->route('gate-pass.index')
+                ->with('error', 'Akses ditolak: Detail form & foto warehouse hanya dapat diakses oleh departemen Warehouse.');
+        }
+
         $this->loadDetailRelations($shipment, includeActivities: true);
         $points = SopPhotoPoint::orderBy('urutan')->get();
 
@@ -722,15 +728,22 @@ class ShipmentController extends Controller
         $pdfBase = $packingList !== '' ? $packingList : ($shipment->shipment_no ?: ('shipment-'.$shipment->id));
         $safePdfName = preg_replace('/[^A-Za-z0-9_\-]/', '_', $pdfBase).'_Report.pdf';
 
-        // Jika sudah memiliki snapshot SignatureStamp, layani file PDF tersimpan (TIDAK render ulang)
+        // Jika sudah memiliki snapshot SignatureStamp, layani file PDF tersimpan;
+        // jika template PDF diperbarui setelah versi terakhir terbit, otomatis terbitkan versi baru.
         $stamp = $gatePass?->signatureStamp();
         if ($stamp) {
             $disk = (string) config('signature.storage_disk', 'local');
             $latestDoc = $stamp->latestDocument;
+            $templateMtime = max(
+                (int) @filemtime(resource_path('views/shipments/pdf.blade.php')),
+                (int) @filemtime(resource_path('views/gate-pass/partials/stamp-box.blade.php'))
+            );
+            $templateUpdated = $latestDoc && $latestDoc->generated_at
+                && $templateMtime > $latestDoc->generated_at->timestamp;
 
-            if (! $latestDoc || ! Storage::disk($disk)->exists($latestDoc->file_path)) {
+            if (! $latestDoc || ! Storage::disk($disk)->exists($latestDoc->file_path) || $templateUpdated) {
                 $latestDoc = $pdfService->publishVersion($stamp, $shipment, auth()->user());
-                $shipment->gatePass->update(['pdf_status' => 'published', 'pdf_error' => null]);
+                $gatePass?->update(['pdf_status' => 'published', 'pdf_error' => null]);
             }
 
             return response()->download(Storage::disk($disk)->path($latestDoc->file_path), $safePdfName, [

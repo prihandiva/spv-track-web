@@ -54,15 +54,26 @@
 
         @include('settings.tabs', ['active' => 'product-variants'])
 
-        <!-- Commodity Tabs -->
-        <div class="flex flex-wrap items-center gap-2 mb-5">
-            @foreach(['fiber' => 'Fiber', 'sodium' => 'Sodium', 'yarn' => 'Yarn', 'sliver' => 'Sliver'] as $cKey => $cLabel)
+        <!-- Commodity Stat Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            @foreach(['fiber' => ['label' => 'Fiber', 'icon' => 'ph-fill ph-stack'], 'sodium' => ['label' => 'Sodium', 'icon' => 'ph-fill ph-flask'], 'yarn' => ['label' => 'Yarn', 'icon' => 'ph-fill ph-yarn'], 'sliver' => ['label' => 'Sliver', 'icon' => 'ph-fill ph-package']] as $cKey => $cMeta)
+                @php $isActiveCommodity = $commodity === $cKey; @endphp
                 <a href="{{ route('settings.product-variants.index', ['commodity' => $cKey]) }}"
-                   class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold border transition-all {{ $commodity === $cKey ? 'bg-spv-blue text-white border-spv-blue shadow-sm' : 'bg-white text-gray-600 border-gray-200 hover:border-spv-blue hover:text-spv-blue' }}">
-                    <span>{{ $cLabel }}</span>
-                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold {{ $commodity === $cKey ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-700' }}">
-                        {{ $countsByCommodity[$cKey] ?? 0 }}
-                    </span>
+                   class="group rounded-2xl border p-4 transition-all duration-200 flex items-center justify-between gap-3 {{ $isActiveCommodity ? 'border-spv-blue ring-2 ring-spv-blue/20 bg-blue-50/25 shadow-sm' : 'bg-white border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:-translate-y-0.5 hover:shadow-md hover:border-blue-200' }}">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider truncate">{{ $cMeta['label'] }}</p>
+                            @if($isActiveCommodity)
+                                <span class="w-1.5 h-1.5 rounded-full bg-spv-blue shrink-0"></span>
+                            @endif
+                        </div>
+                        <p class="text-2xl font-black font-mono tabular-nums leading-none mt-1 {{ $isActiveCommodity ? 'text-spv-blue' : 'text-gray-900' }}">
+                            {{ $countsByCommodity[$cKey] ?? 0 }}
+                        </p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform {{ $isActiveCommodity ? 'bg-spv-blue text-white border-spv-blue' : 'bg-blue-50 text-spv-blue border-blue-100' }}">
+                        <i class="{{ $cMeta['icon'] }} text-xl"></i>
+                    </div>
                 </a>
             @endforeach
         </div>

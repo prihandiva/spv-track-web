@@ -467,7 +467,7 @@
             }
 
             .btn-primary {
-                background-color: #1e3a8a;
+                background-color: #dc2626;
                 color: #ffffff;
             }
 
@@ -509,7 +509,7 @@
                 &#128438; Cetak Dokumen / Simpan PDF
             </button>
             <a href="{{ route('shipments.download-pdf', $shipment->id) }}" class="btn btn-primary">
-                &#128196; Download File PDF (.pdf)
+                &#128196; PDF
             </a>
         </div>
     </div>
@@ -1632,7 +1632,7 @@
                                             <div>
                                                 <span>Titik {{ $item['point_no'] ? sprintf('%02d', $item['point_no']) : '-' }}: {{ $item['point_name'] }}</span>
                                                 @if(! empty($item['point_desc']) && strcasecmp(trim((string) $item['point_desc']), trim((string) $item['point_name'])) !== 0)
-                                                    <div style="font-size: 7pt; font-weight: 400; color: #475569; margin-top: 1px; line-height: 1.2;">{{ $item['point_desc'] }}</div>
+                                                    <div style="font-size: 7pt; font-weight: 400; color: #dbeafe; margin-top: 1px; line-height: 1.2;">{{ $item['point_desc'] }}</div>
                                                 @endif
                                             </div>
                                         </div>

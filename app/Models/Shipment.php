@@ -168,11 +168,6 @@ class Shipment extends Model
         return 'Gudang '.ucfirst(strtolower($this->warehouse_lokasi ?: 'atas'));
     }
 
-    public function getIsWarehouseInternalAttribute(): bool
-    {
-        return ($this->warehouse_type ?? 'internal') === 'internal';
-    }
-
     /**
      * Waktu awal staging (prioritas: waktu_kedatangan_container, fallback: created_at).
      */
@@ -353,16 +348,16 @@ class Shipment extends Model
             if ($gp->isSecurityChecked()) {
                 return [
                     'key' => 'ready',
-                    'label' => 'Siap Keluar',
+                    'label' => 'TTD Security',
                     'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                     'dot_class' => 'bg-emerald-500',
-                    'sublabel' => $gp->gate_pass_no ?: 'Security Checked',
+                    'sublabel' => $gp->gate_pass_no ?: 'Siap Keluar',
                 ];
             }
             if ($gp->isApproved()) {
                 return [
                     'key' => 'authorized',
-                    'label' => 'Authorized',
+                    'label' => 'TTD Manager',
                     'badge_class' => 'bg-purple-50 text-purple-700 border-purple-200',
                     'dot_class' => 'bg-purple-500 animate-pulse',
                     'sublabel' => $gp->gate_pass_no ?: 'Menunggu Security',
@@ -447,11 +442,6 @@ class Shipment extends Model
     public function evidenceItems(): HasMany
     {
         return $this->hasMany(EvidenceItem::class);
-    }
-
-    public function timelineEvidences(): HasMany
-    {
-        return $this->hasMany(EvidenceItem::class)->where('is_tambahan', false);
     }
 
     public function extraEvidences(): HasMany

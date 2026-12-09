@@ -91,14 +91,29 @@
             margin: 0;
             padding: 0;
             background: #ffffff;
+            {{ $isPdf ? 'padding-bottom: 92mm;' : '' }}
+        }
+        .bottom-fixed-block {
+            @if($isPdf)
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+            @else
+                position: absolute;
+                bottom: 6mm;
+                left: 9mm;
+                right: 9mm;
+            @endif
         }
         @if(! $isPdf)
         @media screen {
             .page-sheet {
+                position: relative;
                 width: 210mm;
                 min-height: 297mm;
                 margin: 16px auto;
-                padding: 6mm 9mm;
+                padding: 6mm 9mm 96mm 9mm;
                 box-shadow: 0 4px 20px rgba(0,0,0,0.12);
             }
         }
@@ -209,26 +224,28 @@
             padding: 2.5px 5px;
         }
         .items-table td {
-            height: 16px;
+            height: 22px;
             vertical-align: middle;
         }
         .purpose-wrap {
-            margin: 3px 0 4px 0;
+            margin: 0 0 4px 0;
             font-size: 8.2pt;
         }
         .sig-table {
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 4px;
+            table-layout: fixed;
         }
         .sig-table td {
             border: 1px solid #111827;
             width: 33.33%;
-            height: 76px;
+            height: 23.5mm;
             vertical-align: top;
             padding: 2.5px 5px;
             font-size: 7.4pt;
             position: relative;
+            overflow: hidden;
         }
         .sig-header {
             width: 100%;
@@ -286,8 +303,14 @@
                 width: 100% !important;
                 min-height: 0 !important;
                 margin: 0 !important;
-                padding: 0 !important;
+                padding: 0 0 92mm 0 !important;
                 box-shadow: none !important;
+            }
+            .bottom-fixed-block {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
             }
         }
     </style>
@@ -305,7 +328,7 @@
             <div style="display:flex; gap:8px;">
                 <a href="{{ route('gate-pass.show', $shipment->id) }}" class="toolbar-btn" style="background:#334155; color:#fff;">Kembali</a>
                 <button type="button" onclick="window.print()" class="toolbar-btn" style="background:#ffffff; color:#111827;">Print</button>
-                <a href="{{ route('gate-pass.pdf', $shipment->id) }}" class="toolbar-btn" style="background:#dc2626; color:#ffffff;">Download PDF</a>
+                <a href="{{ route('gate-pass.pdf', $shipment->id) }}" class="toolbar-btn" style="background:#dc2626; color:#ffffff;">PDF</a>
             </div>
         </div>
     @endif
@@ -423,7 +446,7 @@
 
         <!-- Items Table -->
         @php
-            $itemRowStyle = $totalRows > 13 ? 'height: 18px; padding: 1.5px 6px; font-size: 8pt;' : '';
+            $itemRowStyle = $totalRows > 13 ? 'height: 16px; padding: 1.5px 6px; font-size: 7.8pt;' : 'height: 22.5px;';
         @endphp
         <table class="items-table">
             <thead>
@@ -446,6 +469,7 @@
             </tbody>
         </table>
 
+        <div class="bottom-fixed-block">
         <!-- Purpose -->
         <div class="purpose-wrap">
             <table style="width:100%; border-collapse:collapse;">
@@ -572,6 +596,7 @@
         <div class="head-office">
             HEAD OFFICE : Sampoerna Strategic Square, South Tower, 22nd Floor, Jl. Jend. Sudirman Kav. 45-46 Jakarta 12930, Indonesia, PHONE : +62-21 5771630, FAX : +62-21 5771640<br>
             FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Kampung Ciroyom, Desa Cicadas, kec. Babakan Cikao, Purwakarta 41101, Jawa Barat, Indonesia, PHONE : 62-264-200636, 201414, FAX : 62-264-200738
+        </div>
         </div>
 
     </div>

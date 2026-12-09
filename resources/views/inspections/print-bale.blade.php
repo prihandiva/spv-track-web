@@ -197,7 +197,7 @@
                 background: #fff;
                 color: #374151;
             }
-            .btn-primary { background: #00994d; color: #fff; border-color: #00994d; }
+            .btn-primary { background: #dc2626; color: #fff; border-color: #dc2626; }
         }
         @endif
         @media print {
@@ -214,7 +214,7 @@
         <a href="{{ route('shipments.show', $shipment->id) }}" class="btn">&larr; Kembali</a>
         <div style="display: flex; gap: 8px;">
             <button onclick="window.print()" class="btn">&#128438; Print Form</button>
-            <a href="{{ route('shipments.bale-inspection.pdf', $shipment->id) }}" class="btn btn-primary">&#128196; Download PDF</a>
+            <a href="{{ route('shipments.bale-inspection.pdf', $shipment->id) }}" class="btn btn-primary">&#128196; PDF</a>
         </div>
     </div>
     @endif

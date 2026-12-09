@@ -37,34 +37,46 @@
     @include('settings.tabs', ['active' => 'index'])
 
     <!-- Sub-Menu Navigation & Overview Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
 
         <!-- Card 1: Pengguna -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #285491, #3568b0);">
-                        <i class="ph-fill ph-users text-2xl group-hover:scale-110 transition-transform"></i>
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-spv-blue border border-blue-100 flex items-center justify-center">
+                        <i class="ph-fill ph-users text-2xl group-hover:scale-105 transition-transform"></i>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">
                         {{ $totalUsers }} Akun
                     </span>
                 </div>
                 <h3 class="text-base font-bold text-gray-800">Manajemen Pengguna</h3>
                 <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Kelola akun warehouse login, reset password, dan penugasan role hak akses pengguna.</p>
 
-                <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
+                <div class="mt-4 pt-3 border-t border-gray-100 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                     <div class="flex items-center justify-between text-gray-600">
                         <span>Superadmin:</span>
-                        <span class="font-bold text-purple-600">{{ $totalSuperadmin }}</span>
+                        <span class="font-bold font-mono text-purple-600">{{ $totalSuperadmin }}</span>
                     </div>
                     <div class="flex items-center justify-between text-gray-600">
-                        <span>Admin Warehouse:</span>
-                        <span class="font-bold text-spv-blue">{{ $totalAdmin }}</span>
+                        <span>Admin:</span>
+                        <span class="font-bold font-mono text-spv-blue">{{ $totalAdmin }}</span>
                     </div>
                     <div class="flex items-center justify-between text-gray-600">
-                        <span>Operator Lapangan:</span>
-                        <span class="font-bold text-emerald-600">{{ $totalOperator }}</span>
+                        <span>Supervisor:</span>
+                        <span class="font-bold font-mono text-teal-700">{{ $totalSupervisor ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Manager:</span>
+                        <span class="font-bold font-mono text-amber-600">{{ $totalManager ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Security:</span>
+                        <span class="font-bold font-mono text-rose-600">{{ $totalSecurity ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Operator:</span>
+                        <span class="font-bold font-mono text-emerald-600">{{ $totalOperator }}</span>
                     </div>
                 </div>
             </div>
@@ -76,14 +88,14 @@
             </a>
         </div>
 
-        <!-- Card 2: Master 27 Titik SOP -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+        <!-- Card 2: Master SOP -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-emerald-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #059e3d, #63c384);">
-                        <i class="ph-fill ph-list-checks text-2xl group-hover:scale-110 transition-transform"></i>
+                    <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center">
+                        <i class="ph-fill ph-list-checks text-2xl group-hover:scale-105 transition-transform"></i>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">
                         {{ $totalSop }} Titik SOP
                     </span>
                 </div>
@@ -114,13 +126,13 @@
         </div>
 
         <!-- Card 4: Parameter Sistem -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-teal-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #0d5950, #285491);">
-                        <i class="ph-fill ph-sliders text-2xl group-hover:scale-110 transition-transform"></i>
+                    <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 border border-teal-100 flex items-center justify-center">
+                        <i class="ph-fill ph-sliders text-2xl group-hover:scale-105 transition-transform"></i>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-100">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-100">
                         {{ $settings->count() }} Parameter
                     </span>
                 </div>
@@ -151,13 +163,13 @@
         </div>
 
         <!-- Card 5: Master Warehouse Eksternal -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #1e40af, #3b82f6);">
-                        <i class="ph-fill ph-warehouse text-2xl group-hover:scale-110 transition-transform"></i>
+                    <div class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center">
+                        <i class="ph-fill ph-warehouse text-2xl group-hover:scale-105 transition-transform"></i>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">
                         {{ $totalExternalWarehouses }} PT Rekanan
                     </span>
                 </div>
@@ -188,13 +200,13 @@
         </div>
 
         <!-- Card 6: Master Customer -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-sky-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #0284c7, #38bdf8);">
-                        <i class="ph-fill ph-users-three text-2xl group-hover:scale-110 transition-transform"></i>
+                    <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center">
+                        <i class="ph-fill ph-users-three text-2xl group-hover:scale-105 transition-transform"></i>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100">
                         {{ $totalCustomers ?? 0 }} Customer
                     </span>
                 </div>
@@ -215,13 +227,13 @@
         </div>
 
         <!-- Card 7: Master EMKL -->
-        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] hover:shadow-md transition-all flex flex-col justify-between group">
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-indigo-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white" style="background: linear-gradient(135deg, #4f46e5, #818cf8);">
-                        <i class="ph-fill ph-buildings text-2xl group-hover:scale-110 transition-transform"></i>
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
+                        <i class="ph-fill ph-buildings text-2xl group-hover:scale-105 transition-transform"></i>
                     </div>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
                         {{ $totalEmkls ?? 0 }} EMKL
                     </span>
                 </div>

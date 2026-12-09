@@ -22,6 +22,9 @@ class SettingController extends Controller
         $totalUsers = User::count();
         $totalSuperadmin = User::where('role', 'superadmin')->count();
         $totalAdmin = User::where('role', 'admin')->count();
+        $totalSupervisor = User::where('role', 'supervisor')->count();
+        $totalManager = User::where('role', 'manager')->count();
+        $totalSecurity = User::where('role', 'security')->count();
         $totalOperator = User::where('role', 'operator')->count();
 
         $totalSop = SopPhotoPoint::count();
@@ -46,6 +49,9 @@ class SettingController extends Controller
             'totalUsers',
             'totalSuperadmin',
             'totalAdmin',
+            'totalSupervisor',
+            'totalManager',
+            'totalSecurity',
             'totalOperator',
             'totalSop',
             'totalSopWajib',

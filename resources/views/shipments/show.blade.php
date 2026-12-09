@@ -97,7 +97,7 @@
                        class="flex items-center justify-center gap-1.5 sm:gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all text-center"
                        title="Download Laporan Dokumen Lengkap & 27 Foto Evidence (.PDF)">
                         <i class="ph-bold ph-file-pdf text-base shrink-0"></i>
-                        <span class="truncate"><span class="hidden sm:inline">Download </span>PDF</span>
+                        <span class="truncate">PDF</span>
                     </a>
                     <a href="{{ route('shipments.report', $shipment->id) }}" target="_blank"
                        class="flex items-center justify-center gap-1.5 sm:gap-2 bg-white border border-gray-200 text-gray-700 hover:text-spv-blue hover:border-spv-blue text-xs font-bold px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm transition-all text-center"
@@ -1197,7 +1197,7 @@
             <div>
                 <h2 class="text-sm font-bold text-gray-800 flex items-center gap-2">
                     <i class="ph-fill ph-camera text-spv-blue text-base"></i>
-                    Galeri Loading Evidence ({{ $allPoints->count() }} Titik SOP Inspeksi)
+                    Galeri Loading Evidence ({{ $points->count() }} Titik SOP Inspeksi)
                 </h2>
                 <p class="text-xs text-gray-400 mt-0.5">Bukti foto & video dilengkapi stempel timestamp waktu nyata server (WIB) dan tersimpan secara permanen.</p>
             </div>
@@ -1214,10 +1214,10 @@
                         <span>Download ZIP</span>
                     </a>
                     <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
-                       class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-colors shadow-xs"
+                       class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white transition-colors shadow-xs"
                        title="Download dokumen laporan lengkap 27 foto (.PDF)">
                         <i class="ph-bold ph-file-pdf text-sm"></i>
-                        <span>Download PDF</span>
+                        <span>PDF</span>
                     </a>
                 @endif
                 <span class="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">

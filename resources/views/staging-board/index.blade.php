@@ -63,23 +63,88 @@
             </div>
         </div>
 
-        <!-- Summary Strip -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 px-5 py-3 bg-[#0f172a]/90 border-b border-slate-800 shrink-0">
-            <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-400">Total Armada</span>
-                <span class="text-lg font-black font-mono text-white" x-text="summary.total"></span>
+        <!-- Summary KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 px-5 py-3.5 bg-[#0f172a]/95 border-b border-slate-800 shrink-0">
+            <!-- Total Armada -->
+            <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-700/80 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Armada</p>
+                        <p class="text-2xl sm:text-3xl font-black font-mono text-white mt-1 leading-none" x-text="summary.total"></p>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-truck text-lg"></i>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-2.5 pt-2 border-t border-slate-800/90">
+                    Semua armada aktif terjadwal
+                </p>
             </div>
-            <div class="px-3.5 py-2 rounded-xl bg-blue-950/50 border border-blue-800/50 flex items-center justify-between">
-                <span class="text-xs font-semibold text-blue-300">Proses Staging</span>
-                <span class="text-lg font-black font-mono text-blue-300" x-text="summary.loading"></span>
+
+            <!-- Proses Staging -->
+            <div class="p-3.5 rounded-2xl bg-sky-950/35 border border-sky-800/50 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-sky-300/80">Proses Staging</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <p class="text-2xl sm:text-3xl font-black font-mono text-sky-300 leading-none" x-text="summary.loading"></p>
+                            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-sky-500/20 text-sky-300" x-text="pct(summary.loading) + '%'"></span>
+                        </div>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-hourglass-medium text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2.5">
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-sky-400 rounded-full transition-all duration-500" :style="'width: ' + pct(summary.loading) + '%'"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Inspeksi &amp; foto berlangsung</p>
+                </div>
             </div>
-            <div class="px-3.5 py-2 rounded-xl bg-amber-950/40 border border-amber-800/50 flex items-center justify-between">
-                <span class="text-xs font-semibold text-amber-300">Proses TTD / Gate Pass</span>
-                <span class="text-lg font-black font-mono text-amber-300" x-text="summary.submitted"></span>
+
+            <!-- Proses TTD / Gate Pass -->
+            <div class="p-3.5 rounded-2xl bg-amber-950/30 border border-amber-800/50 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-amber-300/80">Proses TTD / Gate Pass</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <p class="text-2xl sm:text-3xl font-black font-mono text-amber-300 leading-none" x-text="summary.submitted"></p>
+                            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300" x-text="pct(summary.submitted) + '%'"></span>
+                        </div>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-signature text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2.5">
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-400 rounded-full transition-all duration-500" :style="'width: ' + pct(summary.submitted) + '%'"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Menunggu TTD SPV / Manager / Security</p>
+                </div>
             </div>
-            <div class="px-3.5 py-2 rounded-xl bg-emerald-950/50 border border-emerald-700/50 flex items-center justify-between">
-                <span class="text-xs font-semibold text-emerald-300">Siap Keluar</span>
-                <span class="text-lg font-black font-mono text-emerald-400" x-text="summary.ready"></span>
+
+            <!-- Siap Keluar -->
+            <div class="p-3.5 rounded-2xl bg-emerald-950/35 border border-emerald-700/50 shadow-sm">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-300/80">Siap Keluar</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <p class="text-2xl sm:text-3xl font-black font-mono text-emerald-400 leading-none" x-text="summary.ready"></p>
+                            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300" x-text="pct(summary.ready) + '%'"></span>
+                        </div>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-shield-check text-lg"></i>
+                    </div>
+                </div>
+                <div class="mt-2.5">
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-400 rounded-full transition-all duration-500" :style="'width: ' + pct(summary.ready) + '%'"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1.5">Lengkap TTD &amp; siap keluar pos</p>
+                </div>
             </div>
         </div>
 
@@ -256,6 +321,12 @@
                     } catch (e) {
                         console.warn('Fullscreen error', e);
                     }
+                },
+
+                pct(count) {
+                    const total = Number(this.summary?.total || 0);
+                    if (total <= 0) return 0;
+                    return Math.min(100, Math.round((Number(count || 0) / total) * 100));
                 },
 
                 statusBadgeClass(key) {

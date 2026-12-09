@@ -169,9 +169,4 @@ class GatePass extends Model
     {
         return $this->isSecurityChecked();
     }
-
-    public function hasChecklist(string $key): bool
-    {
-        return in_array($key, $this->checklist_items ?? [], true);
-    }
 }

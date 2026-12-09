@@ -4,12 +4,15 @@ namespace App\Http\Controllers;
 
 use App\Models\GatePass;
 use App\Models\Shipment;
+use App\Models\SignatureStamp;
 use App\Services\GatePassApprovalService;
 use App\Services\StampPdfService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Throwable;
@@ -21,53 +24,127 @@ class GatePassController extends Controller
      */
     public function index(Request $request): View
     {
+        $user = auth()->user();
+        $isSupervisorQueue = $user && $user->isSupervisor();
+        $isManagerQueue = $user && $user->isManager();
+        $isSecurityQueue = $user && $user->isSecurity();
+        $queueMode = $isSupervisorQueue
+            ? 'supervisor'
+            : ($isManagerQueue ? 'manager' : ($isSecurityQueue ? 'security' : null));
+
         $statusFilter = (string) $request->input('status', 'all');
         $commodityFilter = strtolower((string) $request->input('commodity', 'all'));
+        $dateFilter = (string) $request->input('date_filter', 'all');
+        $sort = (string) $request->input('sort', 'newest');
         $search = trim((string) $request->input('search', ''));
+
+        $filterByGatePassStatuses = static function ($query, array $statuses): void {
+            $query->where(function ($q) use ($statuses) {
+                $q->whereHas('gatePass', fn ($gq) => $gq->whereIn('status', $statuses))
+                    ->orWhereHas('gatePasses', fn ($gq) => $gq->whereIn('status', $statuses));
+            });
+        };
+
+        $applyCommonFilters = static function ($query) use ($commodityFilter, $dateFilter, $search, $sort): void {
+            if ($commodityFilter !== 'all' && $commodityFilter !== '') {
+                $query->whereRaw('LOWER(jenis_produk) = ?', [$commodityFilter]);
+            }
+
+            if ($dateFilter === 'today') {
+                $todayStartUtc = Carbon::today('Asia/Jakarta')->utc();
+                $todayEndUtc = Carbon::today('Asia/Jakarta')->endOfDay()->utc();
+                $query->where(function ($q) use ($todayStartUtc, $todayEndUtc) {
+                    $q->whereBetween('submitted_at', [$todayStartUtc, $todayEndUtc])
+                        ->orWhereHas('gatePass', fn ($gq) => $gq->whereBetween('gate_passes.created_at', [$todayStartUtc, $todayEndUtc]))
+                        ->orWhereHas('gatePasses', fn ($gq) => $gq->whereBetween('gate_passes.created_at', [$todayStartUtc, $todayEndUtc]));
+                });
+            }
+
+            if ($search !== '') {
+                $compactSearch = strtoupper(preg_replace('/\s+/', '', $search) ?? '');
+                $query->where(function ($q) use ($search, $compactSearch) {
+                    $q->where('packing_list_no', 'like', "%{$search}%")
+                        ->orWhere('nomor_container_atau_plat', 'like', "%{$search}%")
+                        ->orWhere('plat_nomor', 'like', "%{$search}%")
+                        ->orWhere('nama_sopir', 'like', "%{$search}%")
+                        ->orWhere('tujuan_pengiriman', 'like', "%{$search}%")
+                        ->orWhereHas('gatePass', fn ($gq) => $gq->where('gate_pass_no', 'like', "%{$search}%")
+                            ->orWhere('truck_no', 'like', "%{$search}%")
+                            ->orWhere('driver_name', 'like', "%{$search}%"))
+                        ->orWhereHas('gatePasses', fn ($gq) => $gq->where('gate_pass_no', 'like', "%{$search}%")
+                            ->orWhere('truck_no', 'like', "%{$search}%")
+                            ->orWhere('driver_name', 'like', "%{$search}%"));
+
+                    if ($compactSearch !== '') {
+                        $q->orWhereRaw("REPLACE(UPPER(COALESCE(plat_nomor, '')), ' ', '') LIKE ?", ["%{$compactSearch}%"])
+                            ->orWhereHas('gatePass', fn ($gq) => $gq->whereRaw("REPLACE(UPPER(COALESCE(truck_no, '')), ' ', '') LIKE ?", ["%{$compactSearch}%"]))
+                            ->orWhereHas('gatePasses', fn ($gq) => $gq->whereRaw("REPLACE(UPPER(COALESCE(truck_no, '')), ' ', '') LIKE ?", ["%{$compactSearch}%"]));
+                    }
+                });
+            }
+
+            if ($sort === 'oldest') {
+                $query->oldest('submitted_at');
+            } else {
+                $query->latest('submitted_at');
+            }
+        };
 
         $baseQuery = Shipment::query()
             ->where('status', 'submitted')
             ->with(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist', 'sliverPicklist', 'productVariant', 'gatePass.approver', 'gatePasses']);
 
-        if ($commodityFilter !== 'all' && $commodityFilter !== '') {
-            $baseQuery->whereRaw('LOWER(jenis_produk) = ?', [$commodityFilter]);
+        $signedShipments = null;
+
+        if ($isSupervisorQueue || $isManagerQueue || $isSecurityQueue) {
+            $pendingStatuses = $isSupervisorQueue
+                ? [GatePass::STATUS_DRAFT, 'pending']
+                : ($isManagerQueue ? [GatePass::STATUS_SUPERVISOR_SIGNED] : [GatePass::STATUS_AUTHORIZED, 'approved']);
+
+            $signedStatuses = $isSupervisorQueue
+                ? [GatePass::STATUS_SUPERVISOR_SIGNED, GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']
+                : ($isManagerQueue ? [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved'] : [GatePass::STATUS_SECURITY_CHECKED]);
+
+            $filterByGatePassStatuses($baseQuery, $pendingStatuses);
+            $applyCommonFilters($baseQuery);
+
+            $signedQuery = Shipment::query()
+                ->where('status', 'submitted')
+                ->with(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist', 'sliverPicklist', 'productVariant', 'gatePass.approver', 'gatePasses']);
+            $filterByGatePassStatuses($signedQuery, $signedStatuses);
+            $applyCommonFilters($signedQuery);
+
+            $signedShipments = $signedQuery->paginate(10, ['*'], 'signed_page')->withQueryString();
+        } else {
+            $applyCommonFilters($baseQuery);
+
+            if ($statusFilter === 'pending') {
+                $baseQuery->where(function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereDoesntHave('gatePass')->whereDoesntHave('gatePasses');
+                    })->orWhereHas('gatePass', fn ($gq) => $gq->whereNotIn('status', [GatePass::STATUS_SECURITY_CHECKED, 'approved']))
+                        ->orWhereHas('gatePasses', fn ($gq) => $gq->whereNotIn('status', [GatePass::STATUS_SECURITY_CHECKED, 'approved']));
+                });
+            } elseif ($statusFilter === 'approved') {
+                $baseQuery->where(function ($q) {
+                    $q->whereHas('gatePass', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']))
+                        ->orWhereHas('gatePasses', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']));
+                });
+            }
         }
 
-        if ($search !== '') {
-            $baseQuery->where(function ($q) use ($search) {
-                $q->where('packing_list_no', 'like', "%{$search}%")
-                    ->orWhere('nomor_container_atau_plat', 'like', "%{$search}%")
-                    ->orWhere('plat_nomor', 'like', "%{$search}%")
-                    ->orWhere('tujuan_pengiriman', 'like', "%{$search}%")
-                    ->orWhereHas('gatePass', fn ($gq) => $gq->where('gate_pass_no', 'like', "%{$search}%"))
-                    ->orWhereHas('gatePasses', fn ($gq) => $gq->where('gate_pass_no', 'like', "%{$search}%"));
-            });
-        }
-
-        if ($statusFilter === 'pending') {
-            $baseQuery->where(function ($q) {
-                $q->where(function ($sub) {
-                    $sub->whereDoesntHave('gatePass')->whereDoesntHave('gatePasses');
-                })->orWhereHas('gatePass', fn ($gq) => $gq->whereNotIn('status', [GatePass::STATUS_SECURITY_CHECKED, 'approved']))
-                    ->orWhereHas('gatePasses', fn ($gq) => $gq->whereNotIn('status', [GatePass::STATUS_SECURITY_CHECKED, 'approved']));
-            });
-        } elseif ($statusFilter === 'approved') {
-            $baseQuery->where(function ($q) {
-                $q->whereHas('gatePass', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']))
-                    ->orWhereHas('gatePasses', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']));
-            });
-        }
-
-        $shipments = $baseQuery->latest('submitted_at')->paginate(15)->withQueryString();
+        $shipments = $baseQuery->paginate(15)->withQueryString();
 
         // Daftar shipment submitted yang belum tergabung di Gate Pass mana pun (untuk checklist Admin)
-        $unassignedShipments = Shipment::query()
-            ->where('status', 'submitted')
-            ->whereDoesntHave('gatePasses')
-            ->whereDoesntHave('gatePass')
-            ->latest('submitted_at')
-            ->limit(50)
-            ->get();
+        $unassignedShipments = ($user && $user->canCreateGatePassDraft())
+            ? Shipment::query()
+                ->where('status', 'submitted')
+                ->whereDoesntHave('gatePasses')
+                ->whereDoesntHave('gatePass')
+                ->latest('submitted_at')
+                ->limit(50)
+                ->get()
+            : collect();
 
         // Daftar Gate Pass aktif (multi-shipment)
         $gatePasses = GatePass::with(['shipments', 'approver', 'supervisorSigner', 'securitySigner'])
@@ -75,25 +152,49 @@ class GatePassController extends Controller
             ->paginate(10, ['*'], 'gp_page')
             ->withQueryString();
 
-        $totalSubmitted = Shipment::where('status', 'submitted')->count();
-        $approvedCount = Shipment::where('status', 'submitted')
-            ->where(function ($q) {
-                $q->whereHas('gatePass', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']))
-                    ->orWhereHas('gatePasses', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']));
-            })
-            ->count();
-        $pendingCount = max(0, $totalSubmitted - $approvedCount);
+        if ($isSupervisorQueue || $isManagerQueue || $isSecurityQueue) {
+            $queuePendingQuery = Shipment::where('status', 'submitted');
+            $filterByGatePassStatuses($queuePendingQuery, $pendingStatuses);
+            $pendingCount = $queuePendingQuery->count();
+
+            $queueSignedQuery = Shipment::where('status', 'submitted');
+            $filterByGatePassStatuses($queueSignedQuery, $signedStatuses);
+            $approvedCount = $queueSignedQuery->count();
+
+            $totalSubmitted = $pendingCount + $approvedCount;
+            $securityCheckedCount = $isSecurityQueue ? $approvedCount : 0;
+        } else {
+            $totalSubmitted = Shipment::where('status', 'submitted')->count();
+            $approvedCount = Shipment::where('status', 'submitted')
+                ->where(function ($q) {
+                    $q->whereHas('gatePass', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']))
+                        ->orWhereHas('gatePasses', fn ($gq) => $gq->whereIn('status', [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']));
+                })
+                ->count();
+            $securityCheckedCount = Shipment::where('status', 'submitted')
+                ->where(function ($q) {
+                    $q->whereHas('gatePass', fn ($gq) => $gq->where('status', GatePass::STATUS_SECURITY_CHECKED))
+                        ->orWhereHas('gatePasses', fn ($gq) => $gq->where('status', GatePass::STATUS_SECURITY_CHECKED));
+                })
+                ->count();
+            $pendingCount = max(0, $totalSubmitted - $approvedCount);
+        }
 
         return view('gate-pass.index', compact(
             'shipments',
+            'signedShipments',
             'unassignedShipments',
             'gatePasses',
             'statusFilter',
             'commodityFilter',
+            'dateFilter',
+            'sort',
             'search',
             'totalSubmitted',
             'approvedCount',
-            'pendingCount'
+            'securityCheckedCount',
+            'pendingCount',
+            'queueMode'
         ));
     }
 
@@ -130,15 +231,22 @@ class GatePassController extends Controller
                 ->with('error', 'Gate Pass hanya dapat diproses setelah staging shipment selesai dengan status Submitted.');
         }
 
-        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass.approver', 'gatePasses']);
+        $shipment->load(['user', 'activities', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass.approver', 'gatePasses']);
         $gatePass = $shipment->resolvedGatePass();
-        $gatePassShipments = $gatePass ? $gatePass->allShipments() : collect([$shipment]);
+        if ($gatePass) {
+            $gatePass->loadMissing(['approver', 'supervisorSigner', 'securitySigner']);
+        }
+        $gatePassShipments = $gatePass ? $gatePass->allShipments()->load('user') : collect([$shipment]);
         $defaults = $service->buildDefaultDataForShipments($gatePassShipments);
 
         $stampDataUri = $service->resolveStampDataUri($gatePass);
         $signatureStamp = $gatePass?->signatureStamp();
+        $signatureStamp?->loadMissing('documents');
         $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
-        $latestStampDoc = $signatureStamp?->latestDocument;
+        $olderVersions = ($signatureStamp && $signatureStamp->documents->count() > 1)
+            ? $signatureStamp->documents->sortBy('version')->slice(0, -1)->values()
+            : collect();
+        $timelineEvents = $this->buildTimelineEvents($shipment, $gatePass, $gatePassShipments, $olderVersions);
 
         return view('gate-pass.show', compact(
             'shipment',
@@ -148,8 +256,130 @@ class GatePassController extends Controller
             'stampDataUri',
             'signatureStamp',
             'allStamps',
-            'latestStampDoc'
+            'timelineEvents'
         ));
+    }
+
+    /**
+     * Menyusun timeline riwayat proses Gate Pass secara kronologis menurun (terbaru di atas).
+     *
+     * @param  Collection<int, Shipment>  $gatePassShipments
+     * @param  Collection<int, \App\Models\StampDocument>|null  $olderVersions
+     * @return array<int, array<string, mixed>>
+     */
+    protected function buildTimelineEvents(Shipment $shipment, ?GatePass $gatePass, Collection $gatePassShipments, ?Collection $olderVersions = null): array
+    {
+        $events = [];
+
+        foreach ($gatePassShipments as $item) {
+            $submittedAt = $item->submitted_at ?? $item->created_at;
+            if (! $submittedAt) {
+                continue;
+            }
+            $events[] = [
+                'priority' => 10,
+                'timestamp' => $submittedAt,
+                'title' => 'Operator Submit Shipment',
+                'subtitle' => $item->packing_list_no ? "No. SJ/PL: {$item->packing_list_no}" : "Shipment #{$item->id}",
+                'actor' => $item->user?->nama_warehouse ?: 'Operator',
+                'note' => null,
+                'tone' => 'teal',
+                'icon' => 'ph-paper-plane-tilt',
+            ];
+        }
+
+        if ($gatePass) {
+            $draftActivity = $shipment->activities->firstWhere('action', 'gate_pass_draft_created');
+            $draftCreatedAt = $draftActivity?->created_at ?? $gatePass->created_at;
+            if ($draftCreatedAt) {
+                $events[] = [
+                    'priority' => 20,
+                    'timestamp' => $draftCreatedAt,
+                    'title' => 'Admin Membuat Draft Gate Pass',
+                    'subtitle' => $gatePass->gate_pass_no ? "No. Seri: {$gatePass->gate_pass_no}" : null,
+                    'actor' => $draftActivity?->user_name ?: 'Admin',
+                    'note' => $gatePassShipments->count() > 1 ? "Menggabungkan {$gatePassShipments->count()} shipment dalam 1 truk" : null,
+                    'tone' => 'slate',
+                    'icon' => 'ph-file-plus',
+                ];
+            }
+
+            $stamps = $gatePass->allStamps()->load('revocations.revoker');
+            $stampsByRole = $stamps->keyBy('signature_role');
+
+            if ($gatePass->supervisor_signed_at) {
+                $spvStamp = $stampsByRole->get(SignatureStamp::ROLE_REQUESTED_ISSUED);
+                $events[] = [
+                    'priority' => 30,
+                    'timestamp' => $gatePass->supervisor_signed_at,
+                    'title' => 'Supervisor TTD (Requested & Issued by)',
+                    'subtitle' => $spvStamp ? "ID Stamp: {$spvStamp->shortToken()}" : null,
+                    'actor' => $gatePass->supervisorSigner?->nama_warehouse ?: ($spvStamp?->signer_name ?: 'Supervisor'),
+                    'note' => null,
+                    'tone' => 'blue',
+                    'icon' => 'ph-pen-nib',
+                ];
+            }
+
+            if ($gatePass->approved_at) {
+                $mgrStamp = $stampsByRole->get(SignatureStamp::ROLE_AUTHORIZED_BY);
+                $events[] = [
+                    'priority' => 40,
+                    'timestamp' => $gatePass->approved_at,
+                    'title' => 'Manager TTD (Authorized by)',
+                    'subtitle' => $mgrStamp ? "ID Stamp: {$mgrStamp->shortToken()}" : null,
+                    'actor' => $gatePass->signer_name ?: ($gatePass->approver?->nama_warehouse ?: ($mgrStamp?->signer_name ?: 'Manager')),
+                    'note' => null,
+                    'tone' => 'emerald',
+                    'icon' => 'ph-seal-check',
+                ];
+            }
+
+            if ($gatePass->security_signed_at) {
+                $secStamp = $stampsByRole->get(SignatureStamp::ROLE_SECURITY_CHECKED);
+                $events[] = [
+                    'priority' => 50,
+                    'timestamp' => $gatePass->security_signed_at,
+                    'title' => 'Security TTD (Security checked by)',
+                    'subtitle' => $secStamp ? "ID Stamp: {$secStamp->shortToken()}" : null,
+                    'actor' => $gatePass->securitySigner?->nama_warehouse ?: ($secStamp?->signer_name ?: 'Security'),
+                    'note' => null,
+                    'older_versions' => ($olderVersions && $olderVersions->isNotEmpty()) ? $olderVersions : collect(),
+                    'tone' => 'indigo',
+                    'icon' => 'ph-shield-check',
+                ];
+            }
+
+            foreach ($stamps as $stamp) {
+                foreach ($stamp->revocations as $revocation) {
+                    $revokedAt = $revocation->revoked_at ?? $revocation->created_at;
+                    if (! $revokedAt) {
+                        continue;
+                    }
+                    $events[] = [
+                        'priority' => 60,
+                        'timestamp' => $revokedAt,
+                        'title' => 'Pencabutan TTD (' . $stamp->roleLabel() . ')',
+                        'subtitle' => "ID Stamp: {$stamp->shortToken()} &bull; Status QR: DICABUT",
+                        'actor' => $revocation->revoker?->nama_warehouse ?: 'Admin / Superadmin',
+                        'note' => 'Alasan: ' . $revocation->reason,
+                        'tone' => 'red',
+                        'icon' => 'ph-prohibit',
+                    ];
+                }
+            }
+        }
+
+        usort($events, static function (array $a, array $b): int {
+            $timeCmp = $b['timestamp']->timestamp <=> $a['timestamp']->timestamp;
+            if ($timeCmp !== 0) {
+                return $timeCmp;
+            }
+
+            return $b['priority'] <=> $a['priority'];
+        });
+
+        return $events;
     }
 
     /**
@@ -369,6 +599,68 @@ class GatePassController extends Controller
             ]);
 
         return $pdf->download($safeFileName);
+    }
+
+    /**
+     * Preview arsip versi PDF sebelumnya (misalnya v1) dengan watermark versi.
+     */
+    public function previewVersion(Shipment $shipment, int $version): View|RedirectResponse
+    {
+        $gatePass = $shipment->resolvedGatePass();
+        $stamp = $gatePass?->signatureStamp();
+        $doc = $stamp?->documents()->where('version', $version)->first();
+
+        if (! $doc) {
+            return redirect()->route('gate-pass.show', $shipment->id)
+                ->with('error', "Arsip versi v{$version} tidak ditemukan.");
+        }
+
+        return view('gate-pass.version-preview', [
+            'shipment' => $shipment,
+            'gatePass' => $gatePass,
+            'doc' => $doc,
+            'streamUrl' => route('gate-pass.version-stream', [$shipment->id, $doc->version]),
+        ]);
+    }
+
+    /**
+     * Stream PDF Gate Pass saja (tanpa form/foto warehouse) secara inline untuk preview arsip versi lama.
+     */
+    public function streamVersion(Shipment $shipment, int $version, GatePassApprovalService $service, StampPdfService $pdfService)
+    {
+        $shipment->load(['user', 'baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass.approver', 'gatePasses']);
+        $gatePass = $shipment->resolvedGatePass();
+        $stamp = $gatePass?->signatureStamp();
+        $doc = $stamp?->documents()->where('version', $version)->first();
+
+        if (! $gatePass || ! $doc) {
+            abort(404, 'Arsip Gate Pass tidak ditemukan.');
+        }
+
+        $gatePassShipments = $gatePass->allShipments();
+        $defaults = $service->buildDefaultDataForShipments($gatePassShipments);
+        $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
+        $stampData = $allStamps['authorized_by'];
+        $stampDataUri = $stampData ? null : $service->resolveStampDataUri($gatePass);
+
+        $pdf = Pdf::loadView('gate-pass.document', [
+            'shipment' => $shipment,
+            'gatePass' => $gatePass,
+            'gatePassShipments' => $gatePassShipments,
+            'defaults' => $defaults,
+            'stampDataUri' => $stampDataUri,
+            'stampData' => $stampData,
+            'allStamps' => $allStamps,
+            'isPdf' => true,
+        ])
+            ->setPaper('a4', 'portrait')
+            ->setOption([
+                'isRemoteEnabled' => true,
+                'isHtml5ParserEnabled' => true,
+                'defaultFont' => 'DejaVu Sans',
+            ]);
+
+        return $pdf->stream('GatePass_v'.$doc->version.'.pdf');
     }
 
     /**

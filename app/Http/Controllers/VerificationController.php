@@ -169,7 +169,7 @@ class VerificationController extends Controller
             'reason.min' => 'Alasan pencabutan minimal 5 karakter.',
         ]);
 
-        $gatePass = $shipment->gatePass;
+        $gatePass = $shipment->resolvedGatePass();
         $stamp = $gatePass?->signatureStamp();
         if (! $stamp) {
             return redirect()->route('gate-pass.show', $shipment->id)

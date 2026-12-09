@@ -9,6 +9,8 @@
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+    <!-- Local Fonts (Inter & JetBrains Mono, Offline) -->
+    <link rel="stylesheet" href="{{ asset('vendor/fonts/fonts.css') }}">
     <!-- Tailwind CSS (Offline Local Bundle + CDN Fallback) -->
     <script src="{{ asset('vendor/tailwind.min.js') }}"></script>
     <script>
@@ -52,7 +54,8 @@
                         'spv-bg': '#f0f4f9',
                     },
                     fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'Helvetica', 'Arial', 'sans-serif'],
+                        sans: ['"Inter Variable"', 'system-ui', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
                     }
                 }
             }

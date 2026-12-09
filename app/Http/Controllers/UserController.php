@@ -39,6 +39,9 @@ class UserController extends Controller
         $totalUsers = User::count();
         $totalSuperadmin = User::where('role', 'superadmin')->count();
         $totalAdmin = User::where('role', 'admin')->count();
+        $totalSupervisor = User::where('role', 'supervisor')->count();
+        $totalManager = User::where('role', 'manager')->count();
+        $totalSecurity = User::where('role', 'security')->count();
         $totalOperator = User::where('role', 'operator')->count();
         $totalTerhapus = User::onlyTrashed()->count();
 
@@ -49,6 +52,9 @@ class UserController extends Controller
             'totalUsers',
             'totalSuperadmin',
             'totalAdmin',
+            'totalSupervisor',
+            'totalManager',
+            'totalSecurity',
             'totalOperator',
             'totalTerhapus',
             'showingTrashed',

@@ -34,7 +34,7 @@
         <div style="display:flex;gap:8px;">
             <a href="{{ route('field-app.sliver-picklist', $shipment->id) }}" style="background:#334155;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;">Edit</a>
             <button onclick="window.print()" style="background:#fff;color:#111;padding:6px 12px;border-radius:6px;border:none;font-size:12px;font-weight:bold;cursor:pointer;">Print</button>
-            <a href="{{ route('shipments.sliver-picklist.pdf', $shipment->id) }}" style="background:#dc2626;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;">Download PDF</a>
+            <a href="{{ route('shipments.sliver-picklist.pdf', $shipment->id) }}" style="background:#dc2626;color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:bold;">PDF</a>
         </div>
     </div>
 @endif

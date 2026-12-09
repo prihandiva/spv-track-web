@@ -8,8 +8,6 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('photos:clean-temp')->hourly();
-
 // =========================================================================
 // JADWAL AUTOMATED BACKUP & DISASTER RECOVERY (SPV-TRACK)
 // =========================================================================

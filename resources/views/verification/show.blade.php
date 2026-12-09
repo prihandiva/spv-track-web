@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Verifikasi Tanda Tangan Elektronik — SPV-Track</title>
+    <link rel="stylesheet" href="{{ asset('vendor/fonts/fonts.css') }}">
     <style>
         :root {
             --bg: #f1f5f9;
@@ -57,7 +58,7 @@
             margin: 0;
             padding: 0;
             overflow-x: hidden;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter Variable', system-ui, -apple-system, sans-serif;
             background: var(--bg);
             color: var(--text);
             line-height: 1.45;

@@ -370,21 +370,39 @@
                             </td>
                             <td class="px-3.5 py-2.5 text-right">
                                 <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('shipments.show', $shipment->id) }}"
-                                       title="Lihat Detail Seluruh Data"
-                                       class="p-1 rounded-lg transition-all text-gray-400 hover:text-spv-blue hover:bg-blue-50">
-                                       <i class="ph-bold ph-eye text-sm"></i>
-                                    </a>
-                                    <a href="{{ route('shipments.download-evidence', $shipment->id) }}"
-                                       title="Download Semua Foto (ZIP: {{ $shipment->packing_list_no ?: $shipment->nomor_container_atau_plat }}.zip)"
-                                       class="p-1 rounded-lg transition-all text-gray-400 hover:text-emerald-600 hover:bg-emerald-50">
-                                        <i class="ph-bold ph-file-zip text-sm"></i>
-                                    </a>
-                                    <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
-                                       title="Download Laporan PDF Lengkap ({{ $shipment->packing_list_no ?: $shipment->nomor_container_atau_plat }}_Report.pdf)"
-                                       class="p-1 rounded-lg transition-all text-gray-400 hover:text-red-600 hover:bg-red-50">
-                                        <i class="ph-bold ph-file-pdf text-sm"></i>
-                                    </a>
+                                    @if(auth()->user()?->isSecurity())
+                                        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-slate-400 text-[10px] font-semibold cursor-not-allowed select-none"
+                                              title="Tidak mendapat akses (khusus departemen Warehouse)">
+                                            <i class="ph-bold ph-lock-simple text-xs"></i>
+                                            <span>Tidak ada akses</span>
+                                        </span>
+                                        <button type="button" disabled
+                                                title="Tidak mendapat akses (khusus departemen Warehouse)"
+                                                class="p-1 rounded-lg text-gray-300 cursor-not-allowed opacity-50">
+                                            <i class="ph-bold ph-eye text-sm"></i>
+                                        </button>
+                                        <button type="button" disabled
+                                                title="Tidak mendapat akses (khusus departemen Warehouse)"
+                                                class="p-1 rounded-lg text-gray-300 cursor-not-allowed opacity-50">
+                                            <i class="ph-bold ph-file-pdf text-sm"></i>
+                                        </button>
+                                    @else
+                                        <a href="{{ route('shipments.show', $shipment->id) }}"
+                                           title="Lihat Detail Seluruh Data"
+                                           class="p-1 rounded-lg transition-all text-gray-400 hover:text-spv-blue hover:bg-blue-50">
+                                           <i class="ph-bold ph-eye text-sm"></i>
+                                        </a>
+                                        <a href="{{ route('shipments.download-evidence', $shipment->id) }}"
+                                           title="Download Semua Foto (ZIP: {{ $shipment->packing_list_no ?: $shipment->nomor_container_atau_plat }}.zip)"
+                                           class="p-1 rounded-lg transition-all text-gray-400 hover:text-emerald-600 hover:bg-emerald-50">
+                                            <i class="ph-bold ph-file-zip text-sm"></i>
+                                        </a>
+                                        <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
+                                           title="Download Laporan PDF Lengkap ({{ $shipment->packing_list_no ?: $shipment->nomor_container_atau_plat }}_Report.pdf)"
+                                           class="p-1 rounded-lg transition-all text-red-600 hover:text-red-700 hover:bg-red-50">
+                                            <i class="ph-bold ph-file-pdf text-sm"></i>
+                                        </a>
+                                    @endif
 
                                     @if($shipment->status === 'draft')
                                         @if($canEdit)
@@ -510,23 +528,37 @@
 
                     <!-- Actions Bar -->
                     <div class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-gray-100">
-                        <a href="{{ route('shipments.show', $shipment->id) }}"
-                           class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-bold text-spv-blue bg-blue-50/70 hover:bg-blue-100 transition-colors">
-                            <i class="ph-bold ph-eye text-sm"></i>
-                            <span>Detail</span>
-                        </a>
+                        @if(auth()->user()?->isSecurity())
+                            <button type="button" disabled
+                                    title="Tidak mendapat akses (khusus departemen Warehouse)"
+                                    class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-bold text-slate-400 bg-slate-100 cursor-not-allowed select-none">
+                                <i class="ph-bold ph-lock-simple text-sm"></i>
+                                <span>Tidak mendapat akses</span>
+                            </button>
+                            <button type="button" disabled
+                                    title="Tidak mendapat akses (khusus departemen Warehouse)"
+                                    class="w-8 h-8 rounded-xl border border-gray-200 text-gray-300 bg-gray-50 cursor-not-allowed flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-file-pdf text-sm"></i>
+                            </button>
+                        @else
+                            <a href="{{ route('shipments.show', $shipment->id) }}"
+                               class="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-bold text-spv-blue bg-blue-50/70 hover:bg-blue-100 transition-colors">
+                                <i class="ph-bold ph-eye text-sm"></i>
+                                <span>Detail</span>
+                            </a>
 
-                        <a href="{{ route('shipments.download-evidence', $shipment->id) }}"
-                           title="Download ZIP"
-                           class="w-8 h-8 rounded-xl border border-gray-200 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors flex items-center justify-center shrink-0">
-                            <i class="ph-bold ph-file-zip text-sm"></i>
-                        </a>
+                            <a href="{{ route('shipments.download-evidence', $shipment->id) }}"
+                               title="Download ZIP"
+                               class="w-8 h-8 rounded-xl border border-gray-200 text-gray-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-file-zip text-sm"></i>
+                            </a>
 
-                        <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
-                           title="Download PDF"
-                           class="w-8 h-8 rounded-xl border border-gray-200 text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors flex items-center justify-center shrink-0">
-                            <i class="ph-bold ph-file-pdf text-sm"></i>
-                        </a>
+                            <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
+                               title="Download PDF"
+                               class="w-8 h-8 rounded-xl border border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center shrink-0">
+                                <i class="ph-bold ph-file-pdf text-sm"></i>
+                            </a>
+                        @endif
 
                         @if($shipment->status === 'draft')
                             @if($canEdit)

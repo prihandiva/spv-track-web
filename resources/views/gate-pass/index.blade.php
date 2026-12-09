@@ -24,36 +24,189 @@
         </div>
     </div>
 
-    <!-- Summary Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white" style="background: linear-gradient(135deg, #285491, #3568b0);">
-                <i class="ph-fill ph-package text-xl"></i>
+    <!-- Info Alur Gate Pass & Pencabutan TTD -->
+    <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 mb-6" x-data="{ openFlow: false }">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <i class="ph-fill ph-info text-spv-blue text-lg shrink-0 mt-0.5 sm:mt-0"></i>
+                <p class="text-xs text-blue-950 font-semibold">
+                    Panduan Alur Gate Pass &amp; Pencabutan Tanda Tangan (6 Tahap)
+                </p>
             </div>
-            <div>
-                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Total Submitted</p>
-                <p class="text-xl font-extrabold text-gray-800 mt-0.5">{{ $totalSubmitted }}</p>
-            </div>
+            <button type="button" @click="openFlow = !openFlow"
+                    class="text-[11px] font-bold text-spv-blue hover:underline shrink-0 text-left sm:text-right cursor-pointer">
+                <span x-text="openFlow ? 'Tutup Panduan' : 'Baca Panduan Lengkap'"></span>
+            </button>
         </div>
-        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white" style="background: linear-gradient(135deg, #d97706, #f59e0b);">
-                <i class="ph-fill ph-clock-countdown text-xl"></i>
+        <div x-show="openFlow" x-cloak class="mt-3 pt-3 border-t border-blue-200/80 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-blue-950">
+            <div class="space-y-1.5">
+                <p class="font-extrabold text-spv-blue">Urutan Proses Gate Pass:</p>
+                <ol class="list-decimal pl-4 space-y-1 text-blue-900 leading-relaxed">
+                    <li><strong>Operator Mengirim Data:</strong> Operator menyelesaikan pemeriksaan barang dan mengirim data pengiriman.</li>
+                    <li><strong>Admin Membuat Gate Pass:</strong> Admin memilih pengiriman (bisa gabungan 1 truk) untuk dibuatkan Gate Pass beserta nomor serinya.</li>
+                    <li><strong>Supervisor TTD (QR #1):</strong> Supervisor memeriksa isi Gate Pass dan menandatangani terlebih dahulu.</li>
+                    <li><strong>Manager TTD (QR #2):</strong> Manager menandatangani sebagai persetujuan akhir.</li>
+                    <li><strong>Security TTD (QR #3):</strong> Security memeriksa kendaraan di pos keluar lalu menandatangani sebelum dokumen PDF resmi dapat diunduh.</li>
+                    <li><strong>Cabut TTD (Jika Batal/Salah):</strong> Jika terjadi kesalahan atau pembatalan, Admin dapat mencabut tanda tangan dengan mengisi alasan.</li>
+                </ol>
+                <p class="text-[11px] font-semibold text-spv-blue pt-1">
+                    Catatan: Semua tahap approval (Supervisor, Manager, dan Security) menggunakan TTD digital dan masing-masing memiliki QR Code verifikasi sendiri, bukan hanya Manager.
+                </p>
             </div>
-            <div>
-                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Menunggu TTD Manager</p>
-                <p class="text-xl font-extrabold text-amber-600 mt-0.5">{{ $pendingCount }}</p>
-            </div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.04)] flex items-center gap-3.5">
-            <div class="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-white" style="background: linear-gradient(135deg, #059e3d, #63c384);">
-                <i class="ph-fill ph-seal-check text-xl"></i>
-            </div>
-            <div>
-                <p class="text-[11px] font-semibold text-gray-400 uppercase tracking-wider">Sudah Approved</p>
-                <p class="text-xl font-extrabold text-emerald-600 mt-0.5">{{ $approvedCount }}</p>
+            <div class="space-y-1.5">
+                <p class="font-extrabold text-red-700">Apa Maksudnya "Cabut Tanda Tangan"?</p>
+                <div class="p-3 rounded-xl bg-white/80 border border-blue-200/70 space-y-1.5 text-blue-900 leading-relaxed">
+                    <p><strong>Barcode / Stamp tidak hilang:</strong> Pencabutan TTD <strong>tidak menghapus</strong> gambar stempel tanda tangan atau QR Code-nya. Keduanya tetap terlihat sebagai arsip agar dokumen cetak yang sudah beredar tetap bisa dilacak.</p>
+                    <p><strong>Cara kerja proses cabut:</strong></p>
+                    <ol class="list-decimal pl-4 space-y-1">
+                        <li>Admin mengisi alasan pencabutan dan menekan <strong>Cabut Stamp Verifikasi</strong>.</li>
+                        <li>Data &amp; gambar stamp sebelumnya tetap tersimpan (tidak hilang).</li>
+                        <li>Saat QR Code pada dokumen di-scan, statusnya otomatis berubah menjadi <strong>DICABUT (Tidak Berlaku)</strong> beserta alasan dan waktunya, serta tercatat di <strong>Timeline Proses Gate Pass</strong>.</li>
+                    </ol>
+                </div>
             </div>
         </div>
     </div>
+
+    @if(!empty($queueMode))
+        @php
+            $queueTheme = match ($queueMode) {
+                'supervisor' => [
+                    'box' => 'bg-blue-50 border-blue-200 text-blue-900',
+                    'icon' => 'bg-blue-600',
+                    'title' => 'Antrian Tanda Tangan Supervisor',
+                    'desc' => 'Hanya menampilkan Gate Pass yang sudah dibuat Draft oleh Admin dan siap ditandatangani Supervisor.',
+                ],
+                'manager' => [
+                    'box' => 'bg-purple-50 border-purple-200 text-purple-900',
+                    'icon' => 'bg-purple-600',
+                    'title' => 'Antrian Tanda Tangan Manager',
+                    'desc' => 'Hanya menampilkan Gate Pass yang sudah ditandatangani Supervisor dan siap ditandatangani Manager.',
+                ],
+                default => [
+                    'box' => 'bg-emerald-50 border-emerald-200 text-emerald-900',
+                    'icon' => 'bg-emerald-600',
+                    'title' => 'Antrian Tanda Tangan Security',
+                    'desc' => 'Hanya menampilkan Gate Pass yang sudah ditandatangani Supervisor & Manager dan siap diperiksa Security.',
+                ],
+            };
+        @endphp
+        <div class="mb-6 p-4 rounded-2xl border {{ $queueTheme['box'] }} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white {{ $queueTheme['icon'] }}">
+                    <i class="ph-fill ph-signature text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-extrabold uppercase tracking-wider">{{ $queueTheme['title'] }}</p>
+                    <p class="text-xs mt-0.5">{{ $queueTheme['desc'] }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="px-4 py-2 rounded-xl bg-white/80 border border-white text-right">
+                    <p class="text-[10px] font-bold uppercase tracking-wider opacity-70">Belum Di-TTD</p>
+                    <p class="text-xl font-black font-mono">{{ $pendingCount }}</p>
+                </div>
+                <div class="px-4 py-2 rounded-xl bg-white/80 border border-white text-right">
+                    <p class="text-[10px] font-bold uppercase tracking-wider opacity-70">Sudah Di-TTD</p>
+                    <p class="text-xl font-black font-mono text-emerald-700">{{ $approvedCount }}</p>
+                </div>
+            </div>
+        </div>
+    @else
+        <!-- Summary KPI Cards -->
+        @php
+            $approvedPct = $totalSubmitted > 0 ? round(($approvedCount / $totalSubmitted) * 100) : 0;
+            $readyPct = $totalSubmitted > 0 ? round((($securityCheckedCount ?? 0) / $totalSubmitted) * 100) : 0;
+            $pendingPct = $totalSubmitted > 0 ? round(($pendingCount / $totalSubmitted) * 100) : 0;
+        @endphp
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+            <!-- Total Submitted -->
+            <a href="{{ route('gate-pass.index', array_filter(['commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'date_filter' => ($dateFilter ?? 'all') !== 'all' ? $dateFilter : null, 'search' => $search ?: null])) }}"
+               class="group relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl border {{ $statusFilter === 'all' ? 'border-spv-blue ring-2 ring-spv-blue/15' : 'border-gray-100 hover:border-blue-200' }} shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Total Submitted</p>
+                        <p class="text-3xl font-black font-mono text-gray-900 mt-1.5 leading-none">{{ $totalSubmitted }}</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-50 text-spv-blue border border-blue-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <i class="ph-fill ph-package text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                    <span class="text-gray-500 font-medium">Semua shipment siap proses</span>
+                    <span class="font-bold text-spv-blue">Lihat &rarr;</span>
+                </div>
+            </a>
+
+            <!-- Menunggu Proses / TTD -->
+            <a href="{{ route('gate-pass.index', array_filter(['status' => 'pending', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'date_filter' => ($dateFilter ?? 'all') !== 'all' ? $dateFilter : null, 'search' => $search ?: null])) }}"
+               class="group relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl border {{ $statusFilter === 'pending' ? 'border-amber-500 ring-2 ring-amber-500/15' : 'border-gray-100 hover:border-amber-200' }} shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Proses &amp; Menunggu TTD</p>
+                        <div class="flex items-baseline gap-2 mt-1.5">
+                            <p class="text-3xl font-black font-mono text-amber-600 leading-none">{{ $pendingCount }}</p>
+                            <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700">{{ $pendingPct }}%</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <i class="ph-fill ph-clock-countdown text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-amber-500 rounded-full" style="width: {{ $pendingPct }}%"></div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1.5">Draft / TTD Supervisor / TTD Manager</p>
+                </div>
+            </a>
+
+            <!-- Sudah Authorized Manager -->
+            <a href="{{ route('gate-pass.index', array_filter(['status' => 'approved', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'date_filter' => ($dateFilter ?? 'all') !== 'all' ? $dateFilter : null, 'search' => $search ?: null])) }}"
+               class="group relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl border {{ $statusFilter === 'approved' ? 'border-purple-500 ring-2 ring-purple-500/15' : 'border-gray-100 hover:border-purple-200' }} shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">TTD Manager</p>
+                        <div class="flex items-baseline gap-2 mt-1.5">
+                            <p class="text-3xl font-black font-mono text-purple-700 leading-none">{{ $approvedCount }}</p>
+                            <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-purple-50 text-purple-700">{{ $approvedPct }}%</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <i class="ph-fill ph-seal-check text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="w-full h-1.5 bg-purple-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-purple-600 rounded-full" style="width: {{ $approvedPct }}%"></div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1.5">Sudah TTD Manager (termasuk TTD Security)</p>
+                </div>
+            </a>
+
+            <!-- TTD Security -->
+            <div class="relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)]">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">TTD Security</p>
+                        <div class="flex items-baseline gap-2 mt-1.5">
+                            <p class="text-3xl font-black font-mono text-emerald-600 leading-none">{{ $securityCheckedCount ?? 0 }}</p>
+                            <span class="text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700">{{ $readyPct }}%</span>
+                        </div>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-100 flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-shield-check text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="w-full h-1.5 bg-emerald-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-600 rounded-full" style="width: {{ $readyPct }}%"></div>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1.5">Lengkap 3 TTD &amp; PDF resmi siap cetak</p>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- Checklist Admin: Kelompokkan Shipment (1 Truk) menjadi Draft Gate Pass -->
     @if(auth()->user()?->canCreateGatePassDraft() && isset($unassignedShipments) && $unassignedShipments->isNotEmpty())
@@ -140,22 +293,39 @@
     <!-- Filter & Table Card -->
     <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 overflow-hidden">
         <form method="GET" action="{{ route('gate-pass.index') }}" class="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-gray-100">
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('gate-pass.index', array_filter(['commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'search' => $search ?: null])) }}"
-                   class="text-[11px] font-bold px-3.5 py-2 rounded-full {{ $statusFilter === 'all' ? 'bg-spv-blue text-white' : 'text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
-                    Semua ({{ $totalSubmitted }})
-                </a>
-                <a href="{{ route('gate-pass.index', array_filter(['status' => 'pending', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'search' => $search ?: null])) }}"
-                   class="text-[11px] font-bold px-3.5 py-2 rounded-full {{ $statusFilter === 'pending' ? 'bg-amber-500 text-white' : 'text-amber-700 border border-amber-200 hover:bg-amber-50' }}">
-                    Menunggu Approval ({{ $pendingCount }})
-                </a>
-                <a href="{{ route('gate-pass.index', array_filter(['status' => 'approved', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'search' => $search ?: null])) }}"
-                   class="text-[11px] font-bold px-3.5 py-2 rounded-full {{ $statusFilter === 'approved' ? 'bg-emerald-600 text-white' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
-                    Approved ({{ $approvedCount }})
-                </a>
-            </div>
+            @if(empty($queueMode))
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('gate-pass.index', array_filter(['commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'search' => $search ?: null])) }}"
+                       class="text-[11px] font-bold px-3.5 py-2 rounded-full {{ $statusFilter === 'all' ? 'bg-spv-blue text-white' : 'text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
+                        Semua ({{ $totalSubmitted }})
+                    </a>
+                    <a href="{{ route('gate-pass.index', array_filter(['status' => 'pending', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'search' => $search ?: null])) }}"
+                       class="text-[11px] font-bold px-3.5 py-2 rounded-full {{ $statusFilter === 'pending' ? 'bg-amber-500 text-white' : 'text-amber-700 border border-amber-200 hover:bg-amber-50' }}">
+                        Menunggu Approval ({{ $pendingCount }})
+                    </a>
+                    <a href="{{ route('gate-pass.index', array_filter(['status' => 'approved', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'search' => $search ?: null])) }}"
+                       class="text-[11px] font-bold px-3.5 py-2 rounded-full {{ $statusFilter === 'approved' ? 'bg-emerald-600 text-white' : 'text-emerald-700 border border-emerald-200 hover:bg-emerald-50' }}">
+                        Approved ({{ $approvedCount }})
+                    </a>
+                </div>
+            @else
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                    <span class="text-xs font-extrabold text-gray-800">
+                        Belum Di-TTD / Menunggu TTD Anda ({{ $pendingCount }})
+                    </span>
+                </div>
+            @endif
 
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2">
+                <select name="date_filter" onchange="this.form.submit()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700">
+                    <option value="all" {{ ($dateFilter ?? 'all') === 'all' ? 'selected' : '' }}>Semua Tanggal</option>
+                    <option value="today" {{ ($dateFilter ?? 'all') === 'today' ? 'selected' : '' }}>Hari Ini</option>
+                </select>
+                <select name="sort" onchange="this.form.submit()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700">
+                    <option value="newest" {{ ($sort ?? 'newest') === 'newest' ? 'selected' : '' }}>Urut: Terbaru</option>
+                    <option value="oldest" {{ ($sort ?? 'newest') === 'oldest' ? 'selected' : '' }}>Urut: Terlama</option>
+                </select>
                 <select name="commodity" onchange="this.form.submit()" class="px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold text-gray-700">
                     <option value="all" {{ $commodityFilter === 'all' ? 'selected' : '' }}>Semua Komoditas</option>
                     <option value="fiber" {{ $commodityFilter === 'fiber' ? 'selected' : '' }}>Fiber</option>
@@ -164,122 +334,61 @@
                     <option value="sliver" {{ $commodityFilter === 'sliver' ? 'selected' : '' }}>Sliver</option>
                 </select>
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
-                <div class="relative w-full sm:w-64">
+                <div class="relative w-full sm:w-72" x-data="{ q: @js($search) }">
                     <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                    <input type="text" name="search" value="{{ $search }}" placeholder="Cari No. SJ, Container, Gate Pass..."
-                           class="w-full pl-9 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue outline-none">
+                    <input type="text"
+                           name="search"
+                           x-model="q"
+                           @input.debounce.450ms="$el.form.submit()"
+                           @if(request()->has('search'))
+                           x-init="$nextTick(() => { $el.focus(); const len = $el.value.length; $el.setSelectionRange(len, len); })"
+                           @endif
+                           placeholder="Ketik No. Plat, SJ, Container, GP..."
+                           class="w-full pl-9 pr-8 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue outline-none">
+                    <button type="button"
+                            x-show="q !== ''"
+                            x-cloak
+                            @click="q = ''; $nextTick(() => $el.closest('form').submit())"
+                            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                            title="Bersihkan pencarian">
+                        <i class="ph-bold ph-x text-xs"></i>
+                    </button>
                 </div>
-                <button type="submit" class="px-3.5 py-2 rounded-xl bg-spv-blue text-white text-xs font-bold hover:bg-blue-800 transition-all">Cari</button>
             </div>
         </form>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs text-gray-600" style="min-width: 820px;">
-                <thead class="bg-gray-50 text-[11px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
-                    <tr>
-                        <th class="py-3 px-4">No. Gate Pass</th>
-                        <th class="py-3 px-3">Shipment &amp; Surat Jalan</th>
-                        <th class="py-3 px-3">Komoditas &amp; Varian</th>
-                        <th class="py-3 px-3">Tujuan &amp; Armada</th>
-                        <th class="py-3 px-3">Status Otorisasi</th>
-                        <th class="py-3 px-4 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100">
-                    @forelse($shipments as $shipment)
-                        @php
-                            $gp = $shipment->resolvedGatePass();
-                            $opStatus = $shipment->operationalStatusInfo();
-                            $isApproved = $gp && $gp->isApproved();
-                            $isPrintable = $gp && $gp->isPrintable();
-                            $sjRaw = $shipment->baleInspection?->nomor_surat_jalan
-                                ?: ($shipment->sodiumPickingInspection?->surat_jalan ?: $shipment->packing_list_no);
-                            $sjLabel = \App\Services\GatePassApprovalService::formatSuratJalan($sjRaw);
-                        @endphp
-                        <tr class="hover:bg-blue-50/20 transition-colors">
-                            <td class="py-3 px-4 whitespace-nowrap">
-                                @if($gp?->gate_pass_no)
-                                    <span class="font-mono font-extrabold text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">
-                                        {{ $gp->gate_pass_no }}
-                                    </span>
-                                @else
-                                    <span class="text-[11px] font-semibold text-gray-400 italic">Auto saat approve</span>
-                                @endif
-                            </td>
-                            <td class="py-3 px-3">
-                                <p class="font-bold text-gray-900 font-mono">{{ $sjLabel }}</p>
-                                <p class="text-[11px] text-gray-500 mt-0.5">
-                                    Container: <strong class="text-gray-700 font-mono">{{ $shipment->nomor_container_atau_plat ?: '-' }}</strong>
-                                </p>
-                                <p class="text-[10px] text-gray-400">
-                                    Submitted: {{ $shipment->submitted_at ? $shipment->submitted_at->format('d M Y H:i') : '-' }}
-                                </p>
-                            </td>
-                            <td class="py-3 px-3">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-blue-50 text-spv-blue border border-blue-200">
-                                    {{ strtoupper((string) $shipment->jenis_produk) }}
-                                </span>
-                                @if($shipment->product_variant_code || $shipment->product_variant_spec)
-                                    <p class="text-[11px] font-mono font-bold text-gray-700 mt-1">
-                                        {{ $shipment->product_variant_code ?: '' }} {{ $shipment->product_variant_spec ? '('.$shipment->product_variant_spec.')' : '' }}
-                                    </p>
-                                @endif
-                            </td>
-                            <td class="py-3 px-3">
-                                <p class="font-semibold text-gray-800">{{ $shipment->tujuan_pengiriman ?: ($shipment->baleInspection?->nama_pelanggan ?: '-') }}</p>
-                                <p class="text-[11px] text-gray-500 mt-0.5 font-mono">
-                                    {{ $shipment->plat_nomor ?: '-' }} &bull; {{ $shipment->nama_sopir ?: '-' }}
-                                </p>
-                            </td>
-                            <td class="py-3 px-3 whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border {{ $opStatus['badge_class'] }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ $opStatus['dot_class'] }}"></span>
-                                    {{ $opStatus['label'] }}
-                                </span>
-                                @if($gp?->gate_pass_no)
-                                    <p class="text-[10px] text-gray-500 font-mono mt-1">{{ $gp->gate_pass_no }}</p>
-                                @elseif(!empty($opStatus['sublabel']))
-                                    <p class="text-[10px] text-gray-400 mt-1">{{ $opStatus['sublabel'] }}</p>
-                                @endif
-                            </td>
-                            <td class="py-3 px-4 text-right whitespace-nowrap">
-                                <div class="flex items-center justify-end gap-1.5">
-                                    <a href="{{ route('gate-pass.show', $shipment->id) }}"
-                                       class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold {{ $isApproved ? 'bg-slate-100 text-gray-700 hover:bg-slate-200' : 'bg-spv-blue text-white hover:bg-blue-800 shadow-xs' }} transition-all">
-                                        <i class="ph-bold {{ $isApproved ? 'ph-eye' : 'ph-signature' }}"></i>
-                                        <span>{{ $isApproved ? 'Detail' : 'Proses & TTD' }}</span>
-                                    </a>
-                                    @if($isApproved)
-                                        <a href="{{ route('gate-pass.preview', $shipment->id) }}" target="_blank"
-                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white border border-gray-200 text-gray-700 hover:border-spv-blue hover:text-spv-blue transition-all"
-                                           title="Preview & Cetak">
-                                            <i class="ph-bold ph-printer"></i>
-                                        </a>
-                                        <a href="{{ route('gate-pass.pdf', $shipment->id) }}"
-                                           class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition-all"
-                                           title="Download PDF Gate Pass">
-                                            <i class="ph-bold ph-file-pdf"></i>
-                                        </a>
-                                    @endif
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-12 text-center text-gray-400">
-                                Tidak ada shipment berstatus <strong>Submitted</strong> yang sesuai filter saat ini.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        @if($shipments->hasPages())
-            <div class="p-4 border-t border-gray-100">
-                {{ $shipments->links() }}
-            </div>
-        @endif
+        @include('gate-pass.partials.shipment-table', [
+            'items' => $shipments,
+            'emptyMessage' => !empty($queueMode)
+                ? 'Tidak ada Gate Pass yang menunggu tanda tangan Anda saat ini.'
+                : 'Tidak ada shipment berstatus Submitted yang sesuai filter saat ini.',
+        ])
     </div>
+
+    @if(!empty($queueMode) && isset($signedShipments))
+        <!-- Card 2: Sudah Di-TTD (Riwayat) -->
+        <div class="mt-6 bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-emerald-200 overflow-hidden">
+            <div class="p-4 sm:p-5 bg-emerald-50/70 border-b border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-check-circle text-lg"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-xs sm:text-sm font-extrabold text-emerald-950">
+                            Sudah Di-TTD Oleh Anda ({{ $approvedCount }})
+                        </h2>
+                        <p class="text-[11px] text-emerald-800">
+                            Riwayat Gate Pass yang sudah melewati tahap tanda tangan Anda (mengikuti filter &amp; pencarian di atas).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            @include('gate-pass.partials.shipment-table', [
+                'items' => $signedShipments,
+                'emptyMessage' => 'Belum ada Gate Pass yang sudah Anda tandatangani.',
+            ])
+        </div>
+    @endif
 
 </x-layout>
