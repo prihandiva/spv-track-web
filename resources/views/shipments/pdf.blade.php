@@ -1569,7 +1569,7 @@
                 </table>
             </div>
 
-            <div class="section-title">4. Bukti Foto Loading Evidence (29 Titik SOP Inspeksi)</div>
+            <div class="section-title">4. Bukti Foto Loading Evidence (Titik SOP Inspeksi)</div>
             <div style="padding: 30px; text-align: center; border: 1px dashed #cbd5e1; border-radius: 6px; color: #64748b; font-size: 10px; margin-top: 15px;">
                 Belum ada bukti foto SOP yang diunggah untuk shipment ini.
             </div>
@@ -1609,7 +1609,7 @@
                 </div>
 
                 @if($gIndex === 0)
-                    <div class="section-title">4. Bukti Foto Loading Evidence (29 Titik SOP Inspeksi)</div>
+                    <div class="section-title">4. Bukti Foto Loading Evidence (Titik SOP Inspeksi)</div>
                 @else
                     <div class="section-title">4. Bukti Foto Loading Evidence (Lanjutan Bagian {{ $gIndex + 1 }} dari {{ $totalGalleryPages }})</div>
                 @endif

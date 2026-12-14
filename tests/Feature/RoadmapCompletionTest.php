@@ -196,7 +196,7 @@ class RoadmapCompletionTest extends TestCase
             'unit' => 'Big Bag',
             'description_text' => "- SODIUM SULPHATE\nMSKU5566778 SJ800556677",
             'purpose' => 'SALE',
-        ])->assertRedirect(route('gate-pass.preview', $sodiumShipment));
+        ])->assertRedirect(route('gate-pass.show', $sodiumShipment));
 
         $sodiumShipment->refresh();
         $gatePass = $sodiumShipment->gatePass;
@@ -309,7 +309,7 @@ class RoadmapCompletionTest extends TestCase
             'qty' => 60,
             'unit' => 'Bale',
             'description_lines' => ['- FIBER', 'MSKU4455667 SJ800445566'],
-            'status' => 'approved',
+            'status' => GatePass::STATUS_AUTHORIZED,
             'approved_by' => $signer->id,
             'approved_at' => now('Asia/Jakarta'),
             'signer_name' => 'DENI PRASETYO',
@@ -476,7 +476,7 @@ class RoadmapCompletionTest extends TestCase
             'description_text' => "- FIBER\n1.7/40\nSJ803282147\nS006173",
             'purpose' => 'EXP',
             'remarks' => 'OKE',
-        ])->assertRedirect(route('gate-pass.preview', $shipment));
+        ])->assertRedirect(route('gate-pass.show', $shipment));
 
         $res = $this->actingAs($admin)->get(route('shipments.download-pdf', $shipment));
         $res->assertOk();
@@ -755,7 +755,7 @@ class RoadmapCompletionTest extends TestCase
             'description_text' => "- FIBER\n1.7 / 40\nOOCU7777777\nSJ804445566",
             'purpose' => 'EXP',
             'remarks' => 'OKE',
-        ])->assertRedirect(route('gate-pass.preview', $shipment));
+        ])->assertRedirect(route('gate-pass.show', $shipment));
 
         $previewRes = $this->actingAs($admin)->get(route('gate-pass.preview', $shipment));
         $previewRes->assertOk()

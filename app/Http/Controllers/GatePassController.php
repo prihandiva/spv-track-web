@@ -215,10 +215,66 @@ class GatePassController extends Controller
             $firstShipmentId = $gatePass->shipments->first()?->id ?? $gatePass->shipment_id;
 
             return redirect()->route('gate-pass.show', $firstShipmentId)
-                ->with('success', "Draft Gate Pass {$gatePass->gate_pass_no} berhasil dibuat ({$gatePass->shipments->count()} shipment). Menunggu tanda tangan Supervisor.");
+                ->with('success', "Draft Gate Pass {$gatePass->gate_pass_no} berhasil dibuat ({$gatePass->shipments->count()} shipment). Periksa atau ubah isinya sebelum ditandatangani Supervisor.");
         } catch (DomainException $e) {
             return redirect()->route('gate-pass.index')->with('error', $e->getMessage());
         }
+    }
+
+    // =========================================================================
+    // FUNGSI : updateDraft
+    // TUJUAN : Mengizinkan Admin/Supervisor/Superadmin merevisi isi Draft Gate
+    //          Pass sebelum ditandatangani Supervisor (tanpa mengubah status).
+    // ALUR   : 1. Pastikan status Gate Pass masih STATUS_DRAFT.
+    //          2. Validasi seluruh field formulir Gate Pass.
+    //          3. Simpan perubahan ke gate_passes dan catat ke ShipmentActivity.
+    // =========================================================================
+    public function updateDraft(Request $request, GatePass $gatePass): RedirectResponse
+    {
+        if ($gatePass->status !== GatePass::STATUS_DRAFT) {
+            return back()->with('error', 'Isi Gate Pass sudah terkunci karena telah melewati tahap Draft.');
+        }
+
+        $validated = $request->validate([
+            'checklist_items' => ['required', 'array', 'min:1'],
+            'checklist_items.*' => ['string', 'in:'.implode(',', array_keys(GatePass::CHECKLIST_OPTIONS))],
+            'to_recipient' => ['required', 'string', 'max:500'],
+            'truck_no' => ['required', 'string', 'max:100'],
+            'driver_name' => ['required', 'string', 'max:150'],
+            'qty' => ['nullable', 'integer', 'min:0'],
+            'unit' => ['required', 'string', 'max:50'],
+            'description_text' => ['nullable', 'string', 'max:3000'],
+            'purpose' => ['nullable', 'string', 'max:100'],
+            'remarks' => ['nullable', 'string', 'max:2000'],
+        ], [
+            'checklist_items.required' => 'Minimal 1 checklist kategori Gate Pass wajib dipilih.',
+            'to_recipient.required' => 'Kolom To (Tujuan) wajib diisi.',
+            'truck_no.required' => 'Nomor truk/plat wajib diisi.',
+            'driver_name.required' => 'Nama sopir wajib diisi.',
+            'unit.required' => 'Satuan wajib diisi.',
+        ]);
+
+        $descriptionLines = array_values(array_filter(
+            array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($validated['description_text'] ?? '')) ?: []),
+            fn (string $line) => $line !== ''
+        ));
+
+        $gatePass->update([
+            'checklist_items' => array_values($validated['checklist_items']),
+            'to_recipient' => trim($validated['to_recipient']),
+            'truck_no' => strtoupper(trim($validated['truck_no'])),
+            'driver_name' => strtoupper(trim($validated['driver_name'])),
+            'qty' => isset($validated['qty']) ? (int) $validated['qty'] : null,
+            'unit' => trim($validated['unit']),
+            'description_lines' => $descriptionLines,
+            'purpose' => strtoupper(trim((string) ($validated['purpose'] ?? ''))),
+            'remarks' => trim((string) ($validated['remarks'] ?? '')) ?: null,
+        ]);
+
+        $firstShipmentId = $gatePass->shipments()->first()?->id ?? $gatePass->shipment_id;
+
+        return redirect()->route('gate-pass.show', $firstShipmentId)
+            ->with('success', "Perubahan Draft Gate Pass {$gatePass->gate_pass_no} berhasil disimpan.");
     }
 
     /**

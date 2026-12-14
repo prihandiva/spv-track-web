@@ -1606,6 +1606,49 @@
         </template>
     </div>
 
+    @if($shipment->manualDocuments->isNotEmpty())
+    <div class="mt-6 bg-white rounded-2xl border border-amber-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 bg-amber-50 border-b border-amber-100 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <i class="ph-bold ph-warning-circle text-amber-600 text-lg"></i>
+                <h3 class="text-sm font-bold text-amber-900">Dokumen Manual Terlampir (Hybrid / Mode Darurat)</h3>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 text-[10px] font-bold">NO DIGITAL STAMP</span>
+        </div>
+        <div class="divide-y divide-amber-100">
+            @foreach($shipment->manualDocuments as $manualDoc)
+                <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 {{ $manualDoc->isVoided() ? 'opacity-60' : '' }}">
+                    <div class="space-y-0.5">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">MANUAL</span>
+                            <span class="text-sm font-semibold text-gray-800">
+                                {{ $manualDoc->typeLabel() }}
+                                {{ $manualDoc->document_number ? '— '.$manualDoc->document_number : '' }}
+                            </span>
+                            @if($manualDoc->isVoided())
+                                <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">VOID</span>
+                            @elseif($manualDoc->isAcknowledged())
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Sudah Diperiksa</span>
+                            @endif
+                        </div>
+                        <div class="text-xs text-gray-500">
+                            Kejadian (kertas): <strong>{{ $manualDoc->occurred_at->format('d/m/Y H:i') }}</strong> ·
+                            Unggah: {{ $manualDoc->recorded_at->format('d/m/Y H:i') }} WIB
+                            @if($manualDoc->period)
+                                · Periode: {{ $manualDoc->period->title }}
+                            @endif
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0">
+                        <a href="{{ route('manual-emergency.show', $manualDoc) }}" class="text-xs font-bold text-[#285491] hover:underline">Detail</a>
+                        <a href="{{ route('manual-emergency.download', $manualDoc) }}" class="text-xs font-bold text-gray-600 hover:underline">Unduh</a>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     <!-- Modal Konfirmasi Hapus Shipment (Superadmin Only) -->
     @if(auth()->user()?->isSuperadmin())
     <div x-cloak

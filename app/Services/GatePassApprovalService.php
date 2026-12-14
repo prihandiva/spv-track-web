@@ -381,7 +381,7 @@ class GatePassApprovalService
                     'description_lines' => $descriptionLines,
                     'purpose' => strtoupper(trim((string) ($validated['purpose'] ?? ''))),
                     'remarks' => trim((string) ($validated['remarks'] ?? '')) ?: null,
-                    'status' => 'approved',
+                    'status' => GatePass::STATUS_AUTHORIZED,
                     'approved_by' => $signer->id,
                     'approved_at' => $approvedAtUtc,
                     'signer_name' => $signerName,
@@ -729,7 +729,7 @@ class GatePassApprovalService
                 $shipments,
                 $ipAddress
             ) {
-                $updates = ['status' => $stageConfig['next_status']];
+                $updates = [];
 
                 // Izinkan edit rincian form hanya sebelum Manager Authorize
                 if (in_array($roleSlot, [SignatureStamp::ROLE_REQUESTED_ISSUED, SignatureStamp::ROLE_AUTHORIZED_BY], true) && ! empty($validated)) {
@@ -788,7 +788,13 @@ class GatePassApprovalService
                     $updates['pdf_error'] = null;
                 }
 
-                $gatePass->update($updates);
+                // Perubahan status Gate Pass dipusatkan melalui OperationalStatusService
+                // agar transisi selalu tervalidasi terhadap alur resmi.
+                \App\Services\OperationalStatusService::transitionGatePass(
+                    $gatePass,
+                    $stageConfig['next_status'],
+                    $updates
+                );
                 $gatePass->refresh();
 
                 $stampPayload = [

@@ -143,7 +143,7 @@ class YarnAndSliverFlowTest extends TestCase
             'description_text' => "- YARN\nMVS\nSJ803289001",
             'remarks' => "31 Pallet\nNett: 5,987.520 Kg",
             'purpose' => 'LOKAL',
-        ])->assertRedirect(route('gate-pass.preview', $shipment->id));
+        ])->assertRedirect(route('gate-pass.show', $shipment->id));
 
         $gp = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('Y 100001', $gp->gate_pass_no);
@@ -226,7 +226,7 @@ class YarnAndSliverFlowTest extends TestCase
             'description_text' => "- SLIVER\nSliver Regular (Allocation)\nMSKU8889991   SJ803289002\nS998811",
             'remarks' => 'Total: 2,612.000 Kgs',
             'purpose' => 'EXP',
-        ])->assertRedirect(route('gate-pass.preview', $shipment->id));
+        ])->assertRedirect(route('gate-pass.show', $shipment->id));
 
         $gp = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('SL 100001', $gp->gate_pass_no);

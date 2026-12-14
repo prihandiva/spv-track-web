@@ -216,7 +216,7 @@ class GatePassFlowTest extends TestCase
 
         $gatePass = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('F 175324', $gatePass->gate_pass_no);
-        $this->assertEquals('approved', $gatePass->status);
+        $this->assertEquals('authorized', $gatePass->status);
         $this->assertEquals('DADAN NURHIDAYAT', $gatePass->signer_name);
         $this->assertEquals('Logistics & Warehouse Manager', $gatePass->signer_position);
         $this->assertEquals('Logistics & Warehouse', $gatePass->signer_department);

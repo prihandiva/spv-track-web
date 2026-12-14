@@ -45,6 +45,20 @@ class SettingController extends Controller
 
         $settings = SystemSetting::all();
 
+        $activeRoles = User::query()
+            ->select('role')
+            ->distinct()
+            ->orderBy('role')
+            ->pluck('role')
+            ->map(fn ($r) => ucfirst((string) $r))
+            ->values();
+        $totalRoles = $activeRoles->count();
+        $rolesLabel = $activeRoles->implode(', ');
+
+        $productTypesLabel = collect(\App\Services\SystemOptionService::commodityValues())
+            ->map(fn ($c) => ucfirst((string) $c))
+            ->implode(', ');
+
         return view('settings.index', compact(
             'totalUsers',
             'totalSuperadmin',
@@ -64,7 +78,10 @@ class SettingController extends Controller
             'totalEmkls',
             'totalEmklsActive',
             'totalProductVariants',
-            'settings'
+            'settings',
+            'totalRoles',
+            'rolesLabel',
+            'productTypesLabel'
         ));
     }
 }

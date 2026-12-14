@@ -167,7 +167,7 @@ class FieldAppController extends Controller
         $jenisPengiriman = in_array($request->input('jenis_pengiriman'), ['export', 'lokal'], true)
             ? $request->input('jenis_pengiriman')
             : ($shipment?->jenis_pengiriman ?: 'export');
-        $cuaca = in_array($request->input('cuaca'), ['kering', 'mendung', 'hujan', 'gerimis'], true)
+        $cuaca = in_array($request->input('cuaca'), \App\Services\SystemOptionService::cuacaValues(), true)
             ? $request->input('cuaca')
             : ($shipment?->cuaca ?: 'kering');
         $waktu = in_array($request->input('waktu'), ['pagi', 'siang', 'sore', 'malam'], true)
@@ -296,8 +296,8 @@ class FieldAppController extends Controller
             'nama_sopir' => 'required|string|max:255',
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
-            'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
-            'waktu' => 'required|in:pagi,siang,sore,malam',
+            'cuaca' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::cuacaValues())],
+            'waktu' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::waktuValues())],
             'tanggal_staging' => $tanggalStagingRule,
             'warehouse_type' => 'required|in:internal,external',
             'warehouse_lokasi' => 'required|string|max:255',
@@ -540,8 +540,8 @@ class FieldAppController extends Controller
             'nama_sopir' => 'required|string|max:255',
             'nomor_seal' => 'nullable|string|max:255',
             'nomor_container_atau_plat' => 'required|string|max:255',
-            'cuaca' => 'required|in:kering,mendung,hujan,gerimis',
-            'waktu' => 'required|in:pagi,siang,sore,malam',
+            'cuaca' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::cuacaValues())],
+            'waktu' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::waktuValues())],
             'tanggal_staging' => 'required|date',
             'warehouse_type' => 'required|in:internal,external',
             'warehouse_lokasi' => 'required|string|max:255',

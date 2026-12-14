@@ -10,6 +10,7 @@ use App\Http\Controllers\GatePassController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\KaryawanController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\ManualEmergencyController;
 use App\Http\Controllers\PicklistController;
 use App\Http\Controllers\ProductVariantController;
 use App\Http\Controllers\SettingController;
@@ -36,6 +37,11 @@ Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->nam
 
 // Public Gate Pass QR Verification (untuk Security / Eksternal tanpa login)
 Route::get('/verify/gate-pass/{token}', [GatePassController::class, 'verify'])->name('gate-pass.verify');
+
+// Public Manual Document Verification (tanpa digital stamp / QR)
+Route::get('/verify/manual/{documentNumber}', [ManualEmergencyController::class, 'publicVerify'])
+    ->name('manual-emergency.verify')
+    ->middleware('throttle:30,1');
 
 // Halaman Verifikasi Publik Tanda Tangan Elektronik (tanpa login, rate limited)
 Route::get('/v/{token}', [VerificationController::class, 'show'])
@@ -86,6 +92,10 @@ Route::middleware('auth')->group(function () {
         Route::post('/gate-pass/draft', [GatePassController::class, 'createDraft'])
             ->name('gate-pass.create-draft')
             ->middleware('role:admin,superadmin');
+        Route::post('/gate-pass/{gatePass}/draft', [GatePassController::class, 'updateDraft'])
+            ->name('gate-pass.update-draft')
+            ->whereNumber('gatePass')
+            ->middleware('role:admin,supervisor,superadmin');
         Route::get('/shipments/{shipment}/gate-pass', [GatePassController::class, 'show'])->name('gate-pass.show')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/preview', [GatePassController::class, 'preview'])->name('gate-pass.preview')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/pdf', [GatePassController::class, 'downloadPdf'])->name('gate-pass.pdf')->whereNumber('shipment');
@@ -186,7 +196,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/shipments/{shipment}/truck-checklist/print', [TruckChecklistController::class, 'print'])->name('shipments.truck-checklist.print');
     Route::get('/shipments/{shipment}/truck-checklist/pdf', [TruckChecklistController::class, 'downloadPdf'])->name('shipments.truck-checklist.pdf');
 
-    // 6. Pengaturan & Master Data (HANYA SUPERADMIN)
+    // 6. Mode Darurat & Unggah Dokumen Manual (tanpa digital stamping ulang)
+    Route::prefix('mode-darurat')->name('manual-emergency.')->middleware('role:superadmin,manager,supervisor,admin')->group(function () {
+        Route::get('/', [ManualEmergencyController::class, 'index'])->name('index');
+        Route::post('/periods', [ManualEmergencyController::class, 'storePeriod'])->name('periods.store');
+        Route::post('/periods/{period}/close', [ManualEmergencyController::class, 'closePeriod'])->name('periods.close');
+        Route::post('/documents', [ManualEmergencyController::class, 'storeDocument'])->name('documents.store');
+        Route::get('/documents/{manualDocument}', [ManualEmergencyController::class, 'showDocument'])->name('show')->whereNumber('manualDocument');
+        Route::get('/documents/{manualDocument}/download', [ManualEmergencyController::class, 'downloadDocument'])->name('download')->whereNumber('manualDocument');
+        Route::post('/documents/{manualDocument}/acknowledge', [ManualEmergencyController::class, 'acknowledge'])->name('acknowledge')->whereNumber('manualDocument');
+        Route::post('/documents/{manualDocument}/void', [ManualEmergencyController::class, 'void'])->name('void')->whereNumber('manualDocument');
+    });
+
+    // 7. Pengaturan & Master Data (HANYA SUPERADMIN)
     Route::prefix('pengaturan')->name('settings.')->middleware('role:superadmin')->group(function () {
         Route::get('/', [SettingController::class, 'index'])->name('index');
 

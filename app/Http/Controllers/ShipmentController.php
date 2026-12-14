@@ -98,6 +98,8 @@ class ShipmentController extends Controller
             'yarnPicklist.items',
             'sliverPicklist.items',
             'gatePass.approver',
+            'manualDocuments.period',
+            'manualDocuments.acknowledger',
         ];
 
         if ($includeActivities) {

@@ -407,7 +407,7 @@ class SignatureVerificationTest extends TestCase
             ->assertSessionHas('warning');
 
         $gatePass = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
-        $this->assertEquals('approved', $gatePass->status);
+        $this->assertEquals('authorized', $gatePass->status);
         $this->assertEquals('failed', $gatePass->pdf_status);
         $this->assertDatabaseCount('signature_stamps', 1);
         $this->assertDatabaseCount('stamp_documents', 0);

@@ -53,9 +53,6 @@ class SopSettingController extends Controller
         $totalOpsional = SopPhotoPoint::where('wajib', false)->count();
         $totalFoto = SopPhotoPoint::where('tipe_item', 'foto')->count();
         $totalVideo = SopPhotoPoint::where('tipe_item', 'video')->count();
-        $totalOcr = SopPhotoPoint::where('perlu_ocr_container', true)->count();
-        $totalAiPerson = SopPhotoPoint::where('perlu_deteksi_orang', true)->count();
-        $totalAiBarcode = SopPhotoPoint::where('perlu_deteksi_barcode', true)->count();
 
         $maxUrutan = (int) SopPhotoPoint::max('urutan');
         $totalTerhapus = SopPhotoPoint::onlyTrashed()->count();
@@ -67,9 +64,6 @@ class SopSettingController extends Controller
             'totalOpsional',
             'totalFoto',
             'totalVideo',
-            'totalOcr',
-            'totalAiPerson',
-            'totalAiBarcode',
             'totalTerhapus',
             'showingTrashed',
             'maxUrutan'
@@ -88,9 +82,6 @@ class SopSettingController extends Controller
             'jenis_pengiriman' => ['required', 'in:both,export,lokal'],
             'tipe_item' => ['required', 'in:foto,dokumen,video'],
             'wajib' => ['nullable', 'boolean'],
-            'perlu_ocr_container' => ['nullable', 'boolean'],
-            'perlu_deteksi_orang' => ['nullable', 'boolean'],
-            'perlu_deteksi_barcode' => ['nullable', 'boolean'],
         ], [
             'nama_titik.required' => 'Nama titik SOP wajib diisi.',
             'urutan.required' => 'Nomor urutan titik wajib ditentukan.',
@@ -99,9 +90,6 @@ class SopSettingController extends Controller
         ]);
 
         $validated['wajib'] = $request->boolean('wajib');
-        $validated['perlu_ocr_container'] = $request->boolean('perlu_ocr_container');
-        $validated['perlu_deteksi_orang'] = $request->boolean('perlu_deteksi_orang');
-        $validated['perlu_deteksi_barcode'] = $request->boolean('perlu_deteksi_barcode');
 
         $point = SopPhotoPoint::create($validated);
 
@@ -121,9 +109,6 @@ class SopSettingController extends Controller
             'jenis_pengiriman' => ['required', 'in:both,export,lokal'],
             'tipe_item' => ['required', 'in:foto,dokumen,video'],
             'wajib' => ['nullable', 'boolean'],
-            'perlu_ocr_container' => ['nullable', 'boolean'],
-            'perlu_deteksi_orang' => ['nullable', 'boolean'],
-            'perlu_deteksi_barcode' => ['nullable', 'boolean'],
         ], [
             'nama_titik.required' => 'Nama titik SOP wajib diisi.',
             'urutan.required' => 'Nomor urutan titik wajib ditentukan.',
@@ -132,9 +117,6 @@ class SopSettingController extends Controller
         ]);
 
         $validated['wajib'] = $request->boolean('wajib');
-        $validated['perlu_ocr_container'] = $request->boolean('perlu_ocr_container');
-        $validated['perlu_deteksi_orang'] = $request->boolean('perlu_deteksi_orang');
-        $validated['perlu_deteksi_barcode'] = $request->boolean('perlu_deteksi_barcode');
 
         $sopPhotoPoint->update($validated);
 
@@ -149,7 +131,7 @@ class SopSettingController extends Controller
     {
         $field = $request->input('field');
 
-        $allowedFields = ['wajib', 'perlu_ocr_container', 'perlu_deteksi_orang', 'perlu_deteksi_barcode'];
+        $allowedFields = ['wajib'];
 
         if (! in_array($field, $allowedFields, true)) {
             return back()->with('error', 'Bidang pengaturan tidak valid.');
@@ -168,9 +150,6 @@ class SopSettingController extends Controller
 
         $fieldName = match ($field) {
             'wajib' => 'Kewajiban titik',
-            'perlu_ocr_container' => 'Validasi OCR Container',
-            'perlu_deteksi_orang' => 'Deteksi Orang AI',
-            'perlu_deteksi_barcode' => 'Deteksi Barcode AI',
             default => $field,
         };
 

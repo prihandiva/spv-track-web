@@ -157,11 +157,11 @@
                     <div class="w-full h-1.5 bg-amber-100 rounded-full overflow-hidden">
                         <div class="h-full bg-amber-500 rounded-full" style="width: {{ $pendingPct }}%"></div>
                     </div>
-                    <p class="text-[11px] text-gray-500 mt-1.5">Draft / TTD Supervisor / TTD Manager</p>
+                    <p class="text-[11px] text-gray-500 mt-1.5">Draft GP / TTD Supervisor / TTD Manager</p>
                 </div>
             </a>
 
-            <!-- Sudah Authorized Manager -->
+            <!-- TTD Manager -->
             <a href="{{ route('gate-pass.index', array_filter(['status' => 'approved', 'commodity' => $commodityFilter !== 'all' ? $commodityFilter : null, 'date_filter' => ($dateFilter ?? 'all') !== 'all' ? $dateFilter : null, 'search' => $search ?: null])) }}"
                class="group relative overflow-hidden bg-white p-4 sm:p-5 rounded-2xl border {{ $statusFilter === 'approved' ? 'border-purple-500 ring-2 ring-purple-500/15' : 'border-gray-100 hover:border-purple-200' }} shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:shadow-md transition-all">
                 <div class="flex items-start justify-between gap-3">

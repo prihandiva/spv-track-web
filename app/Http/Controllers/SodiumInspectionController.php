@@ -192,7 +192,7 @@ class SodiumInspectionController extends Controller
             'tanggal_produksi' => 'nullable|date',
             'kondisi_truck' => 'required|in:BAIK,SEDANG,BURUK',
             'timbang_kosong' => 'required|in:SUDAH,BELUM',
-            'cuaca_saat_muat' => 'required|in:HUJAN LEBAT,HUJAN GERIMIS,KERING',
+            'cuaca_saat_muat' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::cuacaChecklistValues())],
             'operator_jumlah_bags' => 'nullable|integer|min:0',
             'operator_jumlah_ton' => 'nullable|numeric|min:0',
             'operator_packaging_kg' => 'nullable|in:25,50,1000,2000',

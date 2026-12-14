@@ -287,9 +287,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">29 Titik SOP &amp; Inspeksi</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Titik SOP &amp; Inspeksi</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Unggah foto/video 29 titik SOP berstempel waktu (WIB) serta lengkapi form inspeksi fisik.
+                                Unggah foto/video titik SOP berstempel waktu (WIB) serta lengkapi form inspeksi fisik.
                             </p>
                         </div>
                     </div>
@@ -369,50 +369,16 @@
                 </div>
 
                 <div class="space-y-2">
-                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 shrink-0 mt-0.5 w-28 justify-center">
-                            Draft
-                        </span>
-                        <p class="text-[11px] text-gray-600 leading-relaxed">
-                            <strong>Staging Berjalan:</strong> Data &amp; foto 29 titik SOP masih dalam proses pengisian (auto-save aktif) dan belum dikunci.
-                        </p>
-                    </div>
-
-                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200 shrink-0 mt-0.5 w-28 justify-center">
-                            Submitted
-                        </span>
-                        <p class="text-[11px] text-gray-600 leading-relaxed">
-                            <strong>Staging Selesai:</strong> Seluruh bukti SOP &amp; inspeksi lengkap terkunci; siap dibuatkan Draft Gate Pass oleh Admin.
-                        </p>
-                    </div>
-
-                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 shrink-0 mt-0.5 w-28 justify-center">
-                            TTD Supervisor
-                        </span>
-                        <p class="text-[11px] text-gray-600 leading-relaxed">
-                            <strong>Requested &amp; Issued:</strong> Draft Gate Pass sudah ditandatangani Supervisor, menunggu otorisasi Manager.
-                        </p>
-                    </div>
-
-                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200 shrink-0 mt-0.5 w-28 justify-center">
-                            Authorized
-                        </span>
-                        <p class="text-[11px] text-gray-600 leading-relaxed">
-                            <strong>Otorisasi Manager:</strong> Sudah ditandatangani Manager (QR aktif), hanya bisa <em>Preview</em> sampai Security tanda tangan.
-                        </p>
-                    </div>
-
-                    <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 mt-0.5 w-28 justify-center">
-                            Siap Keluar
-                        </span>
-                        <p class="text-[11px] text-gray-600 leading-relaxed">
-                            <strong>Security Checked:</strong> Seluruh 3 QR TTD lengkap, PDF resmi terbit untuk dicetak/unduh, dan armada diizinkan keluar.
-                        </p>
-                    </div>
+                    @foreach(\App\Services\OperationalStatusService::allDefinitions() as $statusDef)
+                        <div class="flex items-start gap-2.5 p-1.5 rounded-xl hover:bg-slate-50/70 transition-colors">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 mt-0.5 w-28 justify-center {{ $statusDef['badge_class'] }}">
+                                {{ $statusDef['label'] }}
+                            </span>
+                            <p class="text-[11px] text-gray-600 leading-relaxed">
+                                <strong>{{ $statusDef['short_title'] }}:</strong> {{ $statusDef['description'] }}
+                            </p>
+                        </div>
+                    @endforeach
 
                     <!-- Kategori Armada -->
                     <div class="pt-2 border-t border-gray-100 grid grid-cols-2 gap-2">

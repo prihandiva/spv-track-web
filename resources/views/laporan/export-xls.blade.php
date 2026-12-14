@@ -46,7 +46,7 @@
             <td>Sodium: {{ $summary->total_sodium }}</td>
             <td>Export: {{ $summary->total_export }}</td>
             <td>Lokal: {{ $summary->total_lokal }}</td>
-            <td>Foto SOP Lengkap (27/27): {{ $summary->total_lengkap }} ({{ $summary->avg_compliance }}%)</td>
+            <td>Foto SOP Lengkap: {{ $summary->total_lengkap }} ({{ $summary->avg_compliance }}%)</td>
             <td>OCR Valid: {{ $summary->ocr_valid }}</td>
         </tr>
     </table>

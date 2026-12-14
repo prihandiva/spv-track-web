@@ -1,4 +1,4 @@
-<x-layout :title="'Master 27 Titik SOP'">
+<x-layout :title="'Master Titik SOP'">
 
     <div x-data="{
         createModalOpen: false,
@@ -40,7 +40,7 @@
         <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] mb-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 class="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Master Data 27 Titik SOP Evidence</h1>
+                    <h1 class="text-xl lg:text-2xl font-black text-gray-800 tracking-tight">Master Data Titik SOP Evidence</h1>
                     <p class="text-xs text-gray-500 mt-1">Konfigurasi baku titik foto (JPG) dan video (MP4) unggah evidence staging serta aturan wajib/opsional.</p>
                 </div>
                 <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
@@ -52,7 +52,7 @@
                     <button type="button" @click="resetModalOpen = true"
                             class="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-gray-200 transition-all flex-1 sm:flex-none">
                         <i class="ph-bold ph-arrow-counter-clockwise text-base text-gray-500"></i>
-                        Reset Standar 27 Titik
+                        Reset Standar Default
                     </button>
                     <button type="button" @click="createModalOpen = true"
                             class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all flex-1 sm:flex-none">
@@ -74,7 +74,7 @@
                 suffix="Titik"
                 icon="ph-fill ph-list-numbers"
                 theme="emerald"
-                :href="route('settings.sop.index', array_filter(['search' => request('search')]))"
+                :href="route('settings.sop.index', array_filter(['search' => request('search')], fn ($v) => $v !== null && $v !== ''))"
                 :active="empty($showingTrashed) && !request()->filled('wajib') && !request()->filled('tipe_item')" />
 
             <x-stat-card
@@ -83,7 +83,7 @@
                 suffix="Titik"
                 icon="ph-fill ph-check-circle"
                 theme="blue"
-                :href="route('settings.sop.index', array_filter(['wajib' => '1', 'search' => request('search')]))"
+                :href="route('settings.sop.index', array_filter(['wajib' => '1', 'search' => request('search')], fn ($v) => $v !== null && $v !== ''))"
                 :active="empty($showingTrashed) && request('wajib') === '1'" />
 
             <x-stat-card
@@ -92,7 +92,7 @@
                 suffix="Titik"
                 icon="ph-fill ph-minus-circle"
                 theme="amber"
-                :href="route('settings.sop.index', array_filter(['wajib' => '0', 'search' => request('search')]))"
+                :href="route('settings.sop.index', array_filter(['wajib' => '0', 'search' => request('search')], fn ($v) => $v !== null && $v !== ''))"
                 :active="empty($showingTrashed) && request('wajib') === '0'" />
 
             <x-stat-card
@@ -100,7 +100,7 @@
                 :value="$totalFoto . ' JPG / ' . $totalVideo . ' MP4'"
                 icon="ph-fill ph-file-video"
                 theme="purple"
-                :href="route('settings.sop.index', array_filter(['tipe_item' => 'video', 'search' => request('search')]))"
+                :href="route('settings.sop.index', array_filter(['tipe_item' => 'video', 'search' => request('search')], fn ($v) => $v !== null && $v !== ''))"
                 :active="empty($showingTrashed) && request('tipe_item') === 'video'" />
         </div>
 

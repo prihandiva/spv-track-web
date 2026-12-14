@@ -207,7 +207,7 @@ class SodiumFlowTest extends TestCase
             'description_text' => "Sodium Sulphate\nCSNU 2776349\nOOLKSY 2269",
             'remarks' => "@ 1000 kgs SPV Logo\nSJ803283908\nSHIKOKU",
             'purpose' => 'EXP',
-        ])->assertRedirect(route('gate-pass.preview', $shipment->id));
+        ])->assertRedirect(route('gate-pass.show', $shipment->id));
 
         $gatePass = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('S 94703', $gatePass->gate_pass_no);

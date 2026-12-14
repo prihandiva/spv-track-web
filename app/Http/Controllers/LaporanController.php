@@ -55,7 +55,7 @@ class LaporanController extends Controller
             ['path' => LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
         );
 
-        // Data untuk Tab 2 (Audit Kepatuhan 27 Titik SOP)
+        // Data untuk Tab 2 (Audit Kepatuhan Titik SOP)
         $sopPoints = SopPhotoPoint::orderBy('urutan')->get();
         $sopAuditMatrix = $this->buildSopAuditMatrix($sopPoints, $allShipments);
 
@@ -135,7 +135,7 @@ class LaporanController extends Controller
                 'Forwarding Agent',
                 'Tujuan Pengiriman',
                 'Petugas Staging',
-                'Kelengkapan Foto SOP (dari 27)',
+                'Kelengkapan Foto SOP',
                 'Persentase Kepatuhan SOP (%)',
                 'Status Kepatuhan',
                 'Validasi OCR Container',
@@ -167,7 +167,7 @@ class LaporanController extends Controller
                     $s->agen_forwarding ?? '-',
                     $s->tujuan_pengiriman ?? '-',
                     $petugasNames,
-                    "{$s->points_count} / 27",
+                    "{$s->points_count} / {$s->total_sop_points}",
                     "{$s->compliance_rate}%",
                     $s->is_complete ? 'Lengkap (100%)' : 'Belum Lengkap',
                     $s->ocr_label,
@@ -365,9 +365,10 @@ class LaporanController extends Controller
         }
 
         $shipments = $query->get();
+        $totalSopPoints = max(1, SopPhotoPoint::count());
 
-        // Pengayaan Tiap Record Shipment dengan Kalkulasi Titik SOP
-        return $shipments->map(function ($shipment) {
+        // Pengayaan Tiap Record Shipment dengan Kalkulasi Titik SOP (dinamis dari DB)
+        return $shipments->map(function ($shipment) use ($totalSopPoints) {
             $pointNumbers = collect();
 
             // Dari evidence_items
@@ -382,8 +383,9 @@ class LaporanController extends Controller
 
             $shipment->unique_points = $uniquePoints;
             $shipment->points_count = $pointsCount;
-            $shipment->compliance_rate = round(($pointsCount / 27) * 100, 1);
-            $shipment->is_complete = $pointsCount >= 27;
+            $shipment->total_sop_points = $totalSopPoints;
+            $shipment->compliance_rate = round(($pointsCount / $totalSopPoints) * 100, 1);
+            $shipment->is_complete = $pointsCount >= $totalSopPoints;
 
             // Evaluasi Status Dokumen
             $shipment->ocr_checked = false;
@@ -427,6 +429,9 @@ class LaporanController extends Controller
         }
         $uniquePetugasCount = $petugasIds->unique()->count();
 
+        $gatePassReady = $shipments->filter(fn ($s) => $s->resolvedGatePass()?->isSecurityChecked() === true)->count();
+        $manualDocsCount = \App\Models\ManualDocument::whereNull('voided_at')->count();
+
         return (object) [
             'total_shipments' => $total,
             'total_submitted' => $submitted,
@@ -442,12 +447,14 @@ class LaporanController extends Controller
             'total_kurang' => $kurang,
             'avg_compliance' => $avgCompliance,
             'ocr_valid' => $ocrValid,
+            'gate_pass_ready' => $gatePassReady,
+            'manual_documents_count' => $manualDocsCount,
             'unique_petugas_count' => $uniquePetugasCount,
         ];
     }
 
     /**
-     * Bangun matriks kepatuhan 27 titik foto SOP.
+     * Bangun matriks kepatuhan titik foto SOP secara dinamis.
      */
     protected function buildSopAuditMatrix(Collection $sopPoints, Collection $shipments): Collection
     {

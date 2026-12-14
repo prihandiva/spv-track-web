@@ -19,7 +19,7 @@
                         </span>
                     </div>
                     <p class="text-xs text-gray-500 mt-1 max-w-xl">
-                        Rekapitulasi logistik berkala, evaluasi kepatuhan 27 titik foto SOP, dan pusat ekspor dokumen resmi warehouse.
+                        Rekapitulasi logistik berkala, evaluasi kepatuhan titik foto SOP, dan pusat ekspor dokumen resmi warehouse.
                     </p>
                 </div>
 
@@ -276,8 +276,8 @@
                         <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Kepatuhan 27 SOP</label>
                         <select name="compliance" class="w-full text-xs bg-gray-50 border border-gray-200 rounded-xl px-2.5 py-1.5 outline-none focus:ring-2 focus:ring-spv-blue">
                             <option value="">Semua Kondisi</option>
-                            <option value="lengkap" {{ request('compliance') === 'lengkap' ? 'selected' : '' }}>Lengkap 27 Titik (100%)</option>
-                            <option value="kurang" {{ request('compliance') === 'kurang' ? 'selected' : '' }}>Foto Belum Lengkap (&lt;27)</option>
+                            <option value="lengkap" {{ request('compliance') === 'lengkap' ? 'selected' : '' }}>Lengkap (100%)</option>
+                            <option value="kurang" {{ request('compliance') === 'kurang' ? 'selected' : '' }}>Foto Belum Lengkap</option>
                         </select>
                     </div>
 
@@ -298,8 +298,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <!-- 1. Total Armada -->
             <div class="bg-white rounded-2xl p-5 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 flex flex-col justify-between relative overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-blue-50 pointer-events-none"></div>
-                <div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-blue-50 pointer-events-none z-0"></div>
+                <div class="relative z-10">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Total Armada Staging</span>
                         <div class="w-8 h-8 rounded-xl bg-blue-50 text-spv-blue flex items-center justify-center">
@@ -311,7 +311,7 @@
                         <span class="text-xs text-gray-500 font-medium">Kontainer / Truk</span>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                <div class="relative z-10 mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
                     <span class="text-gray-500">
                         Fiber: <strong class="text-gray-800">{{ $summary->total_fiber }}</strong> &bull;
                         Sodium: <strong class="text-gray-800">{{ $summary->total_sodium }}</strong>
@@ -325,10 +325,10 @@
 
             <!-- 2. Kepatuhan SOP Foto -->
             <div class="bg-white rounded-2xl p-5 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 flex flex-col justify-between relative overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-emerald-50 pointer-events-none"></div>
-                <div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-emerald-50 pointer-events-none z-0"></div>
+                <div class="relative z-10">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Kepatuhan 27 Titik SOP</span>
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Kepatuhan Titik SOP</span>
                         <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
                             <i class="ph-fill ph-shield-check text-lg"></i>
                         </div>
@@ -338,44 +338,44 @@
                         <span class="text-xs text-gray-500 font-medium">Rata-rata Kelengkapan</span>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-gray-100">
+                <div class="relative z-10 mt-4 pt-3 border-t border-gray-100">
                     <div class="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden mb-1.5">
                         <div class="bg-emerald-500 h-1.5 rounded-full" style="width: {{ min(100, $summary->avg_compliance) }}%;"></div>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-gray-500">
-                        <span><strong class="text-emerald-700 font-bold">{{ $summary->total_lengkap }}</strong> Lengkap (27/27)</span>
+                        <span><strong class="text-emerald-700 font-bold">{{ $summary->total_lengkap }}</strong> Lengkap</span>
                         <span><strong class="text-amber-600 font-bold">{{ $summary->total_kurang }}</strong> Belum Lengkap</span>
                     </div>
                 </div>
             </div>
 
-            <!-- 3. Validasi OCR Fisik Kontainer -->
+            <!-- 3. Gate Pass Siap Keluar & Arsip Dokumen Manual -->
             <div class="bg-white rounded-2xl p-5 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 flex flex-col justify-between relative overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-purple-50 pointer-events-none"></div>
-                <div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-purple-50 pointer-events-none z-0"></div>
+                <div class="relative z-10">
                     <div class="flex items-center justify-between mb-3">
-                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Validasi OCR Kontainer</span>
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Gate Pass &amp; Arsip Manual</span>
                         <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-                            <i class="ph-fill ph-scan text-lg"></i>
+                            <i class="ph-fill ph-seal-check text-lg"></i>
                         </div>
                     </div>
                     <div class="flex items-baseline gap-2">
-                        <span class="text-3xl font-black text-gray-900">{{ $summary->ocr_valid }}</span>
-                        <span class="text-xs text-gray-500 font-medium">/ {{ $summary->total_shipments }} Cocok Fisik</span>
+                        <span class="text-3xl font-black text-gray-900">{{ $summary->gate_pass_ready }}</span>
+                        <span class="text-xs text-gray-500 font-medium">/ {{ $summary->total_shipments }} TTD Security</span>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
-                    <span class="text-gray-500">Tingkat Akurasi AI:</span>
-                    <span class="font-bold text-purple-700">
-                        {{ $summary->total_shipments > 0 ? round(($summary->ocr_valid / $summary->total_shipments) * 100, 1) : 0 }}% Terverifikasi
-                    </span>
+                <div class="relative z-10 mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                    <span class="text-gray-500">Dokumen Manual Aktif:</span>
+                    <a href="{{ route('manual-emergency.index') }}" class="font-bold text-amber-700 hover:underline">
+                        {{ $summary->manual_documents_count }} Dokumen
+                    </a>
                 </div>
             </div>
 
             <!-- 4. Personil Petugas Lapangan -->
             <div class="bg-white rounded-2xl p-5 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 flex flex-col justify-between relative overflow-hidden">
-                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-teal-50 pointer-events-none"></div>
-                <div>
+                <div class="absolute -right-4 -bottom-4 w-20 h-20 rounded-full bg-teal-50 pointer-events-none z-0"></div>
+                <div class="relative z-10">
                     <div class="flex items-center justify-between mb-3">
                         <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">Personil Lapangan</span>
                         <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center">
@@ -387,7 +387,7 @@
                         <span class="text-xs text-gray-500 font-medium">Petugas Bertugas</span>
                     </div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
+                <div class="relative z-10 mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-[11px]">
                     <span class="text-gray-500">Status Staging:</span>
                     <span class="font-bold text-emerald-600">{{ $summary->total_submitted }} Submitted</span>
                 </div>
@@ -413,10 +413,10 @@
                     class="flex items-center gap-2 pb-3 px-3 text-sm font-bold border-b-2 transition-all shrink-0"
                     :class="activeTab === 'audit' ? 'border-spv-blue text-spv-blue' : 'border-transparent text-gray-400 hover:text-gray-700'">
                 <i class="ph-bold ph-check-square-offset text-base"></i>
-                <span>II. Audit Kepatuhan 27 Titik SOP</span>
+                <span>II. Audit Kepatuhan Titik SOP</span>
                 <span class="text-[10px] font-bold px-2 py-0.5 rounded-full"
                       :class="activeTab === 'audit' ? 'bg-blue-100 text-spv-blue' : 'bg-gray-100 text-gray-500'">
-                    27 Titik
+                    {{ count($sopAuditMatrix ?? []) }} Titik
                 </span>
             </button>
 
@@ -608,7 +608,7 @@
             <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-100">
                     <div>
-                        <h2 class="text-base font-bold text-gray-900">Matriks Evaluasi Kepatuhan 27 Titik SOP</h2>
+                        <h2 class="text-base font-bold text-gray-900">Matriks Evaluasi Kepatuhan Titik SOP</h2>
                         <p class="text-xs text-gray-500 mt-0.5">Analisis keterisian bukti foto pada setiap titik inspeksi untuk total {{ $summary->total_shipments }} kontainer.</p>
                     </div>
                     <div class="flex items-center gap-3 text-xs">

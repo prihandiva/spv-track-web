@@ -391,7 +391,7 @@ class FieldAppFlowTest extends TestCase
 
         $response = $this->get(route('field-app.timeline', $shipment->id));
         $response->assertStatus(200);
-        $response->assertSee('openPointPreview');
+        $response->assertSee('openSopPreview');
         $response->assertSee('Klik untuk Periksa');
         $response->assertSee('action-bar-'.$point->id);
         $response->assertSee('camera-input-'.$point->id);

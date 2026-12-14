@@ -15,7 +15,7 @@ class ProductVariantController extends Controller
     public function index(Request $request): View
     {
         $commodity = strtolower((string) $request->input('commodity', 'fiber'));
-        $allowedCommodities = ['fiber', 'sodium', 'yarn', 'sliver'];
+        $allowedCommodities = \App\Services\SystemOptionService::commodityValues();
         if (! in_array($commodity, $allowedCommodities, true)) {
             $commodity = 'fiber';
         }
@@ -61,7 +61,7 @@ class ProductVariantController extends Controller
         $request->merge(['commodity' => $commodity]);
 
         $validated = $request->validate([
-            'commodity' => ['required', 'in:fiber,sodium,yarn,sliver'],
+            'commodity' => ['required', Rule::in(\App\Services\SystemOptionService::commodityValues())],
             'code' => [
                 'required',
                 'string',
@@ -109,7 +109,7 @@ class ProductVariantController extends Controller
         $request->merge(['commodity' => $commodity]);
 
         $validated = $request->validate([
-            'commodity' => ['required', 'in:fiber,sodium,yarn,sliver'],
+            'commodity' => ['required', Rule::in(\App\Services\SystemOptionService::commodityValues())],
             'code' => [
                 'required',
                 'string',
@@ -246,7 +246,7 @@ class ProductVariantController extends Controller
         }
 
         $updateExisting = $request->boolean('update_existing', true);
-        $allowedCommodities = ['fiber', 'sodium', 'yarn', 'sliver'];
+        $allowedCommodities = \App\Services\SystemOptionService::commodityValues();
         $created = 0;
         $updated = 0;
         $skipped = 0;

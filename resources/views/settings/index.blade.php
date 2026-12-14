@@ -15,14 +15,14 @@
                     </span>
                 </div>
                 <h1 class="text-xl lg:text-2xl font-black text-gray-800 mt-1.5 tracking-tight">Pusat Pengaturan & Master Data</h1>
-                <p class="text-xs text-gray-500 mt-1">Konfigurasi hak akses pengguna, tata kelola 27 titik SOP evidence, dan parameter operasional warehouse.</p>
+                <p class="text-xs text-gray-500 mt-1">Konfigurasi hak akses pengguna, tata kelola {{ $totalSop }} titik SOP evidence, dan parameter operasional warehouse.</p>
             </div>
 
             <div class="flex items-center gap-2.5 flex-wrap w-full sm:w-auto">
                 <a href="{{ route('settings.sop.index') }}"
                    class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(5,158,61,0.25)] transition-all flex-1 sm:flex-none">
                     <i class="ph-bold ph-list-checks text-base"></i>
-                    Kelola 27 Titik SOP
+                    Kelola Titik SOP
                 </a>
                 <a href="{{ route('settings.users.index') }}"
                    class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] transition-all flex-1 sm:flex-none">
@@ -99,8 +99,8 @@
                         {{ $totalSop }} Titik SOP
                     </span>
                 </div>
-                <h3 class="text-base font-bold text-gray-800">Master 29 Titik SOP</h3>
-                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Standar baku 29 titik foto/dokumen/video staging di database dan urutan kartu.</p>
+                <h3 class="text-base font-bold text-gray-800">Master Titik SOP</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Standar baku titik foto/dokumen/video staging di database dan urutan kartu.</p>
 
                 <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
                     <div class="flex items-center justify-between text-gray-600">
@@ -272,7 +272,7 @@
 
             <div class="space-y-3 text-xs text-gray-600 leading-relaxed">
                 <p>
-                    Semua titik inspeksi (27 titik) disimpan secara dinamis pada tabel database <code class="px-1.5 py-0.5 rounded bg-gray-100 text-spv-blue font-mono font-bold">sop_photo_points</code>. Jika ada perubahan SOP operasional warehouse di masa depan, Administrator cukup memperbarui data dari menu ini tanpa memerlukan deploy ulang aplikasi.
+                    Semua titik inspeksi ({{ $totalSop }} titik) disimpan secara dinamis pada tabel database <code class="px-1.5 py-0.5 rounded bg-gray-100 text-spv-blue font-mono font-bold">sop_photo_points</code>. Jika ada perubahan SOP operasional warehouse di masa depan, Administrator cukup memperbarui data dari menu ini tanpa memerlukan deploy ulang aplikasi.
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-100">
@@ -303,7 +303,7 @@
                 </div>
                 <h3 class="text-lg font-extrabold text-white leading-tight">SPV-Track Master Control</h3>
                 <p class="text-xs text-white/70 mt-2 leading-relaxed">
-                    Sistem terhubung langsung ke database PostgreSQL lokal dengan 27 master titik SOP terkonfigurasi untuk Fiber & Sodium.
+                    Sistem terhubung langsung ke database PostgreSQL lokal dengan <strong>{{ $totalSop }}</strong> master titik SOP terkonfigurasi untuk <strong>{{ $productTypesLabel }}</strong>.
                 </p>
 
                 <div class="mt-5 space-y-2 text-xs">
@@ -313,7 +313,7 @@
                     </div>
                     <div class="flex items-center justify-between py-1 border-b border-white/10 text-white/80">
                         <span>Tingkat Peran Pengguna</span>
-                        <span class="font-bold text-white">3 Role (Superadmin, Admin, Operator)</span>
+                        <span class="font-bold text-white text-right">{{ $totalRoles }} Role ({{ $rolesLabel }})</span>
                     </div>
                     <div class="flex items-center justify-between py-1 text-white/80">
                         <span>Titik Master SOP</span>

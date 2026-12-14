@@ -331,74 +331,35 @@ class Shipment extends Model
         return $this->belongsToMany(GatePass::class, 'gate_pass_shipments')->withTimestamps();
     }
 
+    // =========================================================================
+    // FUNGSI : manualDocuments
+    // TUJUAN : Relasi ke dokumen manual (Mode Darurat) yang ditautkan ke
+    //          shipment digital ini (skenario hybrid shipment).
+    // ALUR   : Mengembalikan seluruh baris manual_documents terurut terbaru.
+    // =========================================================================
+    public function manualDocuments(): HasMany
+    {
+        return $this->hasMany(ManualDocument::class)->latest('recorded_at');
+    }
+
     public function resolvedGatePass(): ?GatePass
     {
         return $this->gatePasses()->first() ?? $this->gatePass;
     }
 
+    // =========================================================================
+    // FUNGSI : operationalStatusInfo
+    // TUJUAN : Mengambil label, warna badge, dan sublabel status operasional
+    //          terpadu untuk Shipment (delegasi tunggal ke service).
+    // ALUR   : Memanggil OperationalStatusService::resolveForShipment($this)
+    //          agar Dashboard, Shipments, dan Gate Pass selalu seragam.
+    // =========================================================================
     /**
-     * Ringkasan status operasional terpadu (Staging Shipment -> Gate Pass 3 Tahap -> Siap Keluar).
-     *
      * @return array{key: string, label: string, badge_class: string, dot_class: string, sublabel: string}
      */
     public function operationalStatusInfo(): array
     {
-        $gp = $this->resolvedGatePass();
-        if ($gp) {
-            if ($gp->isSecurityChecked()) {
-                return [
-                    'key' => 'ready',
-                    'label' => 'TTD Security',
-                    'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                    'dot_class' => 'bg-emerald-500',
-                    'sublabel' => $gp->gate_pass_no ?: 'Siap Keluar',
-                ];
-            }
-            if ($gp->isApproved()) {
-                return [
-                    'key' => 'authorized',
-                    'label' => 'TTD Manager',
-                    'badge_class' => 'bg-purple-50 text-purple-700 border-purple-200',
-                    'dot_class' => 'bg-purple-500 animate-pulse',
-                    'sublabel' => $gp->gate_pass_no ?: 'Menunggu Security',
-                ];
-            }
-            if ($gp->isSupervisorSigned()) {
-                return [
-                    'key' => 'supervisor',
-                    'label' => 'TTD Supervisor',
-                    'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200',
-                    'dot_class' => 'bg-blue-500',
-                    'sublabel' => $gp->gate_pass_no ?: 'Menunggu Manager',
-                ];
-            }
-
-            return [
-                'key' => 'draft_gp',
-                'label' => 'Draft GP',
-                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-300',
-                'dot_class' => 'bg-slate-500',
-                'sublabel' => $gp->gate_pass_no ?: 'Menunggu Supervisor',
-            ];
-        }
-
-        if ($this->status === 'submitted') {
-            return [
-                'key' => 'submitted',
-                'label' => 'Submitted',
-                'badge_class' => 'bg-teal-50 text-teal-700 border-teal-200',
-                'dot_class' => 'bg-teal-500',
-                'sublabel' => 'Belum ada Gate Pass',
-            ];
-        }
-
-        return [
-            'key' => 'draft',
-            'label' => 'Draft',
-            'badge_class' => 'bg-amber-50 text-amber-700 border-amber-200',
-            'dot_class' => 'bg-amber-500',
-            'sublabel' => 'Staging berjalan',
-        ];
+        return \App\Services\OperationalStatusService::resolveForShipment($this);
     }
 
     /**

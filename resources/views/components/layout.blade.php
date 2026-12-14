@@ -299,6 +299,19 @@
             </a>
 
             @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin() || auth()->user()?->isSupervisor() || auth()->user()?->isManager())
+            <a href="{{ route('manual-emergency.index') }}"
+               @click="sidebarOpen = false"
+               class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('manual-emergency.*') ? 'active-glow' : 'inactive' }}"
+               style="{{ request()->routeIs('manual-emergency.*') ? 'background: rgba(217,119,6,0.9); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+                <div class="nav-icon w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                     style="{{ request()->routeIs('manual-emergency.*') ? 'background: rgba(255,255,255,0.2);' : 'background: rgba(255,255,255,0.06);' }}">
+                    <i class="ph-bold ph-warning-circle text-sm"></i>
+                </div>
+                <span class="text-sm font-medium">Mode Darurat</span>
+            </a>
+            @endif
+
+            @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin() || auth()->user()?->isSupervisor() || auth()->user()?->isManager())
             <a href="{{ route('laporan.index') }}"
                @click="sidebarOpen = false"
                class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('laporan.*') ? 'active-glow' : 'inactive' }}"

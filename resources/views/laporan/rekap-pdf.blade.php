@@ -442,8 +442,8 @@
             </tbody>
         </table>
 
-        <!-- Ringkasan Kepatuhan 27 Titik SOP -->
-        <div class="section-title">II. RINGKASAN AUDIT KEPATUHAN 27 TITIK FOTO SOP EVIDENCE</div>
+        <!-- Ringkasan Kepatuhan Titik SOP -->
+        <div class="section-title">II. RINGKASAN AUDIT KEPATUHAN TITIK FOTO SOP EVIDENCE</div>
         <table class="rekap-table">
             <thead>
                 <tr>
@@ -473,7 +473,7 @@
                 @if($sopAuditMatrix->count() > 10)
                     <tr>
                         <td colspan="6" class="text-center" style="font-size: 7.5px; color: #64748b; background: #f8fafc;">
-                            <em>Menampilkan 10 dari total 27 titik SOP. Seluruh 27 titik dapat diakses pada Audit Matrix digital di sistem SPV-Track.</em>
+                            <em>Menampilkan 10 dari total {{ count($sopAuditMatrix ?? []) }} titik SOP. Seluruh 27 titik dapat diakses pada Audit Matrix digital di sistem SPV-Track.</em>
                         </td>
                     </tr>
                 @endif

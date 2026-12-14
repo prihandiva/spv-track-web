@@ -1391,7 +1391,7 @@
                 <div class="mb-3">
                     <label class="block text-[11px] font-bold text-gray-600 mb-1">Cuaca: <span class="text-red-500">*</span></label>
                     <div class="grid grid-cols-2 gap-1.5">
-                        @foreach(['kering' => 'Kering', 'mendung' => 'Mendung', 'gerimis' => 'Gerimis', 'hujan' => 'Hujan'] as $cVal => $cLbl)
+                        @foreach(\App\Services\SystemOptionService::cuacaMap() as $cVal => $cLbl)
                         <label class="flex items-center gap-1.5 text-xs font-bold text-gray-800 cursor-pointer">
                             <input type="radio" name="cuaca" value="{{ $cVal }}" {{ old('cuaca', $inspection->cuaca ?? 'kering') === $cVal ? 'checked' : '' }} required class="text-spv-blue focus:ring-spv-blue">
                             <span>{{ $cLbl }}</span>

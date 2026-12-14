@@ -15,8 +15,15 @@ class SystemSettingController extends Controller
     public function index(): View
     {
         $settings = SystemSetting::all()->keyBy('key');
+        $waktuOptionsText = collect(\App\Services\SystemOptionService::waktuOptions())
+            ->map(fn ($o) => implode('|', [$o['value'] ?? '', $o['label'] ?? '', $o['icon'] ?? '']))
+            ->implode("\n");
+        $cuacaOptionsText = collect(\App\Services\SystemOptionService::cuacaOptions())
+            ->map(fn ($o) => implode('|', [$o['value'] ?? '', $o['label'] ?? '', $o['icon'] ?? '']))
+            ->implode("\n");
+        $cuacaChecklistText = implode(', ', \App\Services\SystemOptionService::cuacaChecklistValues());
 
-        return view('settings.system.index', compact('settings'));
+        return view('settings.system.index', compact('settings', 'waktuOptionsText', 'cuacaOptionsText', 'cuacaChecklistText'));
     }
 
     /**
@@ -30,6 +37,9 @@ class SystemSettingController extends Controller
             'warehouse_default_name' => ['required', 'string', 'max:255'],
             'warehouse_locations' => ['required', 'string'],
             'product_types' => ['required', 'string'],
+            'waktu_options_text' => ['nullable', 'string'],
+            'cuaca_options_text' => ['nullable', 'string'],
+            'cuaca_checklist_options' => ['nullable', 'string'],
             'zip_naming_format' => ['required', 'string', 'max:100'],
             'gate_pass_fiber_prefix' => ['nullable', 'string', 'max:10'],
             'gate_pass_fiber_next_number' => ['nullable', 'integer', 'min:1'],
@@ -66,6 +76,29 @@ class SystemSettingController extends Controller
         $products = array_values(array_filter(array_map('trim', explode(',', $validated['product_types']))));
         SystemSetting::set('product_types', $products);
 
+        // Process dynamic waktu_options & cuaca_options (1 baris = value|label|icon)
+        if ($request->filled('waktu_options_text')) {
+            $waktuRows = $this->parseOptionLines($validated['waktu_options_text'] ?? '');
+            if (! empty($waktuRows)) {
+                SystemSetting::set('waktu_options', $waktuRows);
+            }
+        }
+        if ($request->filled('cuaca_options_text')) {
+            $cuacaRows = $this->parseOptionLines($validated['cuaca_options_text'] ?? '');
+            if (! empty($cuacaRows)) {
+                SystemSetting::set('cuaca_options', $cuacaRows);
+            }
+        }
+        if ($request->filled('cuaca_checklist_options')) {
+            $cuacaChecklist = array_values(array_filter(array_map(
+                fn ($v) => strtoupper(trim($v)),
+                explode(',', $validated['cuaca_checklist_options'] ?? '')
+            )));
+            if (! empty($cuacaChecklist)) {
+                SystemSetting::set('cuaca_checklist_options', $cuacaChecklist);
+            }
+        }
+
         // Evidence & Watermark
         SystemSetting::set('watermark_evidence', $request->has('watermark_evidence') ? '1' : '0');
 
@@ -87,5 +120,41 @@ class SystemSettingController extends Controller
 
         return redirect()->route('settings.system.index')
             ->with('success', 'Seluruh konfigurasi parameter sistem dan warehouse berhasil disimpan ke database.');
+    }
+
+    // =========================================================================
+    // FUNGSI : parseOptionLines
+    // TUJUAN : Mengubah teks multi-baris format "value|label|icon" menjadi
+    //          array terstruktur untuk disimpan sebagai JSON di system_settings.
+    // ALUR   : Pisahkan per baris -> abaikan baris kosong -> pecah dengan '|'
+    //          -> normalisasi value (lowercase) & kembalikan daftar opsi valid.
+    // =========================================================================
+    /**
+     * @return list<array{value: string, label: string, short: string, icon: string}>
+     */
+    private function parseOptionLines(string $rawText): array
+    {
+        $rows = [];
+        foreach (preg_split('/\r\n|\r|\n/', $rawText) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            $parts = array_map('trim', explode('|', $line));
+            $value = strtolower($parts[0] ?? '');
+            if ($value === '') {
+                continue;
+            }
+            $label = ($parts[1] ?? '') !== '' ? $parts[1] : ucfirst($value);
+            $icon = $parts[2] ?? '';
+            $rows[] = [
+                'value' => $value,
+                'label' => $label,
+                'short' => ucfirst($value),
+                'icon' => $icon,
+            ];
+        }
+
+        return $rows;
     }
 }

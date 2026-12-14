@@ -325,6 +325,39 @@
                     </div>
                 </div>
 
+                <!-- Opsi Dinamis: Waktu / Shift & Cuaca (Single Source of Truth) -->
+                <div class="mt-6 pt-5 border-t border-gray-100 space-y-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+                            <i class="ph-fill ph-sliders-horizontal text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-900">Opsi Waktu / Shift &amp; Cuaca (Dinamis dari Database)</h3>
+                            <p class="text-[11px] text-gray-500">Format 1 baris: <code class="px-1 bg-gray-100 rounded">value|label|icon</code>. Dipakai otomatis oleh form &amp; validasi backend.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Opsi Waktu / Shift (<code class="text-[10px]">waktu_options</code>)</label>
+                            <textarea name="waktu_options_text" rows="5"
+                                class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-mono no-uppercase focus:border-spv-blue focus:ring-spv-blue">{{ old('waktu_options_text', $waktuOptionsText ?? '') }}</textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Opsi Cuaca Shipment &amp; Bale (<code class="text-[10px]">cuaca_options</code>)</label>
+                            <textarea name="cuaca_options_text" rows="5"
+                                class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-mono no-uppercase focus:border-spv-blue focus:ring-spv-blue">{{ old('cuaca_options_text', $cuacaOptionsText ?? '') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Opsi Cuaca Checklist Sodium &amp; Truk (pisahkan koma)</label>
+                        <input type="text" name="cuaca_checklist_options" value="{{ old('cuaca_checklist_options', $cuacaChecklistText ?? '') }}"
+                            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs focus:border-spv-blue focus:ring-spv-blue"
+                            placeholder="HUJAN LEBAT, HUJAN GERIMIS, KERING">
+                    </div>
+                </div>
+
                 <!-- Submit Button in Card or Bottom Bar -->
                 <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-end">
                     <button type="submit"

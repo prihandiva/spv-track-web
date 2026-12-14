@@ -168,18 +168,8 @@
                 { value: 'lokal', label: '🚚 Lokal' }
             ],
             productOptions: {{ Js::from($productOptionsData) }},
-            cuacaOptions: [
-                { value: 'kering', label: '☀️ Kering' },
-                { value: 'mendung', label: '☁️ Mendung' },
-                { value: 'hujan', label: '🌧️ Hujan' },
-                { value: 'gerimis', label: '🌦️ Gerimis' }
-            ],
-            waktuOptions: [
-                { value: 'pagi', label: '🌅 Pagi (06.30 - 11.59)' },
-                { value: 'siang', label: '☀️ Siang (12.00 - 17.00)' },
-                { value: 'sore', label: '🌇 Sore (17.01 - 20.00)' },
-                { value: 'malam', label: '🌙 Malam (20.01 - 06.29)' }
-            ],
+            cuacaOptions: {{ Js::from(\App\Services\SystemOptionService::cuacaForJs()) }},
+            waktuOptions: {{ Js::from(\App\Services\SystemOptionService::waktuForJs()) }},
             whInternalOptions: {{ Js::from($whInternalOptionsData) }},
             whExternalOptions: {{ Js::from($whExternalOptionsData) }},
             emklOptions: {{ Js::from($emklOptionsData) }},

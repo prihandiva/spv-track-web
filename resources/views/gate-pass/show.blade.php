@@ -220,18 +220,32 @@
                     </div>
                 </div>
 
-                @if($gatePass && in_array($gatePass->status, [\App\Models\GatePass::STATUS_DRAFT, 'pending'], true) && $user?->canSignRequestedIssued())
+                @if($gatePass && $gatePass->status === \App\Models\GatePass::STATUS_DRAFT && ($user?->canCreateGatePassDraft() || $user?->canSignRequestedIssued()))
                     <div class="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="text-[11px] text-gray-500">
-                            Supervisor: <strong class="text-gray-800">{{ $user->nama_warehouse }}</strong>
-                            ({{ $user->posisi ?: 'Posisi belum diisi' }} &bull; NIK: {{ $user->nomor_karyawan ?: '-' }})
+                            @if($user?->canSignRequestedIssued())
+                                Supervisor: <strong class="text-gray-800">{{ $user->nama_warehouse }}</strong>
+                                ({{ $user->posisi ?: 'Posisi belum diisi' }} &bull; NIK: {{ $user->nomor_karyawan ?: '-' }})
+                            @else
+                                Status: <strong class="text-gray-800">Draft GP</strong> — periksa/edit data sebelum ditandatangani Supervisor.
+                            @endif
                         </div>
-                        <button type="submit"
-                                @if(! $hasSignerProfile) disabled @endif
-                                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-white transition-all shadow-sm {{ $hasSignerProfile ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-300 cursor-not-allowed' }}">
-                            <i class="ph-bold ph-pen-nib text-base"></i>
-                            <span>TTD Supervisor (Requested &amp; Issued by)</span>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="submit"
+                                    formaction="{{ route('gate-pass.update-draft', $gatePass->id) }}"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold text-spv-blue bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all cursor-pointer">
+                                <i class="ph-bold ph-floppy-disk text-base"></i>
+                                <span>Simpan Perubahan Draft</span>
+                            </button>
+                            @if($user?->canSignRequestedIssued())
+                                <button type="submit"
+                                        @if(! $hasSignerProfile) disabled @endif
+                                        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-white transition-all shadow-sm {{ $hasSignerProfile ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-300 cursor-not-allowed' }}">
+                                    <i class="ph-bold ph-pen-nib text-base"></i>
+                                    <span>TTD Supervisor (Requested &amp; Issued by)</span>
+                                </button>
+                            @endif
+                        </div>
                     </div>
                 @elseif($gatePass && $gatePass->status === \App\Models\GatePass::STATUS_SUPERVISOR_SIGNED && $canSign && ! $isApproved)
                     <div class="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

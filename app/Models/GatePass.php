@@ -141,25 +141,52 @@ class GatePass extends Model
         return $this->stampForRole(SignatureStamp::ROLE_AUTHORIZED_BY);
     }
 
+    // =========================================================================
+    // FUNGSI : statusInfo
+    // TUJUAN : Mengambil definisi UI standar (label, badge, sublabel) Gate Pass
+    //          langsung dari OperationalStatusService.
+    // ALUR   : Memanggil OperationalStatusService::resolveForGatePass($this).
+    // =========================================================================
+    /**
+     * @return array{key: string, label: string, badge_class: string, dot_class: string, sublabel: string}
+     */
+    public function statusInfo(): array
+    {
+        return \App\Services\OperationalStatusService::resolveForGatePass($this);
+    }
+
+    // =========================================================================
+    // FUNGSI : isSupervisorSigned
+    // TUJUAN : Mengecek apakah Gate Pass sudah melewati tahap TTD Supervisor.
+    // ALUR   : Membandingkan kolom status terhadap konstanta resmi tahap >= supervisor.
+    // =========================================================================
     public function isSupervisorSigned(): bool
     {
         return in_array($this->status, [
             self::STATUS_SUPERVISOR_SIGNED,
             self::STATUS_AUTHORIZED,
             self::STATUS_SECURITY_CHECKED,
-            'approved',
         ], true);
     }
 
+    // =========================================================================
+    // FUNGSI : isApproved
+    // TUJUAN : Mengecek apakah Gate Pass sudah melewati tahap TTD Manager.
+    // ALUR   : Memastikan status authorized/security_checked & approved_at terisi.
+    // =========================================================================
     public function isApproved(): bool
     {
         return in_array($this->status, [
             self::STATUS_AUTHORIZED,
             self::STATUS_SECURITY_CHECKED,
-            'approved',
         ], true) && $this->approved_at !== null;
     }
 
+    // =========================================================================
+    // FUNGSI : isSecurityChecked
+    // TUJUAN : Mengecek apakah Gate Pass sudah menyelesaikan tahap TTD Security.
+    // ALUR   : Memastikan status bernilai STATUS_SECURITY_CHECKED.
+    // =========================================================================
     public function isSecurityChecked(): bool
     {
         return $this->status === self::STATUS_SECURITY_CHECKED;

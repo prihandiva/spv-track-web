@@ -109,7 +109,7 @@ class TruckChecklistController extends Controller
             'kerapihan_tutup_terpal' => 'required|in:BAIK,SEDANG,BURUK',
             'kerapihan_tutup_terpal_catatan' => 'nullable|string|max:255',
             'timbang_isi' => 'required|in:SUDAH,BELUM',
-            'cuaca_saat_muat' => 'required|in:HUJAN LEBAT,HUJAN GERIMIS,KERING',
+            'cuaca_saat_muat' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::cuacaChecklistValues())],
             'sesudah_muat_lain_lain' => 'nullable|string|max:500',
             'sopir_nama' => 'required|string|max:150',
             'supervisor_nama' => 'nullable|string|max:150',
