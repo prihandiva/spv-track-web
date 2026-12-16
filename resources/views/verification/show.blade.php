@@ -257,11 +257,11 @@
     <main class="container" role="main">
         <!-- 1. Header -->
         <header class="header">
-            @if(file_exists(public_path('Logo-lenzing.png')))
-                <img src="{{ asset('Logo-lenzing.png') }}" alt="Logo PT South Pacific Viscose">
+            @if(!empty($motherCompanyLogoUrl))
+                <img src="{{ $motherCompanyLogoUrl }}" alt="Logo {{ $companyName ?? '' }}" style="max-height: {{ min(40, (int) ($logoMaxHeightWeb ?? 36)) }}px; max-width: 140px; width: auto; height: auto; object-fit: contain;">
             @endif
             <div>
-                <p class="header-sub">PT South Pacific Viscose</p>
+                <p class="header-sub">{{ $companyName ?? 'PT. South Pacific Viscose' }}</p>
                 <h1 class="header-title">Verifikasi Tanda Tangan Elektronik</h1>
             </div>
         </header>

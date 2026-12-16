@@ -9,6 +9,7 @@ use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Models\UserSignature;
 use Database\Seeders\ProductVariantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -19,6 +20,8 @@ class SodiumFlowTest extends TestCase
     use RefreshDatabase;
 
     protected User $superadmin;
+
+    protected User $manager;
 
     protected Karyawan $karyawan;
 
@@ -37,6 +40,38 @@ class SodiumFlowTest extends TestCase
             'posisi' => 'Logistics & Warehouse Manager',
             'departemen' => 'Logistics & Warehouse',
             'nomor_karyawan' => 'SPV-MGR-001',
+        ]);
+
+        $this->manager = User::create([
+            'nama_warehouse' => 'DADAN MANAGER',
+            'username' => 'dadan_mgr',
+            'email' => 'dadan.mgr@spvtrack.com',
+            'password' => bcrypt('password'),
+            'role' => 'manager',
+            'posisi' => 'Logistics & Warehouse Manager',
+            'departemen' => 'Logistics & Warehouse',
+            'nomor_karyawan' => 'SPV-MGR-002',
+        ]);
+
+        Storage::fake('local');
+        $img = imagecreatetruecolor(200, 80);
+        ob_start();
+        imagepng($img);
+        $pngBytes = ob_get_clean();
+        imagedestroy($img);
+        $sigPath = 'user-signatures/'.$this->manager->id.'/sig.png';
+        Storage::disk('local')->put($sigPath, $pngBytes);
+        UserSignature::create([
+            'user_id' => $this->manager->id,
+            'file_path' => $sigPath,
+            'file_hash' => hash('sha256', $pngBytes),
+            'source_type' => UserSignature::SOURCE_DRAWN,
+            'status' => UserSignature::STATUS_APPROVED,
+            'is_active' => true,
+            'uploaded_by' => $this->manager->id,
+            'uploaded_at' => now('UTC'),
+            'approved_by' => $this->superadmin->id,
+            'approved_at' => now('UTC'),
         ]);
 
         $this->karyawan = Karyawan::create([
@@ -197,7 +232,7 @@ class SodiumFlowTest extends TestCase
             ->assertSee('SJ803283908');
 
         // 8. Approve Sodium Gate Pass -> allocates S 94703 + QR Stamp PNG
-        $this->post(route('gate-pass.approve', $shipment->id), [
+        $this->actingAs($this->manager)->post(route('gate-pass.approve', $shipment->id), [
             'checklist_items' => GatePass::DEFAULT_CHECKLIST,
             'to_recipient' => 'TRADE ASIA SINGAPORE',
             'truck_no' => 'B 9597 TEJ',
@@ -213,9 +248,9 @@ class SodiumFlowTest extends TestCase
         $this->assertEquals('S 94703', $gatePass->gate_pass_no);
         $this->assertEquals('BAGS', $gatePass->unit);
         $this->assertEquals(94704, (int) SystemSetting::get('gate_pass_sodium_next_number'));
-        Storage::disk('public')->assertExists($gatePass->stamp_image_path);
+        Storage::disk('local')->assertExists($gatePass->stamp_image_path);
 
-        $gpPdf = $this->get(route('gate-pass.pdf', $shipment->id));
+        $gpPdf = $this->actingAs($this->superadmin)->get(route('gate-pass.pdf', $shipment->id));
         $gpPdf->assertStatus(200);
         $this->assertStringStartsWith('%PDF', $gpPdf->getContent());
     }

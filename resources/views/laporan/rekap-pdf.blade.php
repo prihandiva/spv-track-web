@@ -314,7 +314,7 @@
                 <td style="width: 55%;">
                     <p class="company-name">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</p>
                     <p class="company-sub">Warehouse & Logistics Department &bull; Digital Evidence Monitoring System</p>
-                    <p style="font-size: 7.5px; color: #64748b; margin: 1px 0 0 0;">Desa Cicadas, Kec. Purwakarta, Kab. Purwakarta, Jawa Barat - Indonesia</p>
+                    <p style="font-size: 7.5px; color: #64748b; margin: 1px 0 0 0;">{{ $companyAddress ?? 'Desa Cicadas, Kec. Purwakarta, Kab. Purwakarta, Jawa Barat - Indonesia' }}</p>
                 </td>
                 <td style="width: 45%;">
                     <p class="doc-title">BERITA ACARA & REKAPITULASI STAGING</p>
@@ -339,7 +339,7 @@
                     Jenis Pengiriman: <span class="kpi-badge">Export: {{ $summary->total_export }} &bull; Lokal: {{ $summary->total_lokal }}</span>
                 </td>
                 <td style="width: 25%;">
-                    Kepatuhan SOP Foto: <span class="kpi-badge">{{ $summary->avg_compliance }}%</span> ({{ $summary->total_lengkap }}/{{ $summary->total_shipments }} Lengkap 27 Titik)
+                    Kepatuhan SOP Foto: <span class="kpi-badge">{{ $summary->avg_compliance }}%</span> ({{ $summary->total_lengkap }}/{{ $summary->total_shipments }} Lengkap {{ count($sopAuditMatrix ?? []) }} Titik)
                 </td>
             </tr>
             <tr>
@@ -473,7 +473,7 @@
                 @if($sopAuditMatrix->count() > 10)
                     <tr>
                         <td colspan="6" class="text-center" style="font-size: 7.5px; color: #64748b; background: #f8fafc;">
-                            <em>Menampilkan 10 dari total {{ count($sopAuditMatrix ?? []) }} titik SOP. Seluruh 27 titik dapat diakses pada Audit Matrix digital di sistem SPV-Track.</em>
+                            <em>Menampilkan 10 dari total {{ count($sopAuditMatrix ?? []) }} titik SOP. Seluruh {{ count($sopAuditMatrix ?? []) }} titik dapat diakses pada Audit Matrix digital di sistem SPV-Track.</em>
                         </td>
                     </tr>
                 @endif

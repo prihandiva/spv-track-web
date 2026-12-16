@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AuthActivityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -53,10 +54,15 @@ class AuthController extends Controller
         if ($authenticated) {
             $request->session()->regenerate();
             $user = Auth::user();
+            if ($user) {
+                AuthActivityService::logLogin($user, $request);
+            }
 
             return redirect()->intended(route('dashboard'))
                 ->with('success', "Selamat datang kembali, {$user->nama_warehouse} ({$user->role_display_name})!");
         }
+
+        AuthActivityService::logFailedLogin($loginInput, $request);
 
         return back()
             ->withInput($request->only('login', 'remember'))
@@ -71,6 +77,10 @@ class AuthController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         if (Auth::check()) {
+            $user = Auth::user();
+            if ($user) {
+                AuthActivityService::logLogout($user, $request);
+            }
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

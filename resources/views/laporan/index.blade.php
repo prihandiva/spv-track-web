@@ -603,7 +603,7 @@
             </div>
         </div>
 
-        <!-- 6. TAB 2: AUDIT KEPATUHAN 27 TITIK SOP (COMPLIANCE MATRIX) -->
+        <!-- 6. TAB 2: AUDIT KEPATUHAN TITIK SOP (COMPLIANCE MATRIX) -->
         <div x-show="activeTab === 'audit'" x-cloak class="space-y-4">
             <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-100">

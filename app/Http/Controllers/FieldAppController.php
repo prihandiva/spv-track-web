@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Helpers\FormatHelper;
+use App\Http\Requests\StoreShipmentRequest;
+use App\Http\Requests\UpdateShipmentRequest;
 use App\Models\Customer;
 use App\Models\Emkl;
 use App\Models\EvidenceItem;
@@ -11,6 +13,7 @@ use App\Models\Karyawan;
 use App\Models\ProductVariant;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
+use App\Services\OcrShipmentOrderService;
 use App\Services\PhotoProcessingService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +22,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
-use thiagoalessio\TesseractOCR\TesseractOCR;
 
 class FieldAppController extends Controller
 {
@@ -235,118 +237,24 @@ class FieldAppController extends Controller
     // FUNGSI        : Memvalidasi & menyimpan data staging awal shipment (status: draft),
     //                 lalu mengarahkan operator ke halaman timeline bukti foto SOP
     // =========================================================================
-    public function store(Request $request): RedirectResponse
+    public function store(StoreShipmentRequest $request): RedirectResponse
     {
-        if (! $request->has('karyawan_ids') && $request->filled('karyawan_id')) {
-            $request->merge(['karyawan_ids' => [(int) $request->input('karyawan_id')]]);
-        }
+        ['validated' => $validated, 'karyawan_ids' => $karyawanIds] = $request->normalizedShipmentData();
 
-        if ($request->input('jenis_produk') === 'others' || empty($request->input('jenis_produk'))) {
-            if ($request->filled('jenis_produk_custom')) {
-                $request->merge(['jenis_produk' => trim($request->input('jenis_produk_custom'))]);
-            }
-        }
-
-        // Normalisasi warehouse_type dan warehouse_lokasi
-        $whType = $request->input('warehouse_type');
-        if (! $whType) {
-            $loc = (string) $request->input('warehouse_lokasi', '');
-            $whType = in_array(strtolower($loc), ['atas', 'tengah', 'bawah']) ? 'internal' : ($loc ? 'external' : 'internal');
-        }
-
-        if ($whType === 'external') {
-            $whLoc = trim((string) ($request->input('warehouse_lokasi_external') ?: $request->input('warehouse_lokasi', '')));
-            if ($whLoc !== '') {
-                ExternalWarehouse::firstOrCreate(
-                    ['nama' => $whLoc],
-                    ['status' => 'aktif', 'catatan' => 'Ditambahkan otomatis dari Field App']
-                );
-            }
-            $request->merge([
-                'warehouse_type' => 'external',
-                'warehouse_lokasi' => $whLoc,
-            ]);
-        } else {
-            $whLoc = (string) ($request->input('warehouse_lokasi_internal') ?: $request->input('warehouse_lokasi', 'atas'));
-            $request->merge([
-                'warehouse_type' => 'internal',
-                'warehouse_lokasi' => in_array(strtolower($whLoc), ['atas', 'tengah', 'bawah']) ? strtolower($whLoc) : 'atas',
-            ]);
+        if ($validated['warehouse_type'] === 'external' && $validated['warehouse_lokasi'] !== '') {
+            ExternalWarehouse::firstOrCreate(
+                ['nama' => $validated['warehouse_lokasi']],
+                ['status' => 'aktif', 'catatan' => 'Ditambahkan otomatis dari Field App']
+            );
         }
 
         $user = auth()->user();
-        $isOperator = $user && $user->role === 'operator';
-        $tanggalStagingRule = ($isOperator && ! app()->runningUnitTests())
-            ? 'required|date|after_or_equal:today'
-            : 'required|date';
-
-        $commodity = strtolower(trim((string) $request->input('jenis_produk', '')));
-        $hasActiveVariants = $commodity !== '' && ProductVariant::active()->forCommodity($commodity)->exists();
-
-        $validated = $request->validate([
-            'jenis_produk' => 'required|string|max:100',
-            'product_variant_id' => [$hasActiveVariants ? 'required' : 'nullable', 'integer', 'exists:product_variants,id'],
-            'jenis_pengiriman' => 'required|in:export,lokal',
-            'packing_list_no' => 'required|numeric|digits:9',
-            'shipment_group' => $request->input('jenis_pengiriman') === 'lokal' ? 'nullable|numeric|digits:9' : 'required|numeric|digits:9',
-            'shipment_no' => 'required|numeric|digits:9',
-            'agen_forwarding' => 'nullable|string',
-            'tujuan_pengiriman' => 'required|string|max:1000',
-            'plat_nomor' => 'required|string|max:255',
-            'nama_sopir' => 'required|string|max:255',
-            'nomor_seal' => 'nullable|string|max:255',
-            'nomor_container_atau_plat' => 'required|string|max:255',
-            'cuaca' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::cuacaValues())],
-            'waktu' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::waktuValues())],
-            'tanggal_staging' => $tanggalStagingRule,
-            'warehouse_type' => 'required|in:internal,external',
-            'warehouse_lokasi' => 'required|string|max:255',
-            'karyawan_ids' => 'required|array|min:1',
-            'karyawan_ids.*' => 'exists:karyawans,id',
-            'karyawan_id' => 'nullable|exists:karyawans,id',
-            'waktu_kedatangan_container' => 'nullable|date',
-            'shipment_order_photo' => 'nullable|image|max:20480',
-        ], [
-            'product_variant_id.required' => 'Varian / Production Type wajib dipilih untuk komoditas ini.',
-            'tujuan_pengiriman.required' => 'Tujuan Pengiriman (Nama Customer) wajib diisi.',
-            'nama_sopir.required' => 'Nama Sopir wajib diisi.',
-            'packing_list_no.required' => 'Nomor Surat Jalan/Delivery/Packing List wajib diisi.',
-            'packing_list_no.numeric' => 'Nomor Surat Jalan/Delivery/Packing List harus berupa angka.',
-            'packing_list_no.digits' => 'Nomor Surat Jalan/Delivery/Packing List harus tepat 9 digit angka.',
-            'shipment_group.required' => 'Nomor Shipment Group wajib diisi.',
-            'shipment_group.numeric' => 'Nomor Shipment Group harus berupa angka.',
-            'shipment_group.digits' => 'Nomor Shipment Group harus tepat 9 digit angka.',
-            'shipment_no.required' => 'Nomor Shipment wajib diisi.',
-            'shipment_no.numeric' => 'Nomor Shipment harus berupa angka.',
-            'shipment_no.digits' => 'Nomor Shipment harus tepat 9 digit angka.',
-            'plat_nomor.required' => 'Plat Nomor kendaraan wajib diisi.',
-            'nomor_container_atau_plat.required' => 'Nomor Container wajib diisi.',
-            'warehouse_lokasi.required' => 'Lokasi Warehouse atau Nama PT Warehouse Eksternal wajib diisi.',
-            'tanggal_staging.after_or_equal' => 'Tanggal staging tidak boleh mundur dari hari ini (tidak boleh backdate).',
-            'karyawan_ids.required' => 'Pilih minimal 1 orang petugas / karyawan.',
-            'karyawan_ids.min' => 'Pilih minimal 1 orang petugas / karyawan.',
-        ]);
-
-        $karyawanIds = array_values(array_unique(array_filter((array) $validated['karyawan_ids'])));
-        $validated['karyawan_id'] = $karyawanIds[0] ?? null;
-
-        $userId = auth()->id();
+        $userId = $user?->id;
         if (! $userId) {
             abort(401, 'Silakan login terlebih dahulu untuk membuat shipment baru.');
         }
         $validated['user_id'] = $userId;
         $validated['status'] = 'draft';
-        if (empty($validated['nama_sopir'])) {
-            $validated['nama_sopir'] = '-';
-        }
-
-        // Format UPPERCASE dan pisahkan plat nomor dengan spasi untuk inputan form user
-        $validated['plat_nomor'] = FormatHelper::formatPlatNomor($validated['plat_nomor']);
-        $validated['nama_sopir'] = FormatHelper::toUpper($validated['nama_sopir']);
-        $validated['nomor_container_atau_plat'] = FormatHelper::toUpper($validated['nomor_container_atau_plat']);
-        $validated['nomor_seal'] = FormatHelper::toUpper($validated['nomor_seal'] ?? null);
-        $validated['agen_forwarding'] = FormatHelper::toUpper($validated['agen_forwarding'] ?? null);
-        $validated['tujuan_pengiriman'] = FormatHelper::toUpper($validated['tujuan_pengiriman'] ?? null);
 
         // Kasus khusus pengiriman lokal: Shipment Group & Nomor Seal hanya ada untuk Export
         if ($validated['jenis_pengiriman'] === 'lokal') {
@@ -477,7 +385,7 @@ class FieldAppController extends Controller
     // NAMA FUNCTION : update
     // FUNGSI        : Memperbarui data shipment yang sedang diedit dan mencatat log aktivitas
     // =========================================================================
-    public function update(Request $request, Shipment $shipment): RedirectResponse
+    public function update(UpdateShipmentRequest $request, Shipment $shipment): RedirectResponse
     {
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
@@ -487,91 +395,14 @@ class FieldAppController extends Controller
             return redirect()->route('shipments.show', $shipment->id)->with('error', $msg);
         }
 
-        if (! $request->has('karyawan_ids') && $request->filled('karyawan_id')) {
-            $request->merge(['karyawan_ids' => [(int) $request->input('karyawan_id')]]);
+        ['validated' => $validated, 'karyawan_ids' => $karyawanIds] = $request->normalizedShipmentData();
+
+        if ($validated['warehouse_type'] === 'external' && $validated['warehouse_lokasi'] !== '') {
+            ExternalWarehouse::firstOrCreate(
+                ['nama' => $validated['warehouse_lokasi']],
+                ['status' => 'aktif', 'catatan' => 'Ditambahkan otomatis dari Field App']
+            );
         }
-
-        if ($request->input('jenis_produk') === 'others' || empty($request->input('jenis_produk'))) {
-            if ($request->filled('jenis_produk_custom')) {
-                $request->merge(['jenis_produk' => trim($request->input('jenis_produk_custom'))]);
-            }
-        }
-
-        // Normalisasi warehouse_type dan warehouse_lokasi
-        $whType = $request->input('warehouse_type');
-        if (! $whType) {
-            $loc = (string) $request->input('warehouse_lokasi', '');
-            $whType = in_array(strtolower($loc), ['atas', 'tengah', 'bawah']) ? 'internal' : ($loc ? 'external' : 'internal');
-        }
-
-        if ($whType === 'external') {
-            $whLoc = trim((string) ($request->input('warehouse_lokasi_external') ?: $request->input('warehouse_lokasi', '')));
-            if ($whLoc !== '') {
-                ExternalWarehouse::firstOrCreate(
-                    ['nama' => $whLoc],
-                    ['status' => 'aktif', 'catatan' => 'Ditambahkan otomatis dari Field App']
-                );
-            }
-            $request->merge([
-                'warehouse_type' => 'external',
-                'warehouse_lokasi' => $whLoc,
-            ]);
-        } else {
-            $whLoc = (string) ($request->input('warehouse_lokasi_internal') ?: $request->input('warehouse_lokasi', 'atas'));
-            $request->merge([
-                'warehouse_type' => 'internal',
-                'warehouse_lokasi' => in_array(strtolower($whLoc), ['atas', 'tengah', 'bawah']) ? strtolower($whLoc) : 'atas',
-            ]);
-        }
-
-        $commodity = strtolower(trim((string) $request->input('jenis_produk', '')));
-        $hasActiveVariants = $commodity !== '' && ProductVariant::active()->forCommodity($commodity)->exists();
-
-        $validated = $request->validate([
-            'jenis_produk' => 'required|string|max:100',
-            'product_variant_id' => [$hasActiveVariants ? 'required' : 'nullable', 'integer', 'exists:product_variants,id'],
-            'jenis_pengiriman' => 'required|in:export,lokal',
-            'packing_list_no' => 'required|numeric|digits:9',
-            'shipment_group' => $request->input('jenis_pengiriman') === 'lokal' ? 'nullable|numeric|digits:9' : 'required|numeric|digits:9',
-            'shipment_no' => 'required|numeric|digits:9',
-            'agen_forwarding' => 'nullable|string',
-            'tujuan_pengiriman' => 'required|string|max:1000',
-            'plat_nomor' => 'required|string|max:255',
-            'nama_sopir' => 'required|string|max:255',
-            'nomor_seal' => 'nullable|string|max:255',
-            'nomor_container_atau_plat' => 'required|string|max:255',
-            'cuaca' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::cuacaValues())],
-            'waktu' => ['required', \Illuminate\Validation\Rule::in(\App\Services\SystemOptionService::waktuValues())],
-            'tanggal_staging' => 'required|date',
-            'warehouse_type' => 'required|in:internal,external',
-            'warehouse_lokasi' => 'required|string|max:255',
-            'karyawan_ids' => 'required|array|min:1',
-            'karyawan_ids.*' => 'exists:karyawans,id',
-            'karyawan_id' => 'nullable|exists:karyawans,id',
-            'waktu_kedatangan_container' => 'nullable|date',
-            'shipment_order_photo' => 'nullable|image|max:20480',
-        ], [
-            'product_variant_id.required' => 'Varian / Production Type wajib dipilih untuk komoditas ini.',
-            'tujuan_pengiriman.required' => 'Tujuan Pengiriman (Nama Customer) wajib diisi.',
-            'nama_sopir.required' => 'Nama Sopir wajib diisi.',
-            'packing_list_no.required' => 'Nomor Surat Jalan/Delivery/Packing List wajib diisi.',
-            'packing_list_no.numeric' => 'Nomor Surat Jalan/Delivery/Packing List harus berupa angka.',
-            'packing_list_no.digits' => 'Nomor Surat Jalan/Delivery/Packing List harus tepat 9 digit angka.',
-            'shipment_group.required' => 'Nomor Shipment Group wajib diisi.',
-            'shipment_group.numeric' => 'Nomor Shipment Group harus berupa angka.',
-            'shipment_group.digits' => 'Nomor Shipment Group harus tepat 9 digit angka.',
-            'shipment_no.required' => 'Nomor Shipment wajib diisi.',
-            'shipment_no.numeric' => 'Nomor Shipment harus berupa angka.',
-            'shipment_no.digits' => 'Nomor Shipment harus tepat 9 digit angka.',
-            'plat_nomor.required' => 'Plat Nomor kendaraan wajib diisi.',
-            'nomor_container_atau_plat.required' => 'Nomor Container wajib diisi.',
-            'warehouse_lokasi.required' => 'Lokasi Warehouse atau Nama PT Warehouse Eksternal wajib diisi.',
-            'karyawan_ids.required' => 'Pilih minimal 1 orang petugas / karyawan.',
-            'karyawan_ids.min' => 'Pilih minimal 1 orang petugas / karyawan.',
-        ]);
-
-        $karyawanIds = array_values(array_unique(array_filter((array) $validated['karyawan_ids'])));
-        $validated['karyawan_id'] = $karyawanIds[0] ?? null;
 
         $rawWaktuMulai = $request->input('waktu_kedatangan_container') ?: $request->input('waktu_mulai_staging');
         if ($rawWaktuMulai) {
@@ -581,18 +412,6 @@ class FieldAppController extends Controller
                 Log::warning('Format waktu kedatangan container tidak valid saat update shipment: '.$e->getMessage());
             }
         }
-
-        if (empty($validated['nama_sopir'])) {
-            $validated['nama_sopir'] = '-';
-        }
-
-        // Format UPPERCASE dan pisahkan plat nomor dengan spasi untuk inputan form user
-        $validated['plat_nomor'] = FormatHelper::formatPlatNomor($validated['plat_nomor']);
-        $validated['nama_sopir'] = FormatHelper::toUpper($validated['nama_sopir']);
-        $validated['nomor_container_atau_plat'] = FormatHelper::toUpper($validated['nomor_container_atau_plat']);
-        $validated['nomor_seal'] = FormatHelper::toUpper($validated['nomor_seal'] ?? null);
-        $validated['agen_forwarding'] = FormatHelper::toUpper($validated['agen_forwarding'] ?? null);
-        $validated['tujuan_pengiriman'] = FormatHelper::toUpper($validated['tujuan_pengiriman'] ?? null);
 
         // Kasus khusus pengiriman lokal: Shipment Group & Nomor Seal hanya ada untuk Export
         if ($validated['jenis_pengiriman'] === 'lokal') {
@@ -1104,218 +923,12 @@ class FieldAppController extends Controller
     // FUNGSI        : Resize/optimize gambar dokumen jika melebihi batas resolusi
     //                 maksimal agar proses OCR Tesseract berjalan cepat dan efisien.
     // =========================================================================
-    private function optimizeImageForOcr(string $filePath): void
-    {
-        if (! extension_loaded('gd') || ! file_exists($filePath)) {
-            return;
-        }
-
-        [$width, $height, $imageType] = @getimagesize($filePath) ?: [0, 0, 0];
-        if ($width <= 0 || $height <= 0) {
-            return;
-        }
-
-        $maxDim = 1800;
-        if ($width <= $maxDim && $height <= $maxDim) {
-            return;
-        }
-
-        $ratio = min($maxDim / $width, $maxDim / $height);
-        $newWidth = (int) round($width * $ratio);
-        $newHeight = (int) round($height * $ratio);
-
-        $srcImage = match ($imageType) {
-            IMAGETYPE_JPEG => @imagecreatefromjpeg($filePath),
-            IMAGETYPE_PNG => @imagecreatefrompng($filePath),
-            IMAGETYPE_WEBP => @imagecreatefromwebp($filePath),
-            default => null,
-        };
-
-        if (! $srcImage) {
-            return;
-        }
-
-        $dstImage = imagecreatetruecolor($newWidth, $newHeight);
-        imagecopyresampled($dstImage, $srcImage, 0, 0, 0, 0, $newWidth, $newHeight, $width, $height);
-        imagejpeg($dstImage, $filePath, 90);
-        imagedestroy($srcImage);
-        imagedestroy($dstImage);
-    }
-
-    // =========================================================================
-    // NAMA FUNCTION : ocrShipmentOrder
-    // FUNGSI        : Mengekstrak teks dari foto dokumen Delivery / Shipment Order
-    //                 menggunakan Tesseract OCR dan parser regex untuk auto-fill
-    //                 nomor packing list, plat nomor, nomor kontainer, dan tujuan.
-    // =========================================================================
-    public function ocrShipmentOrder(Request $request): JsonResponse
+    public function ocrShipmentOrder(Request $request, OcrShipmentOrderService $ocrService): JsonResponse
     {
         $request->validate(['image' => 'required|image|max:20480']);
-        $path = $request->file('image')->store('ocr', 'public');
-        $fullPath = storage_path('app/public/'.$path);
 
-        $this->optimizeImageForOcr($fullPath);
-
-        $text = '';
-        try {
-            $ocr = new TesseractOCR($fullPath);
-            $tesseractPath = env('TESSERACT_PATH', PHP_OS_FAMILY === 'Windows' ? 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe' : '/usr/bin/tesseract');
-            if (file_exists($tesseractPath) || PHP_OS_FAMILY !== 'Windows') {
-                $ocr->executable($tesseractPath);
-            }
-            $ocr->lang('ind', 'eng');
-            $text = $ocr->run();
-        } catch (\Throwable $e) {
-            Log::warning('Tesseract OCR error in shipment order: '.$e->getMessage());
-        }
-
-        $data = [
-            'success' => true,
-            'image_url' => asset('storage/'.$path),
-            'packing_list_no' => '',
-            'delivery_no' => '',
-            'shipment_group' => '',
-            'shipment_no' => '',
-            'agen_forwarding' => '',
-            'tujuan_pengiriman' => '',
-            'plat_nomor' => '',
-            'nama_sopir' => '',
-            'nomor_seal' => '',
-            'container_no' => '',
-            'raw_text' => $text,
-        ];
-
-        if (! empty($text)) {
-            // 1. Shipment Group: Prioritas tepat 9 digit angka (misal: 869026487)
-            if (preg_match('/Shipment\s*Group[^\d\n\r]*([0-9]{9})\b/i', $text, $matches)) {
-                $data['shipment_group'] = trim($matches[1]);
-            } elseif (preg_match('/(?:Group\s*No|Group)[^\d\n\r]*([0-9]{9})\b/i', $text, $matches)) {
-                $data['shipment_group'] = trim($matches[1]);
-            } elseif (preg_match('/Shipment\s*Group[^\d\n\r]*([0-9]{6,12})/i', $text, $matches)) {
-                $data['shipment_group'] = substr(trim($matches[1]), 0, 9);
-            }
-
-            // 2. Shipment No: Prioritas tepat 9 digit angka (misal: 860110918)
-            if (preg_match('/(?:Shipment\s*No|No\.?\s*Shipment|Shipment\s*Number|Shpt\s*No)[^\d\n\r]*([0-9]{9})\b/i', $text, $matches)) {
-                $data['shipment_no'] = trim($matches[1]);
-            } elseif (preg_match('/(?:Shipment\s*No|No\.?\s*Shipment|Shipment\s*Number|Shpt\s*No)[^\d\n\r]*([0-9]{6,12})/i', $text, $matches)) {
-                $data['shipment_no'] = substr(trim($matches[1]), 0, 9);
-            }
-
-            // 3. Nomor Surat Jalan / Delivery / Packing List: Prioritas tepat 9 digit angka (misal: 800123456)
-            $deliveryNo = '';
-            if (preg_match('/(?:Delivery\s*No|Delivery\s*#|Delivery\s*Number)[\s\.:\t]*([0-9]{9})\b/i', $text, $matches)) {
-                $deliveryNo = trim($matches[1]);
-            } elseif (preg_match('/Delivery[\s\.:\t=]+([0-9]{9})\b/i', $text, $matches)) {
-                $deliveryNo = trim($matches[1]);
-            } elseif (preg_match('/Delivery[^\r\n0-9]*[\r\n]+[^\d\r\n]*([0-9]{9})\b/i', $text, $matches)) {
-                $deliveryNo = trim($matches[1]);
-            } elseif (preg_match('/(?:DN|Deliv\.?)\s*[:#\s]*([0-9]{9})\b/i', $text, $matches)) {
-                $deliveryNo = trim($matches[1]);
-            } elseif (preg_match('/(?:Packing\s*List|P[\/-]?L|Surat\s*Jalan|No\.?\s*SJ)[\s\.:#]*([0-9]{9})\b/i', $text, $matches)) {
-                $deliveryNo = trim($matches[1]);
-            }
-
-            // Pencarian di kolom Delivery jika tabel memiliki header
-            if (empty($deliveryNo) && stripos($text, 'Delivery') !== false) {
-                $lines = preg_split('/[\r\n]+/', $text);
-                $foundDeliveryHeader = false;
-                foreach ($lines as $line) {
-                    if (stripos($line, 'Delivery') !== false) {
-                        $foundDeliveryHeader = true;
-                        if (preg_match('/Delivery[^\d]*([0-9]{9})\b/i', $line, $m)) {
-                            $deliveryNo = trim($m[1]);
-                            break;
-                        }
-
-                        continue;
-                    }
-                    if ($foundDeliveryHeader) {
-                        if (preg_match('/\b([0-9]{9})\b/', $line, $m)) {
-                            $candidate = trim($m[1]);
-                            if ($candidate !== $data['shipment_group'] && $candidate !== $data['shipment_no']) {
-                                $deliveryNo = $candidate;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Fallback: cari angka 9 digit yang belum digunakan oleh group atau shipment no
-            if (empty($deliveryNo)) {
-                if (preg_match_all('/\b([0-9]{9})\b/', $text, $allNines)) {
-                    foreach ($allNines[1] as $candidate) {
-                        if ($candidate !== $data['shipment_group'] && $candidate !== $data['shipment_no']) {
-                            $deliveryNo = $candidate;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            $data['packing_list_no'] = $deliveryNo;
-            $data['delivery_no'] = $deliveryNo;
-
-            // 4. Plat Nomor (Format UPPERCASE dan pisahkan huruf dan angka dengan spasi)
-            if (preg_match('/(?:Plat|No\.?\s*Pol|Polisi|Nopol)[\s\.:]*([A-Z]{1,2}\s*[0-9]{1,4}\s*[A-Z]{1,3})/i', $text, $matches)) {
-                $data['plat_nomor'] = FormatHelper::formatPlatNomor($matches[1]);
-            } elseif (preg_match('/\b([A-Z]{1,2}\s*[0-9]{1,4}\s*[A-Z]{1,3})\b/', $text, $matches)) {
-                $data['plat_nomor'] = FormatHelper::formatPlatNomor($matches[1]);
-            }
-
-            // 5. Nomor Container (ISO format 4 huruf + 7 digit, atau berlabel Container)
-            if (preg_match('/\b([A-Z]{4}\s*[0-9]{7})\b/', $text, $matches)) {
-                $data['container_no'] = strtoupper(preg_replace('/\s+/', '', $matches[1]));
-            } elseif (preg_match('/(?:Container|Kontainer)\s*(?:No|Number)?[\s\.:]*([A-Z0-9\s-]{8,15})/i', $text, $matches)) {
-                $cleanC = strtoupper(trim(preg_replace('/[^A-Z0-9]/', '', $matches[1])));
-                if (strlen($cleanC) >= 7) {
-                    $data['container_no'] = $cleanC;
-                }
-            }
-
-            // 6. Nama Sopir (UPPERCASE jika tertera)
-            if (preg_match('/(?:Driver|Sopir|Nama\s*Sopir)[\s\.:]*([A-Za-z\s]{3,30})/i', $text, $matches)) {
-                $cleanSopir = trim($matches[1]);
-                if (! preg_match('/(?:Shipment|Vessel|Port|Date|Order)/i', $cleanSopir)) {
-                    $data['nama_sopir'] = FormatHelper::toUpper($cleanSopir);
-                }
-            }
-
-            // 7. Agen Forwarding (UPPERCASE)
-            if (preg_match('/(?:forwarding agent|forwarder|agen forwarding|agent\s*name)[\s\.:]*(.*?)(?:BANGKOK|via TANJUNG|Seal no|Container no|Port|Vessel|\r|\n|$)/im', $text, $matches)) {
-                $cleanAgent = trim($matches[1]);
-                if (strlen($cleanAgent) >= 3 && ! preg_match('/(?:Shipment|Delivery|Order|Date)/i', $cleanAgent)) {
-                    $data['agen_forwarding'] = FormatHelper::toUpper($cleanAgent);
-                }
-            }
-
-            // 8. Tujuan Pengiriman (UPPERCASE)
-            if (preg_match('/(?:tujuan|destination|destinasi|ship to|consignee)[\s\.:]*(.*?)(?:forwarding|seal|container|date|\r|\n|$)/im', $text, $matches)) {
-                $cleanTujuan = trim($matches[1]);
-                if (strlen($cleanTujuan) >= 3 && ! preg_match('/(?:Shipment|Delivery|Order|Date)/i', $cleanTujuan)) {
-                    $data['tujuan_pengiriman'] = FormatHelper::toUpper($cleanTujuan);
-                }
-            }
-
-            // 9. Nomor Seal (UPPERCASE)
-            if (preg_match('/(?:Seal\s*No|Seal\s*Number|Nomor\s*Seal|No\.?\s*Seal|Segel)[\s\.:]*([A-Z0-9-]{4,25})/i', $text, $matches)) {
-                $data['nomor_seal'] = FormatHelper::toUpper($matches[1]);
-            }
-        }
-
-        $data['extracted_count'] = count(array_filter([
-            $data['packing_list_no'],
-            $data['shipment_group'],
-            $data['shipment_no'],
-            $data['agen_forwarding'],
-            $data['tujuan_pengiriman'],
-            $data['plat_nomor'],
-            $data['container_no'],
-            $data['nama_sopir'],
-            $data['nomor_seal'],
-        ]));
-
-        return response()->json($data);
+        return response()->json(
+            $ocrService->extractFromUpload($request->file('image'))
+        );
     }
 }

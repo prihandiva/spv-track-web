@@ -3,8 +3,8 @@
 ### PT. South Pacific Viscose (Member of Lenzing Group)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Laravel-11.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 11">
-  <img src="https://img.shields.io/badge/PHP-8.2%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.2+">
+  <img src="https://img.shields.io/badge/Laravel-13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP 8.3+">
   <img src="https://img.shields.io/badge/PostgreSQL-14%2B-316192?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL">
   <img src="https://img.shields.io/badge/TailwindCSS-v3-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS">
   <img src="https://img.shields.io/badge/Alpine.js-3.x-8BC0D0?style=for-the-badge&logo=alpinedotjs&logoColor=white" alt="Alpine.js">
@@ -33,7 +33,7 @@ Aplikasi ini mendigitalkan kepatuhan SOP pemeriksaan fisik kontainer, pengawasan
   * Pemilihan lokasi warehouse:
     * **Warehouse Internal SPV:** Dropdown area spesifik (*Gudang Atas, Gudang Tengah, Gudang Bawah*).
     * **Warehouse Eksternal:** Input teks dinamis nama PT pemilik warehouse eksternal dengan *typing history*.
-* **Timeline Bukti Pemeriksaan SOP (27 Titik SOP):**
+* **Timeline Bukti Pemeriksaan SOP (29 Titik SOP):**
   * Unggah bukti bertahap per titik pemeriksaan sesuai urutan SOP.
   * Dukungan media **Foto (JPG)** dan **Video Singkat (MP4)**.
   * Pratinjau langsung bukti unggahan melalui **Lightbox Modal** (fitur foto ulang / rekam ulang).
@@ -82,24 +82,27 @@ Standar kualitas kondisi kemasan bale serat rayon:
 ### 3. 🖥️ Super Admin Dashboard & Pengaturan Sistem
 
 * **Ringkasan Realtime (KPI):** Total pengiriman harian, kontainer dalam proses staging, dokumen disetujui, dan statistik ekspor vs lokal.
-* **Manajemen Master 27 Titik SOP:**
+* **Manajemen Master 29 Titik SOP:**
   * Tambah, ubah urutan (*reorder* naik/turun), edit panduan deskripsi titik, target kargo (*Export*, *Lokal*, *Keduanya*).
   * Konfigurasi tipe media strictly **Foto (JPG)** atau **Video (MP4)**.
   * Pengaturan status kewajiban: **Wajib** atau **Opsional**.
   * Modal interaktif *viewport-centered* dengan teleportasi Alpine.js bebas hambatan scrolling.
-* **Manajemen Pengguna & Hak Akses:** Konfigurasi role berbasis wewenang (*Superadmin, Supervisor, Operator Warehouse, Verifikator*).
+* **Manajemen Pengguna & Hak Akses:** Konfigurasi role berbasis wewenang (*`superadmin`, `admin`, `manager`, `supervisor`, `operator`, dan `security`*).
 * **Master Karyawan:** Direktori petugas lapangan dan nomor induk karyawan (NIK).
 
 ---
 
 ### 4. 📄 Dokumen Laporan Resmi & Ekspor PDF
 
-Format cetak resmi terstruktur 4 bagian sesuai kebutuhan audit logistik:
+Format cetak resmi dan formulir inspeksi bersifat **dinamis mengikuti komoditas dan jenis armada** (`Shipment::requiredInspectionForms()`), meliputi:
 
-* **Halaman 1:** Data Ringkasan Informasi Pengiriman (Shipment, Kargo, Kendaraan, Pengesahan 3 Pihak).
-* **Halaman 2:** Formulir Inspeksi Kondisi Kontainer Standar Lenzing.
-* **Halaman 3:** Formulir Inspeksi Kondisi Bale (Loading) & Verifikasi 4-Eyes Principle.
-* **Halaman 4 dst:** Galeri Bukti Foto Evidence 27 Titik SOP (Lengkap dengan watermark, timestamp WIB, dan label titik).
+* **Ringkasan Pengiriman:** Data shipment, kargo, kendaraan, dan pengesahan sesuai alur persetujuan.
+* **Formulir Inspeksi / Picklist per Komoditas & Armada:**
+  * **Fiber:** *Container Inspection* (kontainer/export) atau *Truck Checklist* (truk non-kontainer) + *Bale Inspection* (4-Eyes Principle).
+  * **Sodium:** *Sodium Container Inspection* (kontainer/export) + *Sodium Picking Inspection*.
+  * **Yarn:** *Container Inspection* (kontainer/export) + *Yarn Picklist*.
+  * **Sliver:** *Container Inspection* (kontainer/export) + *Sliver Picklist*.
+* **Lampiran Bukti Evidence:** Galeri bukti foto/video 29 titik SOP (lengkap dengan watermark, timestamp WIB, dan label titik).
 * **Opsi Output:** *Direct Print Preview (HTML)* dan *Download Dokumen PDF Resmi (.pdf)*.
 
 ---
@@ -108,14 +111,14 @@ Format cetak resmi terstruktur 4 bagian sesuai kebutuhan audit logistik:
 
 | Komponen                          | Teknologi yang Digunakan                                                         |
 | --------------------------------- | -------------------------------------------------------------------------------- |
-| **Framework Backend**       | [Laravel 11.x](https://laravel.com/) (PHP 8.2+)                                   |
+| **Framework Backend**       | [Laravel 13.x](https://laravel.com/) (`^13.17`, PHP `^8.3`)                       |
 | **Database**                | [PostgreSQL](https://www.postgresql.org/) (Port 5432, Driver `pgsql`)           |
 | **Styling & UI**            | [Tailwind CSS](https://tailwindcss.com/) + Custom Glassmorphism & Lenzing Palette |
 | **Interaktivitas Frontend** | [Alpine.js 3.x](https://alpinejs.dev/)                                            |
 | **Iconography**             | [Phosphor Icons](https://phosphoricons.com/)                                      |
 | **Engine PDF**              | [barryvdh/laravel-dompdf](https://github.com/barryvdh/laravel-dompdf)             |
 | **Grafik & Statistik**      | [Chart.js](https://www.chartjs.org/)                                              |
-| **Pengujian Otomatis**      | PHPUnit (81 Test Cases / 407 Assertions Passed)                                  |
+| **Pengujian Otomatis**      | PHPUnit (148 tests passed / 1173+ assertions)                                    |
 
 ---
 
@@ -123,7 +126,7 @@ Format cetak resmi terstruktur 4 bagian sesuai kebutuhan audit logistik:
 
 ### 1. Prasyarat Sistem
 
-* PHP >= 8.2 (dengan ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `gd`, `openssl`, `fileinfo`)
+* PHP >= 8.3 (dengan ekstensi `pdo_pgsql`, `pgsql`, `mbstring`, `gd`, `openssl`, `fileinfo`)
 * Composer >= 2.5
 * PostgreSQL >= 14+ (Port 5432)
 * Node.js & NPM (opsional untuk asset bundling)
@@ -195,7 +198,7 @@ Proyek ini dilengkapi dengan rangkaian pengujian fitur lengkap (Unit & Feature T
 php artisan test
 ```
 
-*Status Terakhir:* **81 tests passed (407 assertions passed)**.
+*Status Terakhir (16 Des 2026):* **148 tests passed (0 failed, 0 errors)**. (Klaim historis sebelumnya: 81 tests / 407 assertions.)
 
 ---
 

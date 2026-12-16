@@ -422,6 +422,13 @@
                         <i class="ph-bold ph-sliders text-sm shrink-0"></i>
                         <span>Parameter Sistem</span>
                     </a>
+
+                    <a href="{{ route('settings.monitoring.index') }}"
+                       @click="sidebarOpen = false"
+                       class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all {{ request()->routeIs('settings.monitoring.*') ? 'text-white font-bold bg-white/20 shadow-sm' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
+                        <i class="ph-bold ph-pulse text-sm shrink-0"></i>
+                        <span>Monitoring Sistem</span>
+                    </a>
                 </div>
             </div>
             @endif

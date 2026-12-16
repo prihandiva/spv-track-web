@@ -10,6 +10,7 @@ use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Models\UserSignature;
 use Database\Seeders\ProductVariantSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -20,6 +21,8 @@ class YarnAndSliverFlowTest extends TestCase
     use RefreshDatabase;
 
     protected User $superadmin;
+
+    protected User $manager;
 
     protected Karyawan $karyawan;
 
@@ -38,6 +41,38 @@ class YarnAndSliverFlowTest extends TestCase
             'posisi' => 'Logistics & Warehouse Manager',
             'departemen' => 'Logistics & Warehouse',
             'nomor_karyawan' => 'SPV-MGR-001',
+        ]);
+
+        $this->manager = User::create([
+            'nama_warehouse' => 'DADAN MANAGER',
+            'username' => 'dadan_mgr',
+            'email' => 'dadan.mgr@spvtrack.com',
+            'password' => bcrypt('password'),
+            'role' => 'manager',
+            'posisi' => 'Logistics & Warehouse Manager',
+            'departemen' => 'Logistics & Warehouse',
+            'nomor_karyawan' => 'SPV-MGR-002',
+        ]);
+
+        Storage::fake('local');
+        $img = imagecreatetruecolor(200, 80);
+        ob_start();
+        imagepng($img);
+        $pngBytes = ob_get_clean();
+        imagedestroy($img);
+        $sigPath = 'user-signatures/'.$this->manager->id.'/sig.png';
+        Storage::disk('local')->put($sigPath, $pngBytes);
+        UserSignature::create([
+            'user_id' => $this->manager->id,
+            'file_path' => $sigPath,
+            'file_hash' => hash('sha256', $pngBytes),
+            'source_type' => UserSignature::SOURCE_DRAWN,
+            'status' => UserSignature::STATUS_APPROVED,
+            'is_active' => true,
+            'uploaded_by' => $this->manager->id,
+            'uploaded_at' => now('UTC'),
+            'approved_by' => $this->superadmin->id,
+            'approved_at' => now('UTC'),
         ]);
 
         $this->karyawan = Karyawan::create([
@@ -133,7 +168,7 @@ class YarnAndSliverFlowTest extends TestCase
             'waktu_keberangkatan_container' => '2026-12-01T10:00',
         ])->assertRedirect('/');
 
-        $this->post(route('gate-pass.approve', $shipment->id), [
+        $this->actingAs($this->manager)->post(route('gate-pass.approve', $shipment->id), [
             'checklist_items' => GatePass::DEFAULT_CHECKLIST,
             'to_recipient' => 'PT HENA GEMILANG JAYA',
             'truck_no' => 'T 9601 AB',
@@ -147,7 +182,7 @@ class YarnAndSliverFlowTest extends TestCase
 
         $gp = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('Y 100001', $gp->gate_pass_no);
-        Storage::disk('public')->assertExists($gp->stamp_image_path);
+        Storage::disk('local')->assertExists($gp->stamp_image_path);
     }
 
     public function test_sliver_end_to_end_picklist_to_gate_pass(): void
@@ -216,7 +251,7 @@ class YarnAndSliverFlowTest extends TestCase
             'waktu_keberangkatan_container' => '2026-12-01T10:00',
         ])->assertRedirect('/');
 
-        $this->post(route('gate-pass.approve', $shipment->id), [
+        $this->actingAs($this->manager)->post(route('gate-pass.approve', $shipment->id), [
             'checklist_items' => GatePass::DEFAULT_CHECKLIST,
             'to_recipient' => 'CV JAYA MANDIRI',
             'truck_no' => 'T 9862 AB',
@@ -230,6 +265,6 @@ class YarnAndSliverFlowTest extends TestCase
 
         $gp = GatePass::where('shipment_id', $shipment->id)->firstOrFail();
         $this->assertEquals('SL 100001', $gp->gate_pass_no);
-        Storage::disk('public')->assertExists($gp->stamp_image_path);
+        Storage::disk('local')->assertExists($gp->stamp_image_path);
     }
 }

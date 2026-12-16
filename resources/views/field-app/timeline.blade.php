@@ -373,7 +373,7 @@
                 <div>
                     <h3 style="font-size: 12px; font-weight: 800; color: #1e3a8a; text-transform: uppercase; letter-spacing: 0.04em;">Formulir Inspeksi Wajib</h3>
                     <p style="font-size: 10px; color: #64748b; margin-top: 1px;">
-                        {{ $isSodiumProduct ? 'Komoditas Sodium: Lengkapi form check khusus Sodium sebelum submit' : ($isYarnProduct ? 'Komoditas Yarn: Lengkapi Picklist Yarn Allocation sebelum submit' : ($isSliverProduct ? 'Komoditas Sliver: Lengkapi Picklist Sliver Allocation sebelum submit' : 'Standar Mutu & Audit Fisik Lenzing (Wajib dilengkapi sebelum submit)')) }}
+                        {{ $isSodiumProduct ? 'Komoditas Sodium: Lengkapi form check khusus Sodium sebelum submit' : ($isYarnProduct ? 'Komoditas Yarn: Lengkapi Picklist Yarn Allocation sebelum submit' : ($isSliverProduct ? 'Komoditas Sliver: Lengkapi Picklist Sliver Allocation sebelum submit' : 'Standar Mutu & Audit Fisik ' . ($shipment->branding->mother_company_name ?? $motherCompanyName ?? 'Lenzing') . ' (Wajib dilengkapi sebelum submit)')) }}
                     </p>
                 </div>
             </div>
@@ -606,7 +606,7 @@
         </div>
     </div>
 
-    <!-- Card Container untuk Area Unggah Evidence (27 Titik SOP) -->
+    <!-- Card Container untuk Area Unggah Evidence (Titik SOP) -->
     <div class="section-card" style="background: white; border-radius: 16px; border: 1px solid #e8edf3; box-shadow: 0 1px 4px rgba(40,84,145,0.05); overflow: hidden;">
         <div class="section-card-header" style="background: linear-gradient(90deg, rgba(40,84,145,0.06), transparent); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #f0f4f9;">
             <div style="display: flex; align-items: center; gap: 8px;">
@@ -984,7 +984,7 @@
                 <!-- Ready banner -->
                 <div x-cloak x-show="canSubmit" style="font-size:11px; color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:6px 10px; display:flex; align-items:center; gap:6px; font-weight:600;">
                     <i class="ph-fill ph-check-circle" style="font-size:14px; flex-shrink:0; color:#059e3d;"></i>
-                    Seluruh 26 bukti foto wajib & jam waktu pelaksanaan staging terisi lengkap.
+                    <span>Seluruh <span x-text="totalMandatoryCount"></span> bukti foto wajib &amp; jam waktu pelaksanaan staging terisi lengkap.</span>
                 </div>
 
                 @if(!$isSubmitted)

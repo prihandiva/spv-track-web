@@ -58,5 +58,12 @@
             <i class="ph-bold ph-sliders text-base"></i>
             <span>Parameter Sistem</span>
         </a>
+
+        <!-- Monitoring Sistem -->
+        <a href="{{ route('settings.monitoring.index') }}"
+           class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'monitoring' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">
+            <i class="ph-bold ph-pulse text-base"></i>
+            <span>Monitoring Sistem</span>
+        </a>
     </div>
 </div>

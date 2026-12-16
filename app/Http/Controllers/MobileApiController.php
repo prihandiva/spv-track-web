@@ -10,12 +10,12 @@ use App\Models\ProductVariant;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Models\User;
+use App\Services\OcrShipmentOrderService;
 use App\Services\PhotoProcessingService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use thiagoalessio\TesseractOCR\TesseractOCR;
 
 class MobileApiController extends Controller
 {
@@ -587,9 +587,13 @@ class MobileApiController extends Controller
     /**
      * OCR Shipment Order untuk Auto-Fill.
      */
-    public function ocrShipmentOrder(Request $request): JsonResponse
+    public function ocrShipmentOrder(Request $request, OcrShipmentOrderService $ocrService): JsonResponse
     {
-        return app(FieldAppController::class)->ocrShipmentOrder($request);
+        $request->validate(['image' => 'required|image|max:20480']);
+
+        return response()->json(
+            $ocrService->extractFromUpload($request->file('image'))
+        );
     }
 
     /**

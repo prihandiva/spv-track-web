@@ -294,7 +294,7 @@
                         <div class="pl-20 text-emerald-200">└── 🗜️ [Packing_List_2].zip</div>
                     </div>
                     <p class="text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-800/80 font-sans">
-                        Di dalam setiap arsip packing list terdapat seluruh foto evidence 27 titik SOP bertanggal dan bertanda waktu WIB.
+                        Di dalam setiap arsip packing list terdapat seluruh foto evidence titik SOP bertanggal dan bertanda waktu WIB.
                     </p>
                 </div>
 

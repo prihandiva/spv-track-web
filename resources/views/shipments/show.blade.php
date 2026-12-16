@@ -95,7 +95,7 @@
                     </a>
                     <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
                        class="flex items-center justify-center gap-1.5 sm:gap-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-2.5 sm:px-3.5 py-2.5 rounded-xl shadow-sm hover:shadow transition-all text-center"
-                       title="Download Laporan Dokumen Lengkap & 27 Foto Evidence (.PDF)">
+                       title="Download Laporan Dokumen Lengkap & Foto Evidence (.PDF)">
                         <i class="ph-bold ph-file-pdf text-base shrink-0"></i>
                         <span class="truncate">PDF</span>
                     </a>
@@ -325,7 +325,7 @@
                     <i class="ph-bold ph-clipboard-text"></i>
                 </div>
                 <div>
-                    <h2 class="text-sm font-bold text-gray-800">Formulir Inspeksi Fisik (Lenzing Standards)</h2>
+                    <h2 class="text-sm font-bold text-gray-800">Formulir Inspeksi Fisik ({{ $shipment->branding->display_standards_label }})</h2>
                     <p class="text-[11px] text-gray-400">Dicetak resmi di <strong>Halaman 2 (Kontainer)</strong> dan <strong>Halaman 3 (Bale)</strong> pada berkas Laporan PDF.</p>
                 </div>
             </div>
@@ -1215,7 +1215,7 @@
                     </a>
                     <a href="{{ route('shipments.download-pdf', $shipment->id) }}"
                        class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white transition-colors shadow-xs"
-                       title="Download dokumen laporan lengkap 27 foto (.PDF)">
+                       title="Download dokumen laporan lengkap & foto evidence (.PDF)">
                         <i class="ph-bold ph-file-pdf text-sm"></i>
                         <span>PDF</span>
                     </a>
@@ -1231,7 +1231,7 @@
             </div>
         </div>
 
-        <!-- 27 Titik SOP Grid -->
+        <!-- Titik SOP Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4">
             @foreach($points as $point)
                 @php

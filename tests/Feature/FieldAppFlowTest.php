@@ -148,7 +148,8 @@ class FieldAppFlowTest extends TestCase
         $response = $this->get(route('field-app.timeline', $shipment->id));
 
         $response->assertStatus(200);
-        $response->assertSee('Waktu Pelaksanaan Staging Container');
+        $response->assertSee('waktu_kedatangan_container');
+        $response->assertSee('waktu_keberangkatan_container');
         $response->assertSee('800123456');
     }
 
@@ -394,7 +395,7 @@ class FieldAppFlowTest extends TestCase
         $response->assertSee('openSopPreview');
         $response->assertSee('Klik untuk Periksa');
         $response->assertSee('action-bar-'.$point->id);
-        $response->assertSee('camera-input-'.$point->id);
+        $response->assertSee('openFullscreenCamera('.$point->id.')');
         $response->assertSee('Stempel Digital SPV-Track');
         $response->assertSee('Pastikan foto/video jelas dan stempel waktu terbaca');
 

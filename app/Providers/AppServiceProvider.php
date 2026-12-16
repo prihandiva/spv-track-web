@@ -52,12 +52,14 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        // Bagikan parameter sistem (nama aplikasi, nama perusahaan, warehouse) secara dinamis ke seluruh view
+        // Bagikan parameter sistem & branding perusahaan secara dinamis (ter-cache) ke seluruh view
         View::composer('*', function ($view) {
             try {
+                $brandingData = \App\Services\BrandingService::toViewData();
+                $view->with($brandingData);
+
                 if (Schema::hasTable('system_settings')) {
                     $appName = \App\Models\SystemSetting::get('app_name', 'SPV-Track');
-                    $companyName = \App\Models\SystemSetting::get('company_name', 'PT. South Pacific Viscose');
                     $warehouseDefaultName = \App\Models\SystemSetting::get('warehouse_default_name', 'Warehouse A (Fiber & Sodium)');
 
                     $locations = \App\Models\SystemSetting::get('warehouse_locations', ['Atas', 'Tengah', 'Bawah']);
@@ -72,7 +74,6 @@ class AppServiceProvider extends ServiceProvider
 
                     $view->with([
                         'appName' => $appName,
-                        'companyName' => $companyName,
                         'warehouseDefaultName' => $warehouseDefaultName,
                         'systemWarehouseLocations' => $locations,
                         'systemProductTypes' => $productTypes,

@@ -1,12 +1,9 @@
 @php
     $isPdf = $isPdf ?? false;
-    $lenzingLogoBase64 = '';
-    foreach ([public_path('images/Logo-lenzing.png'), public_path('Logo-lenzing.png'), base_path('Logo-lenzing.png')] as $lp) {
-        if (file_exists($lp)) {
-            $lenzingLogoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($lp));
-            break;
-        }
-    }
+    $bp = (isset($shipment) && $shipment) ? $shipment->branding : ($brandingProfile ?? \App\Services\BrandingService::active());
+    $lenzingLogoBase64 = $bp->logo_base64;
+    $bpMotherName = $bp->mother_company_name;
+    $bpLogoPdfH = (int) ($bp->logo_max_height_pdf ?: 36);
     $externalItems = [
         'ext_clean' => ['External container including under structure should be clean', 'Bagian luar kontainer termasuk bagian bawah harus dalam keadaan bersih'],
         'ext_doors_operational' => ['Left and right side doors should be a good operational', 'Sebelah kanan dan kiri pintu kontainer harus berfungsi baik'],
@@ -68,9 +65,9 @@
             <tr>
                 <td style="width: 30%;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 36px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                     @else
-                        <strong style="font-size:16pt;">Lenzing</strong>
+                        <strong style="font-size:13pt; word-wrap:break-word;">{{ $bpMotherName }}</strong>
                     @endif
                 </td>
                 <td style="width: 45%; text-align: center; font-size: 11.5pt; font-weight: bold; text-decoration: underline;">

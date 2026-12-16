@@ -1,18 +1,14 @@
 @php
     $isPdf = $isPdf ?? false;
-
-    $lenzingLogoBase64 = '';
-    $logoCandidates = [
-        public_path('images/Logo-lenzing.png'),
-        public_path('Logo-lenzing.png'),
-        base_path('Logo-lenzing.png'),
-    ];
-    foreach ($logoCandidates as $lp) {
-        if (file_exists($lp)) {
-            $lenzingLogoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($lp));
-            break;
-        }
-    }
+    $bp = (isset($gatePass) && $gatePass) ? $gatePass->branding : (isset($shipment) && $shipment ? $shipment->branding : ($brandingProfile ?? \App\Services\BrandingService::active()));
+    $lenzingLogoBase64 = $bp->logo_base64;
+    $bpCompanyName = $bp->company_name;
+    $bpMotherName = $bp->mother_company_name;
+    $bpTagline = $bp->company_tagline ?: '';
+    $bpAddress = $bp->company_address ?: 'Desa Cicadas, Purwakarta 41101';
+    $bpWebsite = $bp->company_website ?: '';
+    $bpPhone = $bp->company_phone ?: '62-264-200636, 201414';
+    $bpLogoPdfH = (int) ($bp->logo_max_height_pdf ?: 42);
 
     $commodityKey = strtolower((string) ($gatePass?->commodity ?: ($shipment->jenis_produk ?: 'fiber')));
     $defaultPrefix = match ($commodityKey) {
@@ -338,15 +334,17 @@
         <!-- Header: Logo + Title + Serial -->
         <table class="top-table">
             <tr>
-                <td style="width: 34%;">
+                <td style="width: 36%; vertical-align: middle; padding-right: 10px; word-wrap: break-word; overflow-wrap: break-word;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 145px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                     @else
-                        <div style="font-size: 20pt; font-weight: bold; color: #111827; border-left: 3px solid #16a34a; padding-left: 6px;">Lenzing</div>
-                        <div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">Innovative by nature</div>
+                        <div style="font-size: 14pt; font-weight: bold; color: #111827; border-left: 3px solid #16a34a; padding-left: 6px; line-height: 1.15; word-wrap: break-word;">{{ $bpMotherName }}</div>
+                        @if($bpTagline)
+                            <div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">{{ $bpTagline }}</div>
+                        @endif
                     @endif
                 </td>
-                <td style="width: 66%; padding-top: 4px;">
+                <td style="width: 64%; padding-top: 4px; vertical-align: middle;">
                     <div class="doc-heading">SURAT JALAN / GATE PASS</div>
                     <div class="serial-row">
                         <span class="serial-prefix">{{ $prefix }}</span>
@@ -388,12 +386,10 @@
                     <table class="factory-box" style="width:100%; border-collapse:collapse;">
                         <tr>
                             <td style="width: 60px; font-weight: bold; vertical-align: top;">FACTORY</td>
-                            <td style="border-left: 1px solid #111827; padding-left: 8px;">
-                                PT. South Pacific Viscose<br>
-                                Desa Cicadas, Purwakarta 41101<br>
-                                West Java - Indonesia,<br>
-                                P.O. BOX 11 PWK<br>
-                                www.lenzing.com
+                            <td style="border-left: 1px solid #111827; padding-left: 8px; word-wrap: break-word;">
+                                {{ $bpCompanyName }}<br>
+                                {{ $bpAddress }}
+                                @if($bpWebsite)<br>{{ preg_replace('#^https?://#', '', $bpWebsite) }}@endif
                             </td>
                         </tr>
                         <tr>
@@ -595,7 +591,7 @@
         <div class="form-code">SPV-QMS-MA-01-F3-10 Rev (C)</div>
         <div class="head-office">
             HEAD OFFICE : Sampoerna Strategic Square, South Tower, 22nd Floor, Jl. Jend. Sudirman Kav. 45-46 Jakarta 12930, Indonesia, PHONE : +62-21 5771630, FAX : +62-21 5771640<br>
-            FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Kampung Ciroyom, Desa Cicadas, kec. Babakan Cikao, Purwakarta 41101, Jawa Barat, Indonesia, PHONE : 62-264-200636, 201414, FAX : 62-264-200738
+            FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bpAddress }}@if($bpPhone), PHONE : {{ $bpPhone }}@endif
         </div>
         </div>
 

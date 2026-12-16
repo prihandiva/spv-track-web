@@ -1,16 +1,14 @@
 @php
-    $lenzingLogoBase64 = '';
-    $logoCandidates = [
-        public_path('images/Logo-lenzing.png'),
-        public_path('Logo-lenzing.png'),
-        base_path('Logo-lenzing.png'),
-    ];
-    foreach ($logoCandidates as $lp) {
-        if (file_exists($lp)) {
-            $lenzingLogoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($lp));
-            break;
-        }
-    }
+    $bp = (isset($shipment) && $shipment) ? $shipment->branding : ($brandingProfile ?? \App\Services\BrandingService::active());
+    $lenzingLogoBase64 = $bp->logo_base64;
+    $bpCompanyName = $bp->company_name;
+    $bpMotherName = $bp->mother_company_name;
+    $bpStandards = $bp->display_standards_label;
+    $bpTagline = $bp->company_tagline ?: '';
+    $bpAddress = $bp->company_address ?: 'Desa Cicadas, Purwakarta 41101';
+    $bpWebsite = $bp->company_website ?: '';
+    $bpPhone = $bp->company_phone ?: '62-264-200636, 201414';
+    $bpLogoPdfH = (int) ($bp->logo_max_height_pdf ?: 42);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -524,7 +522,7 @@
             <table class="header-table">
                 <tr>
                     <td style="width: 48%;">
-                        <h1 class="brand-title" style="font-size: 15px;">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                        <h1 class="brand-title" style="font-size: 15px; word-wrap: break-word; overflow-wrap: break-word;">{{ strtoupper($bpCompanyName) }}</h1>
                         <p class="brand-subtitle" style="font-size: 9px;">{{ $appName ?? 'SPV-Track' }} Logistics &amp; Warehouse Monitoring</p>
                     </td>
                     <td class="doc-badge" style="width: 34%; padding-right: 10px;">
@@ -536,7 +534,7 @@
                     </td>
                     <td style="width: 18%; text-align: right; vertical-align: middle;">
                         @if($lenzingLogoBase64)
-                            <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
+                            <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                         @endif
                     </td>
                 </tr>
@@ -629,7 +627,7 @@
         @endphp
 
         <!-- Ringkasan Status Form Inspeksi Tambahan -->
-        <div class="p1-sec-title">2. Ringkasan Status Inspeksi Fisik (Lenzing Standards)</div>
+        <div class="p1-sec-title">2. Ringkasan Status Inspeksi Fisik ({{ $bpStandards }})</div>
         <table class="p1-info-table" style="margin-bottom: 12px;">
             <tr>
                 @if(in_array('truck_checklist', $pdfRequiredForms))
@@ -787,7 +785,7 @@
         </table>
 
         <div class="footer-note" style="margin-top: 10px; padding-top: 4px; font-size: 7pt;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 1: Ringkasan & Detail Shipment</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman 1: Ringkasan & Detail Shipment</strong>
         </div>
     </div>
 
@@ -828,10 +826,10 @@
                 </td>
                 <td style="width: 50%; vertical-align: top; text-align: right;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                     @else
-                        <div class="lenzing-title">Lenzing</div>
-                        <div class="lenzing-sub">Innovative by nature</div>
+                        <div class="lenzing-title" style="word-wrap: break-word; overflow-wrap: break-word;">{{ $bpMotherName }}</div>
+                        @if($bpTagline)<div class="lenzing-sub">{{ $bpTagline }}</div>@endif
                     @endif
                 </td>
             </tr>
@@ -963,7 +961,7 @@
         </table>
 
         <div class="footer-note" style="margin-top: 8px; padding-top: 4px; font-size: 6.8pt;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Inspeksi Kondisi Kontainer</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman 2: Inspeksi Kondisi Kontainer</strong>
         </div>
     </div>
     @elseif(in_array('truck_checklist', $pdfRequiredForms))
@@ -1038,7 +1036,7 @@
         @endif
 
         <div class="footer-note">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Truck Check List</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman 2: Truck Check List</strong>
         </div>
     </div>
     @elseif(in_array('sodium_container', $pdfRequiredForms))
@@ -1101,7 +1099,7 @@
         @endif
 
         <div class="footer-note">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 2: Container Check List (Sodium)</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman 2: Container Check List (Sodium)</strong>
         </div>
     </div>
     @endif
@@ -1143,10 +1141,10 @@
                 </td>
                 <td style="width: 50%; vertical-align: top; text-align: right;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 42px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                     @else
-                        <div class="lenzing-title">Lenzing</div>
-                        <div class="lenzing-sub">Innovative by nature</div>
+                        <div class="lenzing-title" style="word-wrap: break-word; overflow-wrap: break-word;">{{ $bpMotherName }}</div>
+                        @if($bpTagline)<div class="lenzing-sub">{{ $bpTagline }}</div>@endif
                     @endif
                 </td>
             </tr>
@@ -1344,7 +1342,7 @@
         </table>
 
         <div class="footer-note" style="margin-top: 6px; padding-top: 3px; font-size: 6.8pt;">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 3: Inspeksi Kondisi Bale (Loading)</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman 3: Inspeksi Kondisi Bale (Loading)</strong>
         </div>
     </div>
     @elseif(in_array('sodium_picking', $pdfRequiredForms))
@@ -1398,7 +1396,7 @@
         @endif
 
         <div class="footer-note">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Sodium Picking &amp; Loading Check List</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Sodium Picking &amp; Loading Check List</strong>
         </div>
     </div>
     @elseif(in_array('yarn_picklist', $pdfRequiredForms))
@@ -1470,7 +1468,7 @@
         @endif
 
         <div class="footer-note">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Picklist Yarn Allocation</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Picklist Yarn Allocation</strong>
         </div>
     </div>
     @elseif(in_array('sliver_picklist', $pdfRequiredForms))
@@ -1522,7 +1520,7 @@
         @endif
 
         <div class="footer-note">
-            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Picklist Sliver Allocation</strong>
+            Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Picklist Sliver Allocation</strong>
         </div>
     </div>
     @endif
@@ -1530,7 +1528,7 @@
     <div class="page-break"></div>
 
     <!-- ========================================================================= -->
-    <!-- HALAMAN 4 DST : GALERI FOTO EVIDENCE SOP 27 TITIK -->
+    <!-- HALAMAN 4 DST : GALERI FOTO EVIDENCE SOP -->
     <!-- ========================================================================= -->
     @php
         // Filter hanya FOTO (tanpa video)
@@ -1550,7 +1548,7 @@
                 <table class="header-table">
                     <tr>
                         <td style="width: 48%;">
-                            <h1 class="brand-title">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                            <h1 class="brand-title" style="word-wrap: break-word; overflow-wrap: break-word;">{{ strtoupper($bpCompanyName) }}</h1>
                             <p class="brand-subtitle">{{ $appName ?? 'SPV-Track' }} Evidence Documentation Gallery</p>
                         </td>
                         <td class="doc-badge" style="width: 34%; padding-right: 10px;">
@@ -1562,7 +1560,7 @@
                         </td>
                         <td style="width: 18%; text-align: right; vertical-align: middle;">
                             @if($lenzingLogoBase64)
-                                <img src="{{ $lenzingLogoBase64 }}" style="height: 38px; width: auto;" alt="Lenzing">
+                                <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ min(38, $bpLogoPdfH) }}px; max-width: 130px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                             @endif
                         </td>
                     </tr>
@@ -1575,7 +1573,7 @@
             </div>
 
             <div class="footer-note" style="margin-top: 10px;">
-                Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman 4: Galeri Foto Evidence SOP</strong>
+                Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman 4: Galeri Foto Evidence SOP</strong>
             </div>
         </div>
     @else
@@ -1589,7 +1587,7 @@
                     <table class="header-table">
                         <tr>
                             <td style="width: 48%;">
-                                <h1 class="brand-title">{{ strtoupper($companyName ?? 'PT. SOUTH PACIFIC VISCOSE') }}</h1>
+                                <h1 class="brand-title" style="word-wrap: break-word; overflow-wrap: break-word;">{{ strtoupper($bpCompanyName) }}</h1>
                                 <p class="brand-subtitle">{{ $appName ?? 'SPV-Track' }} Evidence Documentation Gallery</p>
                             </td>
                             <td class="doc-badge" style="width: 34%; padding-right: 10px;">
@@ -1601,7 +1599,7 @@
                             </td>
                             <td style="width: 18%; text-align: right; vertical-align: middle;">
                                 @if($lenzingLogoBase64)
-                                    <img src="{{ $lenzingLogoBase64 }}" style="height: 38px; width: auto;" alt="Lenzing">
+                                    <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ min(38, $bpLogoPdfH) }}px; max-width: 130px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                                 @endif
                             </td>
                         </tr>
@@ -1655,7 +1653,7 @@
                 </table>
 
                 <div class="footer-note" style="margin-top: 6px;">
-                    Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $companyName ?? 'PT. South Pacific Viscose' }} &bull; <strong>Halaman {{ 4 + $gIndex }}: Galeri Foto Evidence SOP (Hal. {{ $gIndex + 1 }}/{{ $totalGalleryPages }})</strong>
+                    Dokumen ini dihasilkan secara otomatis oleh Sistem {{ $appName ?? 'SPV-Track' }} {{ $bpCompanyName }} &bull; <strong>Halaman {{ 4 + $gIndex }}: Galeri Foto Evidence SOP (Hal. {{ $gIndex + 1 }}/{{ $totalGalleryPages }})</strong>
                 </div>
             </div>
         @endforeach
@@ -1679,10 +1677,10 @@
                 <tr>
                     <td style="width: 34%; vertical-align: top;">
                         @if($lenzingLogoBase64)
-                            <img src="{{ $lenzingLogoBase64 }}" style="height: 44px; width: auto;" alt="Lenzing">
+                            <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                         @else
-                            <div style="font-size: 20pt; font-weight: bold; color: #111827; border-left: 3px solid #16a34a; padding-left: 6px;">Lenzing</div>
-                            <div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">Innovative by nature</div>
+                            <div style="font-size: 14pt; font-weight: bold; color: #111827; border-left: 3px solid #16a34a; padding-left: 6px; line-height: 1.15; word-wrap: break-word;">{{ $bpMotherName }}</div>
+                            @if($bpTagline)<div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">{{ $bpTagline }}</div>@endif
                         @endif
                     </td>
                     <td style="width: 66%; padding-top: 4px; vertical-align: top;">
@@ -1723,11 +1721,9 @@
                             <tr>
                                 <td style="width: 58px; font-weight: bold;">FACTORY</td>
                                 <td style="border-left: 1px solid #111827; padding-left: 8px;">
-                                    PT. South Pacific Viscose<br>
-                                    Desa Cicadas, Purwakarta 41101<br>
-                                    West Java - Indonesia,<br>
-                                    P.O. BOX 11 PWK<br>
-                                    www.lenzing.com
+                                    {{ $bpCompanyName }}<br>
+                                    {{ $bpAddress }}
+                                    @if($bpWebsite)<br>{{ preg_replace('#^https?://#', '', $bpWebsite) }}@endif
                                 </td>
                             </tr>
                             <tr>
@@ -1874,7 +1870,7 @@
             <div style="font-size: 7.4pt; font-weight: bold; margin-top: 4px;">SPV-QMS-MA-01-F3-10 Rev (C)</div>
             <div style="font-size: 6.3pt; color: #374151; margin-top: 2px; line-height: 1.22;">
                 HEAD OFFICE : Sampoerna Strategic Square, South Tower, 22nd Floor, Jl. Jend. Sudirman Kav. 45-46 Jakarta 12930, Indonesia, PHONE : +62-21 5771630, FAX : +62-21 5771640<br>
-                FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Kampung Ciroyom, Desa Cicadas, kec. Babakan Cikao, Purwakarta 41101, Jawa Barat, Indonesia, PHONE : 62-264-200636, 201414, FAX : 62-264-200738
+                FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bpAddress }}@if($bpPhone), PHONE : {{ $bpPhone }}@endif
             </div>
         </div>
     @endif

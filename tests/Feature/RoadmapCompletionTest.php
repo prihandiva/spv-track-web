@@ -11,6 +11,7 @@ use App\Models\SodiumPickingInspection;
 use App\Models\SopPhotoPoint;
 use App\Models\TruckChecklist;
 use App\Models\User;
+use App\Models\UserSignature;
 use App\Models\YarnPicklist;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
@@ -25,6 +26,44 @@ class RoadmapCompletionTest extends TestCase
     {
         File::deleteDirectory(storage_path('app/pdf_cache'));
         parent::tearDown();
+    }
+
+    private function createManagerWithSignature(User $approver): User
+    {
+        $manager = User::factory()->create([
+            'role' => 'manager',
+            'nama_warehouse' => 'MANAGER PENANDATANGAN',
+            'posisi' => 'WAREHOUSE MANAGER',
+            'departemen' => 'FINISH GOOD WAREHOUSE',
+            'nomor_karyawan' => 'MGR-'.rand(10000, 99999),
+        ]);
+        $this->attachApprovedSignature($manager);
+
+        return $manager;
+    }
+
+    private function attachApprovedSignature(User $user): void
+    {
+        Storage::fake('local');
+        $img = imagecreatetruecolor(200, 80);
+        ob_start();
+        imagepng($img);
+        $pngBytes = ob_get_clean();
+        imagedestroy($img);
+        $sigPath = 'user-signatures/'.$user->id.'/sig.png';
+        Storage::disk('local')->put($sigPath, $pngBytes);
+        UserSignature::create([
+            'user_id' => $user->id,
+            'file_path' => $sigPath,
+            'file_hash' => hash('sha256', $pngBytes),
+            'source_type' => UserSignature::SOURCE_DRAWN,
+            'status' => UserSignature::STATUS_APPROVED,
+            'is_active' => true,
+            'uploaded_by' => $user->id,
+            'uploaded_at' => now('UTC'),
+            'approved_by' => $user->id,
+            'approved_at' => now('UTC'),
+        ]);
     }
 
     public function test_fiber_non_container_uses_truck_checklist_and_renders_report_and_pdf(): void
@@ -131,6 +170,7 @@ class RoadmapCompletionTest extends TestCase
             'departemen' => 'Logistics',
             'nomor_karyawan' => '52009911',
         ]);
+        $this->attachApprovedSignature($admin);
         $karyawan = Karyawan::create([
             'nomor_induk' => 'KRY-CMB1',
             'nama' => 'Petugas Multi',
@@ -187,7 +227,8 @@ class RoadmapCompletionTest extends TestCase
         ]);
 
         // Sign Gate Pass via route agar stempel QR tersimpan
-        $this->actingAs($admin)->post(route('gate-pass.approve', $sodiumShipment), [
+        $manager = $this->createManagerWithSignature($admin);
+        $this->actingAs($manager)->post(route('gate-pass.approve', $sodiumShipment), [
             'checklist_items' => ['spv_material', 'non_returnable_material'],
             'to_recipient' => 'PT. CHEMICAL EXPORT',
             'truck_no' => 'T 9012 AB',
@@ -201,7 +242,7 @@ class RoadmapCompletionTest extends TestCase
         $sodiumShipment->refresh();
         $gatePass = $sodiumShipment->gatePass;
         $this->assertNotNull($gatePass);
-        $this->assertStringContainsString('/verify/gate-pass/'.$gatePass->verification_token, (string) $gatePass->qr_payload);
+        $this->assertStringContainsString('/v/'.$gatePass->verification_token, (string) $gatePass->qr_payload);
 
         $this->actingAs($admin)->get(route('shipments.report', $sodiumShipment))
             ->assertOk()
@@ -398,6 +439,7 @@ class RoadmapCompletionTest extends TestCase
             'departemen' => 'FINISH GOOD WAREHOUSE',
             'nomor_karyawan' => '4400025',
         ]);
+        $this->attachApprovedSignature($admin);
         $karyawan = Karyawan::create([
             'nomor_induk' => 'KRY-FIT1',
             'nama' => 'AGUS ROHIMAN',
@@ -466,7 +508,8 @@ class RoadmapCompletionTest extends TestCase
             ]);
         }
 
-        $this->actingAs($admin)->post(route('gate-pass.approve', $shipment), [
+        $manager = $this->createManagerWithSignature($admin);
+        $this->actingAs($manager)->post(route('gate-pass.approve', $shipment), [
             'checklist_items' => ['spv_material', 'non_returnable_material'],
             'to_recipient' => 'MOTHERLAND TEXTILE INDIA PVT. LTD PACKING LIST.S.F. NO. 208/5, SRI NAGAR, I |KANIYUR VILLAGE|KARUMATHAMPATTI, 641659, |UMBES 803262146INDIA | DATE 29.09.2026|',
             'truck_no' => 'B 9588 UIY',
@@ -706,6 +749,7 @@ class RoadmapCompletionTest extends TestCase
             'departemen' => 'FINISH GOOD WAREHOUSE',
             'nomor_karyawan' => '4400025',
         ]);
+        $this->attachApprovedSignature($admin);
         $karyawan = Karyawan::create([
             'nomor_induk' => 'KRY-EMKL1',
             'nama' => 'DANI MULYANA',
@@ -745,7 +789,8 @@ class RoadmapCompletionTest extends TestCase
         $shipment = Shipment::where('packing_list_no', '804445566')->firstOrFail();
         $shipment->update(['status' => 'submitted', 'submitted_at' => now()]);
 
-        $this->actingAs($admin)->post(route('gate-pass.approve', $shipment), [
+        $manager = $this->createManagerWithSignature($admin);
+        $this->actingAs($manager)->post(route('gate-pass.approve', $shipment), [
             'checklist_items' => ['spv_material', 'non_returnable_material'],
             'to_recipient' => 'PT. EMKL GATE PASS TEST',
             'truck_no' => 'B 7777 EMK',

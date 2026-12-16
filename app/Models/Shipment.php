@@ -25,6 +25,7 @@ class Shipment extends Model
     protected $fillable = [
         'user_id',
         'karyawan_id',
+        'company_profile_id',
         'shipment_group',
         'shipment_no',
         'plat_nomor',
@@ -247,6 +248,28 @@ class Shipment extends Model
         }
 
         return "{$remMinutes} menit";
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Shipment $shipment) {
+            if (! $shipment->company_profile_id && \Illuminate\Support\Facades\Schema::hasTable('company_profiles')) {
+                $shipment->company_profile_id = \App\Services\BrandingService::active()->id;
+            }
+        });
+    }
+
+    public function companyProfile(): BelongsTo
+    {
+        return $this->belongsTo(CompanyProfile::class)->withTrashed();
+    }
+
+    public function getBrandingAttribute(): CompanyProfile
+    {
+        return \App\Services\BrandingService::forDocument(
+            $this->relationLoaded('companyProfile') ? $this->companyProfile : ($this->company_profile_id ? $this->companyProfile : null),
+            $this->created_at
+        );
     }
 
     public function user(): BelongsTo

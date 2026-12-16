@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\GatePassPayloadRequest;
 use App\Models\GatePass;
 use App\Models\Shipment;
 use App\Models\SignatureStamp;
@@ -235,24 +236,10 @@ class GatePassController extends Controller
             return back()->with('error', 'Isi Gate Pass sudah terkunci karena telah melewati tahap Draft.');
         }
 
-        $validated = $request->validate([
-            'checklist_items' => ['required', 'array', 'min:1'],
-            'checklist_items.*' => ['string', 'in:'.implode(',', array_keys(GatePass::CHECKLIST_OPTIONS))],
-            'to_recipient' => ['required', 'string', 'max:500'],
-            'truck_no' => ['required', 'string', 'max:100'],
-            'driver_name' => ['required', 'string', 'max:150'],
-            'qty' => ['nullable', 'integer', 'min:0'],
-            'unit' => ['required', 'string', 'max:50'],
-            'description_text' => ['nullable', 'string', 'max:3000'],
-            'purpose' => ['nullable', 'string', 'max:100'],
-            'remarks' => ['nullable', 'string', 'max:2000'],
-        ], [
-            'checklist_items.required' => 'Minimal 1 checklist kategori Gate Pass wajib dipilih.',
-            'to_recipient.required' => 'Kolom To (Tujuan) wajib diisi.',
-            'truck_no.required' => 'Nomor truk/plat wajib diisi.',
-            'driver_name.required' => 'Nama sopir wajib diisi.',
-            'unit.required' => 'Satuan wajib diisi.',
-        ]);
+        $validated = $request->validate(
+            GatePassPayloadRequest::rulesFor(requireDescription: false),
+            GatePassPayloadRequest::messagesFor()
+        );
 
         $descriptionLines = array_values(array_filter(
             array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($validated['description_text'] ?? '')) ?: []),
@@ -449,18 +436,10 @@ class GatePassController extends Controller
         $validated = [];
         if (in_array($roleSlot, [\App\Models\SignatureStamp::ROLE_REQUESTED_ISSUED, \App\Models\SignatureStamp::ROLE_AUTHORIZED_BY], true)
             && $request->has('to_recipient')) {
-            $validated = $request->validate([
-                'checklist_items' => ['required', 'array', 'min:1'],
-                'checklist_items.*' => ['in:'.implode(',', array_keys(GatePass::CHECKLIST_OPTIONS))],
-                'to_recipient' => ['required', 'string', 'max:500'],
-                'truck_no' => ['required', 'string', 'max:100'],
-                'driver_name' => ['required', 'string', 'max:150'],
-                'qty' => ['nullable', 'integer', 'min:0'],
-                'unit' => ['required', 'string', 'max:50'],
-                'description_text' => ['required', 'string', 'max:2000'],
-                'purpose' => ['nullable', 'string', 'max:100'],
-                'remarks' => ['nullable', 'string', 'max:1000'],
-            ]);
+            $validated = $request->validate(
+                GatePassPayloadRequest::rulesFor(requireDescription: true),
+                GatePassPayloadRequest::messagesFor()
+            );
         }
 
         try {
@@ -507,25 +486,10 @@ class GatePassController extends Controller
 
         $shipment->load(['baleInspection', 'sodiumContainerInspection', 'sodiumPickingInspection', 'yarnPicklist.items', 'sliverPicklist', 'productVariant', 'gatePass']);
 
-        $validated = $request->validate([
-            'checklist_items' => ['required', 'array', 'min:1'],
-            'checklist_items.*' => ['in:'.implode(',', array_keys(GatePass::CHECKLIST_OPTIONS))],
-            'to_recipient' => ['required', 'string', 'max:500'],
-            'truck_no' => ['required', 'string', 'max:100'],
-            'driver_name' => ['required', 'string', 'max:150'],
-            'qty' => ['nullable', 'integer', 'min:0'],
-            'unit' => ['required', 'string', 'max:50'],
-            'description_text' => ['required', 'string', 'max:2000'],
-            'purpose' => ['nullable', 'string', 'max:100'],
-            'remarks' => ['nullable', 'string', 'max:1000'],
-        ], [
-            'checklist_items.required' => 'Pilih minimal 1 kategori checklist Gate Pass.',
-            'to_recipient.required' => 'Kolom To (Tujuan / Customer) wajib diisi.',
-            'truck_no.required' => 'Nomor Truk / Kendaraan wajib diisi.',
-            'driver_name.required' => 'Nama Sopir wajib diisi.',
-            'unit.required' => 'Satuan (Unit) wajib diisi.',
-            'description_text.required' => 'Deskripsi barang pada Gate Pass wajib diisi.',
-        ]);
+        $validated = $request->validate(
+            GatePassPayloadRequest::rulesFor(requireDescription: true),
+            GatePassPayloadRequest::messagesFor()
+        );
 
         try {
             $result = $service->approveGatePass($shipment, $user, $validated, (string) $request->ip());

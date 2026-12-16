@@ -8,8 +8,8 @@
         <!-- Top Airport-Style Board Header -->
         <div class="px-5 py-4 bg-gradient-to-r from-[#0f172a] via-[#13223d] to-[#0f172a] border-b border-slate-700/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shrink-0">
             <div class="flex items-center gap-3.5">
-                @if(file_exists(public_path('Logo-lenzing.png')))
-                    <img src="{{ asset('Logo-lenzing.png') }}" alt="Logo" class="h-10 w-10 object-contain rounded-xl bg-white p-1 shrink-0">
+                @if(!empty($motherCompanyLogoUrl))
+                    <img src="{{ $motherCompanyLogoUrl }}" alt="{{ $motherCompanyName ?? 'Logo' }}" class="max-w-[140px] w-auto object-contain rounded-xl bg-white p-1.5 shrink-0" style="max-height: {{ min(40, (int) ($logoMaxHeightWeb ?? 36)) }}px;">
                 @endif
                 <div>
                     <div class="flex items-center gap-2">
@@ -17,7 +17,7 @@
                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                             LIVE SCHEDULE
                         </span>
-                        <span class="text-xs text-slate-400 font-semibold">PT. South Pacific Viscose</span>
+                        <span class="text-xs text-slate-400 font-semibold">{{ $companyName ?? 'PT. South Pacific Viscose' }}</span>
                     </div>
                     <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white mt-0.5">
                         PAPAN INFORMASI STAGING

@@ -74,8 +74,14 @@
                         L
                     </div>
                     <div>
-                        <div class="text-emerald-700 font-extrabold text-lg tracking-tight leading-none">Lenzing</div>
-                        <div class="text-[11px] font-semibold text-gray-400 tracking-wider uppercase mt-1">Innovative by nature</div>
+                        @if($shipment->branding->logo_url)
+                            <img src="{{ $shipment->branding->logo_url }}" alt="{{ $shipment->branding->mother_company_name }}" class="max-w-[140px] w-auto object-contain" style="max-height: {{ min(36, (int) $shipment->branding->logo_max_height_web) }}px;">
+                        @else
+                            <div class="text-emerald-700 font-extrabold text-lg tracking-tight leading-tight break-words">{{ $shipment->branding->mother_company_name }}</div>
+                            @if($shipment->branding->company_tagline)
+                                <div class="text-[11px] font-semibold text-gray-400 tracking-wider uppercase mt-1">{{ $shipment->branding->company_tagline }}</div>
+                            @endif
+                        @endif
                     </div>
                 </div>
 

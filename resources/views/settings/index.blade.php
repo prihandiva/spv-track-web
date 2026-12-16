@@ -162,6 +162,29 @@
             </a>
         </div>
 
+        <!-- Card: Monitoring Sistem -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-indigo-200 hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
+                        <i class="ph-fill ph-pulse text-2xl group-hover:scale-105 transition-transform"></i>
+                    </div>
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        Superadmin
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-gray-800">Monitoring Sistem</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">
+                    Pantau grafik harian aktivitas login &amp; logout pengguna, jenis perangkat (device/browser), jam akses, dan percobaan login gagal.
+                </p>
+            </div>
+            <a href="{{ route('settings.monitoring.index') }}"
+               class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-indigo-600 hover:text-white text-gray-700 text-xs font-bold transition-all border border-gray-200 hover:border-indigo-600">
+                <span>Buka Monitoring</span>
+                <i class="ph-bold ph-arrow-right text-xs"></i>
+            </a>
+        </div>
+
         <!-- Card 5: Master Warehouse Eksternal -->
         <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-blue-200 hover:shadow-md transition-all flex flex-col justify-between group">
             <div>

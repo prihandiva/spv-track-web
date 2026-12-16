@@ -134,6 +134,9 @@ class StampPdfService
         @ini_set('memory_limit', '512M');
         @set_time_limit(180);
 
+        $shipment->unsetRelation('gatePass');
+        $shipment->unsetRelation('gatePasses');
+
         $shipment->loadMissing([
             'user',
             'karyawan',

@@ -30,6 +30,7 @@ class GatePass extends Model
 
     protected $fillable = [
         'shipment_id',
+        'company_profile_id',
         'commodity',
         'serial_prefix',
         'serial_number',
@@ -73,6 +74,34 @@ class GatePass extends Model
             'qty' => 'integer',
             'serial_number' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (GatePass $gatePass) {
+            if (! $gatePass->company_profile_id && \Illuminate\Support\Facades\Schema::hasTable('company_profiles')) {
+                $shipmentProfileId = null;
+                if ($gatePass->shipment_id) {
+                    $shipmentProfileId = Shipment::withTrashed()->where('id', $gatePass->shipment_id)->value('company_profile_id');
+                }
+                $gatePass->company_profile_id = $shipmentProfileId ?: \App\Services\BrandingService::active()->id;
+            }
+        });
+    }
+
+    public function companyProfile(): BelongsTo
+    {
+        return $this->belongsTo(CompanyProfile::class)->withTrashed();
+    }
+
+    public function getBrandingAttribute(): CompanyProfile
+    {
+        $profile = $this->relationLoaded('companyProfile') ? $this->companyProfile : ($this->company_profile_id ? $this->companyProfile : null);
+        if (! $profile && $this->relationLoaded('shipment') && $this->shipment) {
+            $profile = $this->shipment->branding;
+        }
+
+        return \App\Services\BrandingService::forDocument($profile, $this->created_at);
     }
 
     public function shipment(): BelongsTo

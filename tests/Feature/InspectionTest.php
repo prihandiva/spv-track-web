@@ -235,7 +235,7 @@ class InspectionTest extends TestCase
             'item_index' => 1,
             'ada_ketidaksesuaian' => true,
             'jumlah_bale' => 2,
-            'tindakan_perbaikan' => 'DIGANTI',
+            'tindakan_perbaikan' => 'diganti',
         ]);
     }
 
@@ -270,7 +270,7 @@ class InspectionTest extends TestCase
         // Halaman 3: Form Inspeksi Kondisi Bale (Loading)
         $response->assertSee('FORM INSPEKSI KONDISI BALE (LOADING)');
         // Halaman 4+: Bukti Foto Loading Evidence
-        $response->assertSee('4. Bukti Foto Loading Evidence (27 Titik SOP Inspeksi)');
+        $response->assertSee('4. Bukti Foto Loading Evidence (Titik SOP Inspeksi)');
     }
 
     public function test_shipment_show_page_displays_inspection_cards(): void
@@ -293,6 +293,7 @@ class InspectionTest extends TestCase
             'password' => bcrypt('password'),
             'role' => 'operator',
         ]);
+        $this->shipment->update(['user_id' => $operator->id]);
         $this->actingAs($operator);
 
         $payload = [
@@ -331,6 +332,7 @@ class InspectionTest extends TestCase
             'password' => bcrypt('password'),
             'role' => 'operator',
         ]);
+        $this->shipment->update(['user_id' => $operator->id]);
         $this->actingAs($operator);
 
         $payload = [

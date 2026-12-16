@@ -1,16 +1,9 @@
 @php
-    $lenzingLogoBase64 = '';
-    $logoCandidates = [
-        public_path('images/Logo-lenzing.png'),
-        public_path('Logo-lenzing.png'),
-        base_path('Logo-lenzing.png'),
-    ];
-    foreach ($logoCandidates as $lp) {
-        if (file_exists($lp)) {
-            $lenzingLogoBase64 = 'data:image/png;base64,' . base64_encode(file_get_contents($lp));
-            break;
-        }
-    }
+    $bp = (isset($shipment) && $shipment) ? $shipment->branding : ($brandingProfile ?? \App\Services\BrandingService::active());
+    $lenzingLogoBase64 = $bp->logo_base64;
+    $bpMotherName = $bp->mother_company_name;
+    $bpTagline = $bp->company_tagline ?: '';
+    $bpLogoPdfH = (int) ($bp->logo_max_height_pdf ?: 42);
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -294,10 +287,10 @@
                 </td>
                 <td class="brand-logo" style="width: 50%;">
                     @if($lenzingLogoBase64)
-                        <img src="{{ $lenzingLogoBase64 }}" style="height: 42px; width: auto;" alt="Lenzing">
+                        <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
                     @else
-                        <div class="lenzing-title">Lenzing</div>
-                        <div class="lenzing-sub">Innovative by nature</div>
+                        <div class="lenzing-title" style="word-wrap: break-word; overflow-wrap: break-word;">{{ $bpMotherName }}</div>
+                        @if($bpTagline)<div class="lenzing-sub">{{ $bpTagline }}</div>@endif
                     @endif
                 </td>
             </tr>

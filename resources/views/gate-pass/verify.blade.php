@@ -105,7 +105,7 @@
             </div>
             <div class="p-6 space-y-3 text-sm text-slate-600">
                 <p>Dokumen Gate Pass dengan token <span class="font-mono font-bold text-red-600">{{ $token }}</span> tidak ditemukan atau belum mendapatkan otorisasi resmi.</p>
-                <p class="text-xs text-slate-500">Hubungi Departemen Gudang / Security PT. South Pacific Viscose apabila terdapat kendala di pos keluar.</p>
+                <p class="text-xs text-slate-500">Hubungi Departemen Gudang / Security {{ isset($gatePass) && $gatePass ? $gatePass->branding->company_name : ($companyName ?? 'PT. South Pacific Viscose') }} apabila terdapat kendala di pos keluar.</p>
             </div>
         @endif
     </div>

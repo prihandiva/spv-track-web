@@ -140,7 +140,7 @@ class LaporanTest extends TestCase
         $response = $this->actingAs($this->user)->get(route('laporan.index', ['tab' => 'audit']));
 
         $response->assertStatus(200);
-        $response->assertSee('Matriks Evaluasi Kepatuhan 27 Titik SOP');
+        $response->assertSee('Matriks Evaluasi Kepatuhan Titik SOP');
         $response->assertSee('Plat Nomor');
         $response->assertSee('Foto Fiber/Sodium Area');
     }
@@ -218,7 +218,7 @@ class LaporanTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertStringContainsString('application/vnd.ms-excel', (string) $response->headers->get('Content-Type'));
-        $response->assertSee('PT SOUTH PACIFIC VISCOSE');
+        $response->assertSee('REKAPITULASI STAGING & LOADING WAREHOUSE', false);
         $response->assertSee('PL-EXPORT-XLS');
         $response->assertSee('CONT-XLS-456');
     }
