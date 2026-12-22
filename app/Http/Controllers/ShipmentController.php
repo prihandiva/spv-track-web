@@ -738,7 +738,9 @@ class ShipmentController extends Controller
             $latestDoc = $stamp->latestDocument;
             $templateMtime = max(
                 (int) @filemtime(resource_path('views/shipments/pdf.blade.php')),
-                (int) @filemtime(resource_path('views/gate-pass/partials/stamp-box.blade.php'))
+                (int) @filemtime(resource_path('views/gate-pass/partials/stamp-box.blade.php')),
+                (int) @filemtime(resource_path('views/gate-pass/partials/sheet-styles.blade.php')),
+                (int) @filemtime(resource_path('views/gate-pass/partials/sheet-content.blade.php'))
             );
             $templateUpdated = $latestDoc && $latestDoc->generated_at
                 && $templateMtime > $latestDoc->generated_at->timestamp;
@@ -760,6 +762,8 @@ class ShipmentController extends Controller
 
         $cacheSignature = implode('_', [
             (string) @filemtime(resource_path('views/shipments/pdf.blade.php')),
+            (string) @filemtime(resource_path('views/gate-pass/partials/sheet-styles.blade.php')),
+            (string) @filemtime(resource_path('views/gate-pass/partials/sheet-content.blade.php')),
             $shipment->updated_at?->timestamp ?? '0',
             $shipment->evidenceItems->count(),
             $shipment->containerInspection?->updated_at?->timestamp ?? '0',
@@ -769,7 +773,7 @@ class ShipmentController extends Controller
             $shipment->sodiumPickingInspection?->updated_at?->timestamp ?? '0',
             $shipment->yarnPicklist?->updated_at?->timestamp ?? '0',
             $shipment->sliverPicklist?->updated_at?->timestamp ?? '0',
-            $shipment->gatePass?->updated_at?->timestamp ?? '0',
+            $gatePass?->updated_at?->timestamp ?? '0',
         ]);
         $cacheToken = md5($cacheSignature);
         $cachedPdfPath = $cacheDir.DIRECTORY_SEPARATOR."{$shipment->id}_{$cacheToken}_{$safePdfName}";
@@ -781,9 +785,10 @@ class ShipmentController extends Controller
         }
 
         $shipmentPhotos = $pdfService->collectReportPhotos($shipment, forPdf: true);
-        $gatePassStampDataUri = $gatePassService->resolveStampDataUri($shipment->gatePass);
+        $allStamps = $pdfService->buildAllStampsForGatePass($gatePass);
+        $gatePassStampDataUri = $gatePassService->resolveStampDataUri($gatePass);
 
-        $pdf = Pdf::loadView('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri') + ['isPdf' => true, 'stampData' => null])
+        $pdf = Pdf::loadView('shipments.pdf', compact('shipment', 'shipmentPhotos', 'gatePassStampDataUri', 'allStamps') + ['isPdf' => true, 'stampData' => null])
             ->setPaper('a4', 'portrait')
             ->setOption([
                 'isRemoteEnabled' => true,

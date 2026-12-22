@@ -176,28 +176,7 @@
             width: 30%;
         }
 
-        .gp-heading { font-size: 14.5pt; font-weight: bold; letter-spacing: 0.4px; text-align: center; color: #111827; }
-        .gp-serial-row { text-align: center; margin-top: 4px; }
-        .gp-serial-prefix { font-size: 14.5pt; font-weight: bold; color: #15803d; margin-right: 16px; }
-        .gp-serial-num { font-size: 13.5pt; font-weight: bold; letter-spacing: 1px; color: #111827; }
-        .gp-info-grid { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
-        .gp-info-grid td { vertical-align: top; }
-        .gp-label { width: 102px; white-space: nowrap; font-size: 8.4pt; vertical-align: top; }
-        .gp-line { border-bottom: 1px dashed #4b5563; padding: 1.5px 4px 2px 0; min-height: 16px; font-size: 8.4pt; font-weight: bold; word-wrap: break-word; line-height: 1.24; }
-        .gp-factory { font-size: 7.4pt; line-height: 1.25; }
-        .gp-checklist { width: 100%; border-collapse: collapse; margin: 4px 0 5px 0; }
-        .gp-checklist td { padding: 1.5px 3px; font-size: 8pt; vertical-align: middle; }
-        .gp-cb { display: inline-block; width: 13px; height: 13px; border: 1.2px solid #111827; text-align: center; line-height: 11px; font-size: 9pt; font-weight: bold; margin-right: 5px; vertical-align: middle; }
-        .gp-items { width: 100%; border-collapse: collapse; margin-bottom: 3px; }
-        .gp-items th, .gp-items td { border: 1px solid #111827; padding: 1.5px 5px; font-size: 8pt; word-wrap: break-word; line-height: 1.14; }
-        .gp-items th { background-color: #f8fafc; font-weight: bold; text-align: center; font-size: 8.2pt; padding: 2.5px 5px; }
-        .gp-items td { height: 16px; vertical-align: middle; }
-        .gp-sig { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
-        .gp-sig td { border: 1px solid #111827; width: 33.33%; height: 74px; vertical-align: top; padding: 2.5px 5px; font-size: 7.3pt; }
-        .gp-sig-hdr { width: 100%; border-collapse: collapse; }
-        .gp-sig-hdr td { border: none !important; height: auto !important; padding: 0 !important; font-size: 7.2pt; white-space: nowrap; }
-        .gp-note-tbl { width: 100%; border-collapse: collapse; font-size: 6.6pt; line-height: 1.15; }
-        .gp-note-tbl td { vertical-align: top; }
+        @include('gate-pass.partials.sheet-styles', ['standalone' => false, 'isPdf' => $isPdf ?? false])
 
         .badge-status {
             display: inline-block;
@@ -1659,218 +1638,20 @@
         @endforeach
     @endif
 
-    @if($shipment->gatePass && $shipment->gatePass->isApproved())
-        @php
-            $gp = $shipment->gatePass;
-            $gpChecklist = (array) ($gp->checklist_items ?? []);
-            $gpDescLines = array_values((array) ($gp->description_lines ?? []));
-            $gpRemarksLines = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($gp->remarks ?? '')) ?: [])));
-            $gpTotalRows = max(12, count($gpDescLines), count($gpRemarksLines));
-            $gpCommodityKey = strtolower((string) ($gp->commodity ?: ($shipment->jenis_produk ?: 'fiber')));
-            $gpDigits = (int) \App\Models\SystemSetting::get("gate_pass_{$gpCommodityKey}_digits", $gpCommodityKey === 'sodium' ? 5 : 6);
-            $gpPrefix = $gp->serial_prefix ?: 'F';
-            $gpNum = $gp->serial_number ? str_pad((string) $gp->serial_number, max(1, $gpDigits), '0', STR_PAD_LEFT) : $gp->gate_pass_no;
-        @endphp
+    @php
+        $gp = $shipment->resolvedGatePass();
+    @endphp
+    @if($gp && $gp->isApproved())
         <div class="page-break"></div>
-        <div class="sheet">
-            <table class="header-table" style="margin-bottom: 6px;">
-                <tr>
-                    <td style="width: 34%; vertical-align: top;">
-                        @if($lenzingLogoBase64)
-                            <img src="{{ $lenzingLogoBase64 }}" style="max-height: {{ $bpLogoPdfH }}px; max-width: 135px; width: auto; height: auto; display: inline-block;" alt="{{ $bpMotherName }}">
-                        @else
-                            <div style="font-size: 14pt; font-weight: bold; color: #111827; border-left: 3px solid #16a34a; padding-left: 6px; line-height: 1.15; word-wrap: break-word;">{{ $bpMotherName }}</div>
-                            @if($bpTagline)<div style="font-size: 7.5pt; color: #374151; padding-left: 9px;">{{ $bpTagline }}</div>@endif
-                        @endif
-                    </td>
-                    <td style="width: 66%; padding-top: 4px; vertical-align: top;">
-                        <div class="gp-heading">SURAT JALAN / GATE PASS</div>
-                        <div class="gp-serial-row">
-                            <span class="gp-serial-prefix">{{ $gpPrefix }}</span>
-                            <span class="gp-serial-num">{{ $gpNum }}</span>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-
-            <table class="gp-info-grid">
-                <tr>
-                    <td style="width: 56%; padding-right: 16px;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <tr>
-                                <td class="gp-label" style="padding-top: 2px;">To :</td>
-                                <td>
-                                    <div class="gp-line">{{ $gp->to_recipient }}</div>
-                                    @if(mb_strlen((string) $gp->to_recipient) < 55)
-                                        <div class="gp-line">&nbsp;</div>
-                                    @endif
-                                </td>
-                            </tr>
-                            <tr>
-                                <td class="gp-label" style="padding-top: 5px;">Truck / Car No. :</td>
-                                <td style="padding-top: 4px;"><div class="gp-line">{{ $gp->truck_no }}</div></td>
-                            </tr>
-                            <tr>
-                                <td class="gp-label" style="padding-top: 5px;">Name of Driver :</td>
-                                <td style="padding-top: 4px;"><div class="gp-line">{{ $gp->driver_name }}</div></td>
-                            </tr>
-                        </table>
-                    </td>
-                    <td style="width: 44%; padding-top: 2px;">
-                        <table class="gp-factory" style="width: 100%; border-collapse: collapse;">
-                            <tr>
-                                <td style="width: 58px; font-weight: bold;">FACTORY</td>
-                                <td style="border-left: 1px solid #111827; padding-left: 8px;">
-                                    {{ $bpCompanyName }}<br>
-                                    {{ $bpAddress }}
-                                    @if($bpWebsite)<br>{{ preg_replace('#^https?://#', '', $bpWebsite) }}@endif
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: bold; padding-top: 3px;">TELEX</td>
-                                <td style="border-left: 1px solid #111827; padding-left: 8px; padding-top: 3px;">28163SPVPWK IA</td>
-                            </tr>
-                            <tr>
-                                <td style="font-weight: bold;">N.P.W.P</td>
-                                <td style="border-left: 1px solid #111827; padding-left: 8px;">01.000.573.4-409.001</td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-
-            <table class="gp-checklist">
-                <tr>
-                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('spv_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>SPV Material</td>
-                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('contractor_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Contractor Material</td>
-                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('spv_equipment', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>SPV Equipment</td>
-                    <td style="width: 25%;"><span class="gp-cb">{!! in_array('contractor_equipment', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Contractor Equipment</td>
-                </tr>
-                <tr>
-                    <td colspan="4" style="padding-top: 3px;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <tr>
-                                <td style="width: 33%;"><span class="gp-cb">{!! in_array('returnable_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Returnable Material</td>
-                                <td style="width: 34%;"><span class="gp-cb">{!! in_array('non_returnable_material', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Non-returnable Material</td>
-                                <td style="width: 33%;"><span class="gp-cb">{!! in_array('personal_belonging', $gpChecklist, true) ? '&#10003;' : '&nbsp;' !!}</span>Personal Belonging</td>
-                            </tr>
-                        </table>
-                    </td>
-                </tr>
-            </table>
-
-            @php
-                $gpRowStyle = $gpTotalRows > 13 ? 'height: 18px; padding: 1.5px 6px; font-size: 8pt;' : '';
-            @endphp
-            <table class="gp-items">
-                <thead>
-                    <tr>
-                        <th style="width: 10%;">Qty</th>
-                        <th style="width: 11%;">Unit</th>
-                        <th style="width: 49%;">Description</th>
-                        <th style="width: 30%;">Remarks</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for($gi = 0; $gi < $gpTotalRows; $gi++)
-                        <tr>
-                            <td style="text-align: center; font-weight: bold; {{ $gpRowStyle }}">{{ $gi === 0 && $gp->qty !== null ? $gp->qty : '' }}</td>
-                            <td style="text-align: center; font-weight: bold; {{ $gpRowStyle }}">{{ $gi === 0 ? $gp->unit : '' }}</td>
-                            <td style="font-weight: bold; {{ $gpRowStyle }}">{{ $gpDescLines[$gi] ?? '' }}</td>
-                            <td style="{{ $gpRowStyle }}">{{ $gpRemarksLines[$gi] ?? '' }}</td>
-                        </tr>
-                    @endfor
-                </tbody>
-            </table>
-
-            <div style="margin: 5px 0 6px 0; font-size: 8.6pt;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        <td style="width: 65px; font-weight: bold;">Purpose:</td>
-                        <td style="border-bottom: 1px solid #111827; padding-left: 8px; font-weight: bold;">{{ $gp->purpose }}</td>
-                    </tr>
-                </table>
-            </div>
-
-            @php
-                $gpEmkl = trim((string) ($shipment->agen_forwarding ?: ''));
-                $gpDriver = trim((string) ($gp->driver_name ?: ($shipment->nama_sopir ?: '')));
-            @endphp
-            <table class="gp-sig">
-                <tr>
-                    <td>
-                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Requested by</td><td style="text-align: right; padding-right: 12px !important;">Date</td></tr></table>
-                        @if(! empty($allStamps['requested_issued']))
-                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['requested_issued']])
-                        @else
-                            <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
-                        @endif
-                    </td>
-                    <td>
-                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Issued by</td><td style="text-align: right; padding-right: 12px !important;">Date</td></tr></table>
-                        @if(! empty($allStamps['requested_issued']))
-                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['requested_issued']])
-                        @else
-                            <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
-                        @endif
-                    </td>
-                    <td>
-                        <table class="gp-sig-hdr"><tr><td>Carrier</td></tr></table>
-                        <div style="margin-top: 8px; font-size: 7.3pt; color: #374151;">Vendor :</div>
-                        <div style="margin-top: 3px; font-size: 8.1pt; font-weight: bold; color: #111827; line-height: 1.25; word-wrap: break-word;">
-                            {{ $gpEmkl !== '' ? $gpEmkl : '-' }}
-                        </div>
-                    </td>
-                </tr>
-                <tr>
-                    <td>
-                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Authorized by</td><td style="text-align: right; font-size: 6.8pt;">Date<br>Time</td></tr></table>
-                        @if(! empty($allStamps['authorized_by']))
-                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['authorized_by']])
-                        @elseif(! empty($gatePassStampDataUri))
-                            <div style="margin-top: 2px;">
-                                <img src="{{ $gatePassStampDataUri }}" alt="QR Approval Stamp" style="max-width: 100%; height: 58px; width: auto; display: block;">
-                            </div>
-                        @else
-                            <div style="margin-top: 35px; font-size: 7.3pt;">{{ $gp->signer_name }}</div>
-                        @endif
-                    </td>
-                    <td>
-                        <table class="gp-sig-hdr"><tr><td style="font-weight: bold;">Security checked by</td><td style="text-align: right;">Date<br>Time</td></tr></table>
-                        @if(! empty($allStamps['security_checked']))
-                            @include('gate-pass.partials.stamp-box', ['stampData' => $allStamps['security_checked']])
-                        @else
-                            <div style="margin-top: 35px; font-size: 7.3pt;">Name</div>
-                        @endif
-                    </td>
-                    <td>
-                        <table class="gp-sig-hdr"><tr><td>Vendor recipient</td><td style="text-align: right;">Date<br>Time</td></tr></table>
-                        <div style="margin-top: 35px; font-size: 7.3pt;">Name : <strong style="color: #111827;">{{ $gpDriver !== '' ? $gpDriver : '-' }}</strong></div>
-                    </td>
-                </tr>
-            </table>
-
-            <table class="gp-note-tbl">
-                <tr>
-                    <td style="width: 24%; padding-right: 8px;">
-                        <strong>DISTRIBUTION</strong><br>
-                        White &nbsp;&nbsp;- Security Main Post<br>
-                        Pink &nbsp;&nbsp;&nbsp;&nbsp;- Department File
-                    </td>
-                    <td style="width: 76%;">
-                        <strong>NOTE:</strong><br>
-                        1. Signature with no written name under it, will not be considered valid<br>
-                        2. Do not combine material and equipment on the same gate pass<br>
-                        3. This gate pass is valid only for the date authorized<br>
-                        4. Please write a note in remarks column for daily incoming and outgoing equipment<br>
-                        5. Security will not allow material taken out after office hours (5.00 pm) without any confirmation from the concerned department
-                    </td>
-                </tr>
-            </table>
-            <div style="font-size: 7.4pt; font-weight: bold; margin-top: 4px;">SPV-QMS-MA-01-F3-10 Rev (C)</div>
-            <div style="font-size: 6.3pt; color: #374151; margin-top: 2px; line-height: 1.22;">
-                HEAD OFFICE : Sampoerna Strategic Square, South Tower, 22nd Floor, Jl. Jend. Sudirman Kav. 45-46 Jakarta 12930, Indonesia, PHONE : +62-21 5771630, FAX : +62-21 5771640<br>
-                FACTORY &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: {{ $bpAddress }}@if($bpPhone), PHONE : {{ $bpPhone }}@endif
+        <div class="sheet gp-embedded-sheet">
+            <div class="gp-embedded-frame">
+                @include('gate-pass.partials.sheet-content', [
+                    'shipment' => $shipment,
+                    'gatePass' => $gp,
+                    'bp' => $bp,
+                    'allStamps' => $allStamps ?? [],
+                    'gatePassStampDataUri' => $gatePassStampDataUri ?? null,
+                ])
             </div>
         </div>
     @endif

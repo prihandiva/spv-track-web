@@ -118,8 +118,8 @@ class UserSignatureController extends Controller
 
         $recentSignatures = UserSignature::with(['user', 'approver'])
             ->where('status', '!=', UserSignature::STATUS_PENDING)
-            ->latest('approved_at')
-            ->limit(20)
+            ->orderByDesc('approved_at')
+            ->orderByDesc('id')
             ->get();
 
         return view('signatures.admin', compact('pendingSignatures', 'recentSignatures'));

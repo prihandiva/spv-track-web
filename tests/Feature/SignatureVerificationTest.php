@@ -431,4 +431,63 @@ class SignatureVerificationTest extends TestCase
         $this->artisan('stamp:reset-local --force')
             ->assertExitCode(1);
     }
+
+    public function test_superadmin_signature_approval_page_displays_pending_queue_and_full_history(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin', 'nama_warehouse' => 'SUPERADMIN TEST']);
+
+        $pendingUser = User::factory()->create(['role' => 'supervisor', 'nama_warehouse' => 'SPV PENDING']);
+        $approvedUser = User::factory()->create(['role' => 'manager', 'nama_warehouse' => 'MGR APPROVED']);
+        $rejectedUser = User::factory()->create(['role' => 'security', 'nama_warehouse' => 'SEC REJECTED']);
+
+        UserSignature::create([
+            'user_id' => $pendingUser->id,
+            'file_path' => 'user-signatures/pending.png',
+            'file_hash' => hash('sha256', 'pending'),
+            'source_type' => UserSignature::SOURCE_DRAWN,
+            'status' => UserSignature::STATUS_PENDING,
+            'is_active' => false,
+            'uploaded_by' => $pendingUser->id,
+            'uploaded_at' => now(),
+        ]);
+
+        UserSignature::create([
+            'user_id' => $approvedUser->id,
+            'file_path' => 'user-signatures/approved.png',
+            'file_hash' => hash('sha256', 'approved'),
+            'source_type' => UserSignature::SOURCE_UPLOADED,
+            'status' => UserSignature::STATUS_APPROVED,
+            'is_active' => true,
+            'uploaded_by' => $approvedUser->id,
+            'uploaded_at' => now()->subHours(2),
+            'approved_by' => $superadmin->id,
+            'approved_at' => now()->subHour(),
+        ]);
+
+        UserSignature::create([
+            'user_id' => $rejectedUser->id,
+            'file_path' => 'user-signatures/rejected.png',
+            'file_hash' => hash('sha256', 'rejected'),
+            'source_type' => UserSignature::SOURCE_DRAWN,
+            'status' => UserSignature::STATUS_REJECTED,
+            'is_active' => false,
+            'uploaded_by' => $rejectedUser->id,
+            'uploaded_at' => now()->subHours(3),
+            'approved_by' => $superadmin->id,
+            'approved_at' => now()->subMinutes(30),
+            'rejected_reason' => 'Gambar buram dan terpotong',
+        ]);
+
+        $response = $this->actingAs($superadmin)->get(route('settings.signatures.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Antrean Menunggu Persetujuan (1)');
+        $response->assertSee('Riwayat Persetujuan &amp; Penolakan TTD (2)', false);
+        $response->assertSee('SPV PENDING');
+        $response->assertSee('MGR APPROVED');
+        $response->assertSee('SEC REJECTED');
+        $response->assertSee('Disetujui &bull; Aktif', false);
+        $response->assertSee('Ditolak');
+        $response->assertSee('Gambar buram dan terpotong');
+    }
 }
