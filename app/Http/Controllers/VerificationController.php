@@ -187,7 +187,7 @@ class VerificationController extends Controller
         $shipment->logActivity(
             action: 'gate_pass_revoked',
             title: "Stamp Gate Pass {$stamp->document_number} Dicabut",
-            description: "Dicabut oleh {$user->nama_warehouse}. Alasan: ".trim($validated['reason']),
+            description: "Dicabut oleh {$user->name}. Alasan: ".trim($validated['reason']),
             changes: [
                 'stamp_token' => ['label' => 'ID Verifikasi', 'old' => $stamp->shortToken(), 'new' => 'DICABUT'],
                 'reason' => ['label' => 'Alasan Pencabutan', 'old' => '-', 'new' => trim($validated['reason'])],

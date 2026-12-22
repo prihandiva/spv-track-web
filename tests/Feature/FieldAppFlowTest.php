@@ -27,7 +27,7 @@ class FieldAppFlowTest extends TestCase
             ['id' => 1],
             [
                 'email' => 'admin@test.com',
-                'nama_warehouse' => 'Main Warehouse',
+                'name' => 'Main Warehouse',
                 'password' => bcrypt('secret'),
                 'role' => 'superadmin',
             ]

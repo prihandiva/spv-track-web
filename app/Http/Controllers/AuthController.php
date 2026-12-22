@@ -59,7 +59,7 @@ class AuthController extends Controller
             }
 
             return redirect()->intended(route('dashboard'))
-                ->with('success', "Selamat datang kembali, {$user->nama_warehouse} ({$user->role_display_name})!");
+                ->with('success', "Selamat datang kembali, {$user->name} ({$user->role_display_name})!");
         }
 
         AuthActivityService::logFailedLogin($loginInput, $request);

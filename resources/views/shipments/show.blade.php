@@ -34,7 +34,7 @@
                         <span class="text-gray-300 hidden sm:inline">&bull;</span>
                         <span>Dibuat: <span class="text-gray-700 font-medium">{{ $shipment->created_at->format('d M Y, H:i') }} WIB</span></span>
                         <span class="text-gray-300 hidden sm:inline">&bull;</span>
-                        <span>Created by account: <strong class="{{ (auth()->check() && (int)$shipment->user_id === (int)auth()->id()) ? 'text-spv-blue font-bold' : 'text-gray-800' }}">{{ $shipment->user?->nama_warehouse ?? 'Akun Sistem' }} ({{ $shipment->user?->role_display_name ?? 'Operator' }})</strong>@if(auth()->check() && (int)$shipment->user_id === (int)auth()->id()) <span class="text-[10px] px-1.5 py-0.2 rounded bg-blue-100 text-spv-blue font-bold ml-1">Milik Anda</span>@endif</span>
+                        <span>Created by account: <strong class="{{ (auth()->check() && (int)$shipment->user_id === (int)auth()->id()) ? 'text-spv-blue font-bold' : 'text-gray-800' }}">{{ $shipment->user?->name ?? 'Akun Sistem' }} ({{ $shipment->user?->role_display_name ?? 'Operator' }})</strong>@if(auth()->check() && (int)$shipment->user_id === (int)auth()->id()) <span class="text-[10px] px-1.5 py-0.2 rounded bg-blue-100 text-spv-blue font-bold ml-1">Milik Anda</span>@endif</span>
                         <span class="text-gray-300 hidden sm:inline">&bull;</span>
                         <span>Petugas: <strong class="text-gray-700">{{ $shipment->allKaryawans()->pluck('nama')->join(', ') ?: ($shipment->karyawan?->nama ?? '-') }}</strong></span>
                     </div>
@@ -52,9 +52,9 @@
                         </a>
                     @else
                         <div class="order-first xl:order-last flex items-center justify-center gap-1.5 bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-xl col-span-1 sm:col-span-2 xl:col-auto whitespace-nowrap"
-                             title="Shipment ini sedang dikerjakan oleh {{ $shipment->user?->nama_warehouse ?? 'operator lain' }}. Anda dapat melihat bukti di bawah.">
+                             title="Shipment ini sedang dikerjakan oleh {{ $shipment->user?->name ?? 'operator lain' }}. Anda dapat melihat bukti di bawah.">
                             <i class="ph-bold ph-lock-key text-slate-400 text-sm"></i>
-                            <span>Dikerjakan oleh: {{ Str::limit($shipment->user?->nama_warehouse ?? 'Operator Lain', 20) }}</span>
+                            <span>Dikerjakan oleh: {{ Str::limit($shipment->user?->name ?? 'Operator Lain', 20) }}</span>
                         </div>
                     @endif
                 @else
@@ -237,7 +237,7 @@
                             <div class="w-6 h-6 rounded-md bg-blue-50 text-spv-blue flex items-center justify-center shrink-0">
                                 <i class="ph-bold ph-user text-xs"></i>
                             </div>
-                            <span class="font-bold text-gray-800 text-xs">{{ $shipment->user?->nama_warehouse ?? 'Akun Sistem' }}</span>
+                            <span class="font-bold text-gray-800 text-xs">{{ $shipment->user?->name ?? 'Akun Sistem' }}</span>
                             <span class="text-[11px] text-gray-400">({{ $shipment->user?->username ?? $shipment->user?->email ?? 'ID: ' . ($shipment->user_id ?? '-') }})</span>
                         </div>
                     </div>
@@ -995,7 +995,7 @@
                     <p class="font-bold text-gray-800">Dokumen Awal Terdaftar</p>
                     <p class="text-gray-500 text-[11px] mt-0.5">
                         Dibuat pada <strong class="text-gray-700">{{ $shipment->created_at->format('d M Y, H:i:s') }} WIB</strong> 
-                        oleh <strong class="text-gray-700">{{ $shipment->user?->nama_warehouse ?? 'Operator Lapangan' }}</strong>.
+                        oleh <strong class="text-gray-700">{{ $shipment->user?->name ?? 'Operator Lapangan' }}</strong>.
                     </p>
                     @if($shipment->status === 'submitted')
                         <p class="text-emerald-700 text-[11px] font-semibold mt-1">

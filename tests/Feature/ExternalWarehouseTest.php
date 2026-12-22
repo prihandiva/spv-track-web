@@ -41,7 +41,7 @@ class ExternalWarehouseTest extends TestCase
         );
 
         $this->superadmin = User::create([
-            'nama_warehouse' => 'Super Admin Test',
+            'name' => 'Super Admin Test',
             'username' => 'superadmintest',
             'email' => 'superadmin_test@spv.com',
             'password' => bcrypt('password123'),
@@ -49,7 +49,7 @@ class ExternalWarehouseTest extends TestCase
         ]);
 
         $this->operator = User::create([
-            'nama_warehouse' => 'Operator Test',
+            'name' => 'Operator Test',
             'username' => 'operatortest',
             'email' => 'operator_test@spv.com',
             'password' => bcrypt('password123'),

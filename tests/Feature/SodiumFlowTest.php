@@ -32,7 +32,7 @@ class SodiumFlowTest extends TestCase
         Storage::fake('public');
 
         $this->superadmin = User::create([
-            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'name' => 'DADAN NURHIDAYAT',
             'username' => 'dadan',
             'email' => 'dadan@spvtrack.com',
             'password' => bcrypt('password'),
@@ -43,7 +43,7 @@ class SodiumFlowTest extends TestCase
         ]);
 
         $this->manager = User::create([
-            'nama_warehouse' => 'DADAN MANAGER',
+            'name' => 'DADAN MANAGER',
             'username' => 'dadan_mgr',
             'email' => 'dadan.mgr@spvtrack.com',
             'password' => bcrypt('password'),

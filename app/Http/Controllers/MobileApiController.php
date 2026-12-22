@@ -273,7 +273,7 @@ class MobileApiController extends Controller
         }
 
         if (auth()->check() && ! auth()->user()->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return response()->json([
                 'success' => false,
                 'message' => "Akses ditolak: Anda hanya diperbolehkan mengunggah bukti foto untuk shipment milik akun Anda ({$creator}).",
@@ -441,7 +441,7 @@ class MobileApiController extends Controller
         }
 
         if (auth()->check() && ! auth()->user()->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return response()->json([
                 'success' => false,
                 'message' => "Akses ditolak: Anda hanya diperbolehkan melakukan submit final untuk shipment milik akun Anda ({$creator}).",

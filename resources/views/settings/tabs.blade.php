@@ -21,7 +21,7 @@
            class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all {{ $active === 'sop' ? 'bg-spv-blue text-white shadow-sm' : 'text-gray-600 hover:text-spv-blue hover:bg-gray-50' }}">
             <i class="ph-bold ph-list-checks text-base"></i>
             <span>Master Titik SOP</span>
-            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full {{ $active === 'sop' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">29</span>
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full {{ $active === 'sop' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800' }}">{{ $sopPointsCount ?? 0 }}</span>
         </a>
 
         <!-- Master Warehouse Eksternal -->

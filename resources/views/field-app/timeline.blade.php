@@ -326,7 +326,7 @@
                 @if($shipment->tujuan_pengiriman)
                     &bull; Tujuan (Customer): <span style="font-weight:700; color:white;">{{ $shipment->tujuan_pengiriman }}</span>
                 @endif
-                &bull; Akun: <span style="font-weight:700; color:white;">{{ $shipment->user?->nama_warehouse ?? 'Akun Sistem' }}</span>
+                &bull; Akun: <span style="font-weight:700; color:white;">{{ $shipment->user?->name ?? 'Akun Sistem' }}</span>
             </p>
         </div>
         <div style="text-align:right;">

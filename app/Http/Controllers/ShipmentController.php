@@ -176,7 +176,7 @@ class ShipmentController extends Controller
         $shipment->logActivity(
             action: 'soft_deleted',
             title: 'Dokumen Diarsipkan (Soft Delete)',
-            description: "Diarsipkan oleh Superadmin (".(auth()->user()?->nama_warehouse ?? 'Superadmin').")",
+            description: "Diarsipkan oleh Superadmin (".(auth()->user()?->name ?? 'Superadmin').")",
         );
 
         $shipment->delete();
@@ -200,7 +200,7 @@ class ShipmentController extends Controller
         $shipment->logActivity(
             action: 'restored',
             title: 'Dokumen Dipulihkan dari Arsip',
-            description: "Dipulihkan oleh Superadmin (".(auth()->user()?->nama_warehouse ?? 'Superadmin').")",
+            description: "Dipulihkan oleh Superadmin (".(auth()->user()?->name ?? 'Superadmin').")",
         );
 
         $identitas = $shipment->packing_list_no ?: ($shipment->nomor_container_atau_plat ?: ('Shipment #'.$shipment->id));

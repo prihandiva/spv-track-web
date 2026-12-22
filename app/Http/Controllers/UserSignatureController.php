@@ -130,7 +130,7 @@ class UserSignatureController extends Controller
         $service->approveSignature($signature, auth()->user());
 
         return redirect()->route('settings.signatures.index')
-            ->with('success', "Tanda tangan {$signature->user?->nama_warehouse} telah disetujui dan diaktifkan.");
+            ->with('success', "Tanda tangan {$signature->user?->name} telah disetujui dan diaktifkan.");
     }
 
     public function reject(Request $request, UserSignature $signature, UserSignatureService $service): RedirectResponse
@@ -142,6 +142,6 @@ class UserSignatureController extends Controller
         $service->rejectSignature($signature, auth()->user(), $validated['reason']);
 
         return redirect()->route('settings.signatures.index')
-            ->with('success', "Tanda tangan {$signature->user?->nama_warehouse} ditolak.");
+            ->with('success', "Tanda tangan {$signature->user?->name} ditolak.");
     }
 }

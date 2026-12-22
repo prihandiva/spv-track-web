@@ -35,7 +35,7 @@ class InspectionTest extends TestCase
         );
 
         $this->user = User::create([
-            'nama_warehouse' => 'Warehouse Pusat',
+            'name' => 'Warehouse Pusat',
             'email' => 'operator@spvtrack.com',
             'password' => bcrypt('password'),
             'role' => 'superadmin',
@@ -288,7 +288,7 @@ class InspectionTest extends TestCase
     public function test_operator_cannot_backdate_container_inspection_date(): void
     {
         $operator = User::create([
-            'nama_warehouse' => 'Warehouse Operator',
+            'name' => 'Warehouse Operator',
             'email' => 'op_field@spvtrack.com',
             'password' => bcrypt('password'),
             'role' => 'operator',
@@ -327,7 +327,7 @@ class InspectionTest extends TestCase
     public function test_operator_cannot_backdate_bale_inspection_date(): void
     {
         $operator = User::create([
-            'nama_warehouse' => 'Warehouse Operator 2',
+            'name' => 'Warehouse Operator 2',
             'email' => 'op_field2@spvtrack.com',
             'password' => bcrypt('password'),
             'role' => 'operator',

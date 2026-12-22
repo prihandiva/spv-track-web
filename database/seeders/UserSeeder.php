@@ -18,7 +18,7 @@ class UserSeeder extends Seeder
         // 1. Akun Superadmin & Admin
         $managementUsers = [
             [
-                'nama_warehouse' => 'DADAN NURHIDAYAT',
+                'name' => 'DADAN NURHIDAYAT',
                 'username' => 'dadan',
                 'email' => 'dadan@spvtrack.com',
                 'password' => $defaultPassword,
@@ -28,7 +28,7 @@ class UserSeeder extends Seeder
                 'nomor_karyawan' => 'SPV-MGR-001',
             ],
             [
-                'nama_warehouse' => 'HENDRI PURNOMO',
+                'name' => 'HENDRI PURNOMO',
                 'username' => 'hendri',
                 'email' => 'hendri@spvtrack.com',
                 'password' => $defaultPassword,
@@ -39,7 +39,7 @@ class UserSeeder extends Seeder
             ],
             // Akun demo / sistem untuk kelancaran automated testing & fallback
             [
-                'nama_warehouse' => 'Super Administrator',
+                'name' => 'Super Administrator',
                 'username' => 'superadmin',
                 'email' => 'superadmin@spvtrack.com',
                 'password' => $defaultPassword,
@@ -49,14 +49,14 @@ class UserSeeder extends Seeder
                 'nomor_karyawan' => 'SPV-MGR-000',
             ],
             [
-                'nama_warehouse' => 'Admin Warehouse',
+                'name' => 'Admin Warehouse',
                 'username' => 'admin',
                 'email' => 'admin@spvtrack.com',
                 'password' => $defaultPassword,
                 'role' => 'admin',
             ],
             [
-                'nama_warehouse' => 'Operator Lapangan',
+                'name' => 'Operator Lapangan',
                 'username' => 'operator',
                 'email' => 'operator@spvtrack.com',
                 'password' => $defaultPassword,
@@ -111,7 +111,7 @@ class UserSeeder extends Seeder
             User::updateOrCreate(
                 ['email' => $email],
                 [
-                    'nama_warehouse' => $nama,
+                    'name' => $nama,
                     'username' => $username,
                     'password' => $defaultPassword,
                     'role' => 'operator',

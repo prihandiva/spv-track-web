@@ -58,7 +58,7 @@ class AuthActivityService
             AuthActivityLog::create([
                 'user_id' => $user?->id,
                 'username' => $user?->username ?: ($attemptedLogin ?: $user?->email),
-                'user_name' => $user?->nama_warehouse ?: ($user?->name ?: ($attemptedLogin ?: 'Unknown')),
+                'user_name' => $user?->name ?: ($user?->name ?: ($attemptedLogin ?: 'Unknown')),
                 'user_role' => $user?->role,
                 'event' => $event,
                 'channel' => $channel,

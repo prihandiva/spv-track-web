@@ -324,7 +324,7 @@ class GatePassApprovalService
         ));
 
         $commodity = strtolower(trim((string) ($shipment->jenis_produk ?: 'fiber')));
-        $signerName = strtoupper(trim((string) $signer->nama_warehouse));
+        $signerName = strtoupper(trim((string) $signer->name));
         $signerPosition = trim((string) $signer->posisi);
         $signerDepartment = trim((string) $signer->departemen);
         $signerNik = trim((string) $signer->nomor_karyawan);
@@ -612,7 +612,7 @@ class GatePassApprovalService
                 $s->logActivity(
                     action: 'gate_pass_draft_created',
                     title: "Draft Gate Pass {$gatePass->gate_pass_no} Dibuat",
-                    description: "Dikelompokkan oleh {$actor->nama_warehouse} ({$shipments->count()} shipment).",
+                    description: "Dikelompokkan oleh {$actor->name} ({$shipments->count()} shipment).",
                     user: $actor
                 );
             }
@@ -702,7 +702,7 @@ class GatePassApprovalService
         $containers = $shipments->pluck('nomor_container_atau_plat')->filter(fn ($v) => $v && $v !== '0')->unique()->implode(', ');
         $seals = $shipments->pluck('nomor_seal')->filter()->unique()->implode(', ');
 
-        $signerName = strtoupper(trim((string) $signer->nama_warehouse));
+        $signerName = strtoupper(trim((string) $signer->name));
         $signerPosition = trim((string) $signer->posisi);
         $signerDepartment = trim((string) $signer->departemen);
         $signerNik = trim((string) $signer->nomor_karyawan);

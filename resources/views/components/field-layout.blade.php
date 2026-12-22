@@ -353,9 +353,9 @@
             <x-server-clock variant="dark" />
             @php
                 $fieldUser = auth()->user();
-                $fieldInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $fieldUser?->nama_warehouse ?? 'OP'), 0, 2));
+                $fieldInitials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $fieldUser?->name ?? 'OP'), 0, 2));
             @endphp
-            <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;" title="{{ $fieldUser?->nama_warehouse }} ({{ $fieldUser?->role_display_name }})">
+            <div style="width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700;" title="{{ $fieldUser?->name }} ({{ $fieldUser?->role_display_name }})">
                 {{ $fieldInitials }}
             </div>
             <form action="{{ route('logout') }}" method="POST" style="margin: 0;">

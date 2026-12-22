@@ -16,10 +16,10 @@
                     @foreach($pendingSignatures as $sig)
                         <div class="p-4 rounded-xl border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="flex items-center gap-4">
-                                <img src="{{ route('signatures.preview', $sig->id) }}" alt="TTD {{ $sig->user?->nama_warehouse }}"
+                                <img src="{{ route('signatures.preview', $sig->id) }}" alt="TTD {{ $sig->user?->name }}"
                                      class="h-16 w-auto bg-white border border-gray-200 rounded-lg p-1.5">
                                 <div class="text-xs">
-                                    <p class="font-bold text-gray-800">{{ $sig->user?->nama_warehouse ?? 'User #'.$sig->user_id }}</p>
+                                    <p class="font-bold text-gray-800">{{ $sig->user?->name ?? 'User #'.$sig->user_id }}</p>
                                     <p class="text-gray-500">{{ $sig->user?->posisi ?: '-' }} &bull; {{ $sig->user?->nomor_karyawan ?: '-' }}</p>
                                     <p class="text-gray-400 mt-0.5">Sumber: {{ strtoupper($sig->source_type) }} &bull; {{ $sig->uploaded_at?->timezone('Asia/Jakarta')->format('d M Y H:i') }} WIB</p>
                                 </div>
@@ -65,11 +65,11 @@
                         @endphp
                         <div class="p-4 rounded-xl border {{ $isApproved ? ($isActive ? 'border-emerald-200 bg-emerald-50/30' : 'border-gray-200 bg-gray-50/40') : 'border-red-200 bg-red-50/30' }} flex flex-col md:flex-row md:items-center justify-between gap-4">
                             <div class="flex items-center gap-4">
-                                <img src="{{ route('signatures.preview', $sig->id) }}" alt="TTD {{ $sig->user?->nama_warehouse }}"
+                                <img src="{{ route('signatures.preview', $sig->id) }}" alt="TTD {{ $sig->user?->name }}"
                                      class="h-16 w-auto bg-white border border-gray-200 rounded-lg p-1.5 shrink-0">
                                 <div class="text-xs space-y-0.5">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <p class="font-bold text-gray-800">{{ $sig->user?->nama_warehouse ?? 'User #'.$sig->user_id }}</p>
+                                        <p class="font-bold text-gray-800">{{ $sig->user?->name ?? 'User #'.$sig->user_id }}</p>
                                         @if($isActive)
                                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">
                                                 Disetujui &bull; Aktif
@@ -97,7 +97,7 @@
                             <div class="text-xs md:text-right text-gray-500 shrink-0">
                                 <p class="font-semibold text-gray-700">
                                     {{ $isApproved ? 'Disetujui oleh' : 'Ditolak oleh' }}:
-                                    {{ $sig->approver?->nama_warehouse ?? $sig->approver?->name ?? '-' }}
+                                    {{ $sig->approver?->name ?? $sig->approver?->name ?? '-' }}
                                 </p>
                                 <p class="text-[11px] text-gray-400 mt-0.5">
                                     {{ $sig->approved_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }} WIB

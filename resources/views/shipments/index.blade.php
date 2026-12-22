@@ -144,9 +144,9 @@
                                     </div>
                                 @else
                                     <div class="flex items-center justify-between gap-1 mb-2 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200/80 text-gray-600">
-                                        <span class="text-[10px] font-medium flex items-center gap-1 truncate" title="Dibuat oleh {{ $staging->user?->nama_warehouse ?? 'Operator Lain' }}">
+                                        <span class="text-[10px] font-medium flex items-center gap-1 truncate" title="Dibuat oleh {{ $staging->user?->name ?? 'Operator Lain' }}">
                                             <i class="ph-bold ph-user text-[11px] text-gray-400"></i>
-                                            <span class="truncate">{{ Str::limit($staging->user?->nama_warehouse ?? 'Operator Lain', 18) }}</span>
+                                            <span class="truncate">{{ Str::limit($staging->user?->name ?? 'Operator Lain', 18) }}</span>
                                         </span>
                                         <span class="text-[9px] text-gray-400 font-semibold shrink-0">Operator Lain</span>
                                     </div>
@@ -195,8 +195,8 @@
                                     </div>
                                     <div class="flex items-center justify-between gap-2">
                                         <span class="text-gray-400 shrink-0">Akun Pembuat:</span>
-                                        <span class="font-semibold {{ $isMyStaging ? 'text-spv-blue' : 'text-gray-600' }} truncate max-w-[150px] text-right" title="{{ $staging->user?->nama_warehouse ?? 'Sistem' }}">
-                                            {{ $staging->user?->nama_warehouse ?? 'Akun Sistem' }}
+                                        <span class="font-semibold {{ $isMyStaging ? 'text-spv-blue' : 'text-gray-600' }} truncate max-w-[150px] text-right" title="{{ $staging->user?->name ?? 'Sistem' }}">
+                                            {{ $staging->user?->name ?? 'Akun Sistem' }}
                                         </span>
                                     </div>
                                 </div>
@@ -236,7 +236,7 @@
                                 @else
                                     <a href="{{ route('shipments.show', $staging->id) }}"
                                        class="flex-1 flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-all text-center"
-                                       title="Shipment ini sedang dikerjakan oleh {{ $staging->user?->nama_warehouse ?? 'operator lain' }}. Anda dapat melihat progres di halaman detail.">
+                                       title="Shipment ini sedang dikerjakan oleh {{ $staging->user?->name ?? 'operator lain' }}. Anda dapat melihat progres di halaman detail.">
                                         <i class="ph-bold ph-eye text-sm text-slate-500"></i>
                                         <span>Pantau Detail</span>
                                     </a>
@@ -351,8 +351,8 @@
                                     </p>
                                     <p class="text-[10px] text-gray-400 mt-0.5 flex items-center gap-1">
                                         <span>Akun:</span>
-                                        <span class="font-medium {{ $isMyShipment ? 'text-spv-blue font-bold' : 'text-gray-600' }} truncate max-w-[130px]" title="{{ $shipment->user?->nama_warehouse ?? '-' }}">
-                                            {{ $shipment->user?->nama_warehouse ?? '-' }}
+                                        <span class="font-medium {{ $isMyShipment ? 'text-spv-blue font-bold' : 'text-gray-600' }} truncate max-w-[130px]" title="{{ $shipment->user?->name ?? '-' }}">
+                                            {{ $shipment->user?->name ?? '-' }}
                                         </span>
                                     </p>
                                 </div>
@@ -522,7 +522,7 @@
                             <span class="font-medium text-gray-700 truncate">{{ $primaryOfficer }}</span>
                         </div>
                         <div class="text-[10px] text-gray-400 shrink-0 ml-2">
-                            Akun: <strong class="{{ $isMyShipment ? 'text-spv-blue font-bold' : 'text-gray-600' }}">{{ $shipment->user?->nama_warehouse ?? '-' }}</strong>
+                            Akun: <strong class="{{ $isMyShipment ? 'text-spv-blue font-bold' : 'text-gray-600' }}">{{ $shipment->user?->name ?? '-' }}</strong>
                         </div>
                     </div>
 

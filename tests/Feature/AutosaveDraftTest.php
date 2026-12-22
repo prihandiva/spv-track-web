@@ -15,7 +15,7 @@ class AutosaveDraftTest extends TestCase
     public function test_autosave_draft_creates_and_updates_partial_shipment_in_database(): void
     {
         $operator = User::create([
-            'nama_warehouse' => 'Operator Test',
+            'name' => 'Operator Test',
             'username' => 'op.auto',
             'email' => 'op.auto@spvtrack.test',
             'password' => bcrypt('password'),

@@ -49,7 +49,7 @@ class SettingsTest extends TestCase
         );
 
         $superadmin = User::create([
-            'nama_warehouse' => 'Warehouse A',
+            'name' => 'Warehouse A',
             'email' => 'admin@spvtrack.com',
             'password' => bcrypt('password'),
             'role' => 'superadmin',
@@ -99,7 +99,7 @@ class SettingsTest extends TestCase
     public function test_can_create_new_user(): void
     {
         $response = $this->post(route('settings.users.store'), [
-            'nama_warehouse' => 'Operator Staging B',
+            'name' => 'Operator Staging B',
             'username' => 'operator.b',
             'email' => 'operator.b@spvtrack.com',
             'password' => 'secret123',
@@ -112,7 +112,7 @@ class SettingsTest extends TestCase
         $this->assertDatabaseHas('users', [
             'username' => 'operator.b',
             'email' => 'operator.b@spvtrack.com',
-            'nama_warehouse' => 'Operator Staging B',
+            'name' => 'Operator Staging B',
             'role' => 'operator',
         ]);
     }
@@ -120,14 +120,14 @@ class SettingsTest extends TestCase
     public function test_can_update_user(): void
     {
         $user = User::create([
-            'nama_warehouse' => 'Staff Lama',
+            'name' => 'Staff Lama',
             'email' => 'staff@spvtrack.com',
             'password' => bcrypt('password'),
             'role' => 'operator',
         ]);
 
         $response = $this->put(route('settings.users.update', $user), [
-            'nama_warehouse' => 'Staff Diperbarui',
+            'name' => 'Staff Diperbarui',
             'email' => 'staff.baru@spvtrack.com',
             'role' => 'admin',
         ]);
@@ -135,7 +135,7 @@ class SettingsTest extends TestCase
         $response->assertRedirect(route('settings.users.index'));
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
-            'nama_warehouse' => 'Staff Diperbarui',
+            'name' => 'Staff Diperbarui',
             'email' => 'staff.baru@spvtrack.com',
             'role' => 'admin',
         ]);
@@ -155,7 +155,7 @@ class SettingsTest extends TestCase
     public function test_can_delete_regular_user(): void
     {
         $user = User::create([
-            'nama_warehouse' => 'Operator Buang',
+            'name' => 'Operator Buang',
             'email' => 'hapus@spvtrack.com',
             'password' => bcrypt('password'),
             'role' => 'operator',

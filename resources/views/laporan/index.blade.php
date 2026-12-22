@@ -710,11 +710,92 @@
         </div>
 
         <!-- 7. TAB 3: PRODUKTIVITAS PETUGAS LAPANGAN -->
-        <div x-show="activeTab === 'petugas'" x-cloak class="space-y-4">
+        <div x-show="activeTab === 'petugas'"
+             x-cloak
+             x-data="{ expandedPetugasId: null }"
+             x-effect="if (activeTab === 'petugas') { $nextTick(() => window.renderOperatorCharts && window.renderOperatorCharts()); }"
+             class="space-y-4">
+
+            <!-- KPI Performa Operator -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-amber-500">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Top 1 Operator Staging</p>
+                    <p class="text-base font-black text-gray-900 mt-1 truncate" title="{{ $operatorSummary->top_operator?->petugas->nama ?? '-' }}">
+                        {{ $operatorSummary->top_operator?->petugas->nama ?? '-' }}
+                    </p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">
+                        @if($operatorSummary->top_operator)
+                            <strong>{{ $operatorSummary->top_operator->total_handled }}</strong> kontainer ({{ $operatorSummary->top_share_pct }}% dari total)
+                        @else
+                            Belum ada data pada periode ini
+                        @endif
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-spv-blue">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Rata-rata Leading Time</p>
+                    <p class="text-2xl font-black text-spv-blue mt-1">{{ $operatorSummary->overall_avg_leading_label }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Durasi rata-rata draft hingga submit</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-emerald-500">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Rata-rata Staging / Operator</p>
+                    <p class="text-2xl font-black text-gray-900 mt-1">{{ $operatorSummary->avg_shipments_per_operator }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Kontainer per operator aktif</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-indigo-500">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Operator Aktif</p>
+                    <p class="text-2xl font-black text-gray-900 mt-1">{{ $operatorSummary->active_count }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">dari {{ $operatorSummary->total_master_petugas }} petugas di master</p>
+                </div>
+            </div>
+
+            <!-- Charts Performa Operator -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-900">Top 10 Operator — Total Staging</h3>
+                            <p class="text-[11px] text-gray-400">Perbandingan jumlah kontainer Export &amp; Lokal per operator</p>
+                        </div>
+                    </div>
+                    @if(empty($operatorSummary->chart_labels))
+                        <div class="h-64 flex items-center justify-center text-xs text-gray-400">
+                            Belum ada data staging operator pada periode ini.
+                        </div>
+                    @else
+                        <div class="h-64 relative">
+                            <canvas id="operatorTopChart"></canvas>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-900">Rata-rata Leading Time per Operator</h3>
+                            <p class="text-[11px] text-gray-400">Durasi rata-rata penyelesaian staging (menit) untuk Top 10 operator</p>
+                        </div>
+                    </div>
+                    @if(empty($operatorSummary->chart_labels))
+                        <div class="h-64 flex items-center justify-center text-xs text-gray-400">
+                            Belum ada data durasi leading time pada periode ini.
+                        </div>
+                    @else
+                        <div class="h-64 relative">
+                            <canvas id="operatorLeadingTimeChart"></canvas>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
             <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-6">
-                <div class="mb-6 pb-4 border-b border-gray-100">
-                    <h2 class="text-base font-bold text-gray-900">Rekap Kinerja & Aktivitas Petugas Staging</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">Statistik jumlah kontainer yang ditangani serta kepatuhan foto SOP per personil lapangan.</p>
+                <div class="mb-6 pb-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-bold text-gray-900">Rekap Kinerja & Aktivitas Petugas Staging</h2>
+                        <p class="text-xs text-gray-500 mt-0.5">Statistik jumlah kontainer yang ditangani serta kepatuhan foto SOP per personil lapangan. Klik baris petugas untuk melihat daftar shipment.</p>
+                    </div>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -724,6 +805,7 @@
                                 <th class="px-3.5 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Petugas Lapangan</th>
                                 <th class="px-3 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">NIK / No. Induk</th>
                                 <th class="px-2.5 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider text-center">Total Ditangani</th>
+                                <th class="px-2.5 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider text-center">Avg Leading Time</th>
                                 <th class="px-2.5 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider text-center">Foto Lengkap (27/27)</th>
                                 <th class="px-3 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider w-36">Rata-rata Kepatuhan</th>
                                 <th class="px-3 py-2.5 text-[10px] font-bold text-gray-400 uppercase tracking-wider">Produk (Fiber / Sodium)</th>
@@ -733,14 +815,21 @@
                         </thead>
                         <tbody>
                             @forelse($petugasProductivity as $stat)
-                                <tr style="border-top: 1px solid #f0f4f9;" onmouseover="this.style.background='#fafcff'" onmouseout="this.style.background='transparent'">
+                                <tr @click="expandedPetugasId = (expandedPetugasId === {{ $stat->petugas->id }} ? null : {{ $stat->petugas->id }})"
+                                    class="cursor-pointer transition-colors"
+                                    :class="expandedPetugasId === {{ $stat->petugas->id }} ? 'bg-blue-50/50' : 'hover:bg-[#fafcff]'"
+                                    style="border-top: 1px solid #f0f4f9;">
                                     <td class="px-3.5 py-2.5">
                                         <div class="flex items-center gap-2.5">
                                             <div class="w-7 h-7 rounded-lg bg-spv-blue text-white flex items-center justify-center font-bold text-xs shrink-0">
                                                 {{ strtoupper(substr($stat->petugas->nama, 0, 2)) }}
                                             </div>
                                             <div>
-                                                <p class="text-xs font-bold text-gray-900 leading-tight">{{ $stat->petugas->nama }}</p>
+                                                <p class="text-xs font-bold text-gray-900 leading-tight flex items-center gap-1.5">
+                                                    <span>{{ $stat->petugas->nama }}</span>
+                                                    <i class="ph-bold ph-caret-down text-[11px] text-gray-400 transition-transform duration-150"
+                                                       :class="expandedPetugasId === {{ $stat->petugas->id }} ? 'rotate-180 text-spv-blue' : ''"></i>
+                                                </p>
                                                 <p class="text-[10px] text-gray-400 leading-tight">Petugas Staging</p>
                                             </div>
                                         </div>
@@ -751,6 +840,11 @@
                                     <td class="px-2.5 py-2.5 text-center">
                                         <span class="text-sm font-black text-gray-900">{{ $stat->total_handled }}</span>
                                         <span class="text-[10px] text-gray-400">Kontainer</span>
+                                    </td>
+                                    <td class="px-2.5 py-2.5 text-center">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[11px] font-bold bg-blue-50 text-spv-blue border border-blue-100">
+                                            {{ $stat->avg_leading_label }}
+                                        </span>
                                     </td>
                                     <td class="px-2.5 py-2.5 text-center">
                                         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
@@ -785,9 +879,80 @@
                                         @endif
                                     </td>
                                 </tr>
+                                <tr x-show="expandedPetugasId === {{ $stat->petugas->id }}" x-cloak class="bg-slate-50/80">
+                                    <td colspan="9" class="px-4 py-3 border-t border-blue-100">
+                                        <div class="rounded-xl bg-white border border-gray-200 p-3">
+                                            <div class="flex items-center justify-between gap-2 mb-2">
+                                                <p class="text-[11px] font-bold text-gray-800">
+                                                    Daftar Shipment Diselesaikan / Ditangani: <span class="text-spv-blue">{{ $stat->petugas->nama }}</span> ({{ $stat->total_handled }})
+                                                </p>
+                                            </div>
+                                            @if($stat->handled_shipments->isEmpty())
+                                                <p class="text-xs text-gray-400 py-2">Tidak ada shipment yang ditangani oleh petugas ini pada periode yang dipilih.</p>
+                                            @else
+                                                <div class="overflow-x-auto">
+                                                    <table class="w-full text-left text-xs">
+                                                        <thead>
+                                                            <tr class="text-[10px] uppercase tracking-wider text-gray-400 border-b border-gray-100">
+                                                                <th class="py-1.5 px-2">Tanggal</th>
+                                                                <th class="py-1.5 px-2">No. Packing List / SJ</th>
+                                                                <th class="py-1.5 px-2">Container / Plat</th>
+                                                                <th class="py-1.5 px-2">Produk &amp; Tipe</th>
+                                                                <th class="py-1.5 px-2">Kepatuhan SOP</th>
+                                                                <th class="py-1.5 px-2">Status</th>
+                                                                <th class="py-1.5 px-2 text-right">Aksi</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody class="divide-y divide-gray-100">
+                                                            @foreach($stat->handled_shipments as $hs)
+                                                                <tr class="hover:bg-blue-50/30">
+                                                                    <td class="py-1.5 px-2 text-gray-600">
+                                                                        {{ $hs->tanggal_staging ? $hs->tanggal_staging->format('d M Y') : ($hs->created_at?->format('d M Y') ?? '-') }}
+                                                                    </td>
+                                                                    <td class="py-1.5 px-2 font-mono font-bold text-gray-900">
+                                                                        {{ $hs->packing_list_no ?: ('SPV-' . $hs->id) }}
+                                                                    </td>
+                                                                    <td class="py-1.5 px-2 font-mono text-gray-700">
+                                                                        {{ $hs->nomor_container_atau_plat ?: '-' }}
+                                                                        @if($hs->plat_nomor)
+                                                                            <span class="text-[10px] text-gray-400">&bull; {{ $hs->plat_nomor }}</span>
+                                                                        @endif
+                                                                    </td>
+                                                                    <td class="py-1.5 px-2">
+                                                                        <span class="font-semibold uppercase text-gray-800">{{ $hs->jenis_produk ?: '-' }}</span>
+                                                                        <span class="text-[10px] text-gray-400 uppercase">&bull; {{ $hs->jenis_pengiriman ?: '-' }}</span>
+                                                                    </td>
+                                                                    <td class="py-1.5 px-2">
+                                                                        <span class="font-bold {{ $hs->is_complete ? 'text-emerald-700' : 'text-amber-700' }}">
+                                                                            {{ $hs->points_count }}/{{ $hs->total_sop_points }} ({{ $hs->compliance_rate }}%)
+                                                                        </span>
+                                                                    </td>
+                                                                    <td class="py-1.5 px-2">
+                                                                        @if($hs->status === 'submitted')
+                                                                            <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Submitted</span>
+                                                                        @else
+                                                                            <span class="inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Draft</span>
+                                                                        @endif
+                                                                    </td>
+                                                                    <td class="py-1.5 px-2 text-right">
+                                                                        <a href="{{ route('shipments.show', $hs->id) }}"
+                                                                           class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-spv-blue hover:bg-blue-800 text-white text-[10px] font-bold transition-colors">
+                                                                            <span>Detail</span>
+                                                                            <i class="ph-bold ph-arrow-right"></i>
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
                             @empty
                                 <tr>
-                                    <td colspan="8" class="px-5 py-10 text-center text-gray-400 text-xs">
+                                    <td colspan="9" class="px-5 py-10 text-center text-gray-400 text-xs">
                                         Belum ada data aktivitas petugas pada periode ini.
                                     </td>
                                 </tr>
@@ -799,5 +964,107 @@
         </div>
 
     </div>
+
+    <script>
+        window.renderOperatorCharts = function () {
+            if (typeof Chart === 'undefined') return;
+
+            const labels = @json($operatorSummary->chart_labels);
+            if (!labels || labels.length === 0) return;
+
+            const exportData = @json($operatorSummary->chart_export);
+            const lokalData = @json($operatorSummary->chart_lokal);
+            const leadingMinutes = @json($operatorSummary->chart_leading_minutes);
+            const leadingLabels = @json($operatorSummary->chart_leading_labels);
+
+            const topCanvas = document.getElementById('operatorTopChart');
+            if (topCanvas) {
+                if (window._operatorTopChartInstance) {
+                    window._operatorTopChartInstance.resize();
+                } else {
+                    window._operatorTopChartInstance = new Chart(topCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: 'Export',
+                                    data: exportData,
+                                    backgroundColor: '#1e3a8a',
+                                    borderRadius: 4,
+                                },
+                                {
+                                    label: 'Lokal',
+                                    data: lokalData,
+                                    backgroundColor: '#f97316',
+                                    borderRadius: 4,
+                                }
+                            ]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } },
+                                y: { stacked: true, ticks: { font: { size: 10, weight: 'bold' } } }
+                            },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                            }
+                        }
+                    });
+                }
+            }
+
+            const leadCanvas = document.getElementById('operatorLeadingTimeChart');
+            if (leadCanvas) {
+                if (window._operatorLeadChartInstance) {
+                    window._operatorLeadChartInstance.resize();
+                } else {
+                    window._operatorLeadChartInstance = new Chart(leadCanvas, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [
+                                {
+                                    label: 'Avg Leading Time (Menit)',
+                                    data: leadingMinutes,
+                                    backgroundColor: '#059e3d',
+                                    borderRadius: 4,
+                                }
+                            ]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                x: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                                y: { ticks: { font: { size: 10, weight: 'bold' } } }
+                            },
+                            plugins: {
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function (ctx) {
+                                            const fmt = leadingLabels[ctx.dataIndex] || (ctx.raw + ' mnt');
+                                            return 'Avg Leading Time: ' + fmt + ' (' + ctx.raw + ' mnt)';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (@json($activeTab === 'petugas')) {
+                window.renderOperatorCharts();
+            }
+        });
+    </script>
 
 </x-layout>

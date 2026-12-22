@@ -354,7 +354,7 @@ class FieldAppController extends Controller
         if (! $user || ! $user->canEditShipment($shipment)) {
             $msg = $shipment->status === 'submitted'
                 ? 'Dokumen yang telah berstatus submitted hanya dapat diubah oleh Admin atau Superadmin.'
-                : 'Akses ditolak: Anda hanya dapat mengubah shipment yang dibuat oleh akun Anda sendiri (' . ($shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Akun lain') . ').';
+                : 'Akses ditolak: Anda hanya dapat mengubah shipment yang dibuat oleh akun Anda sendiri (' . ($shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Akun lain') . ').';
             return redirect()->route('shipments.show', $shipment->id)->with('error', $msg);
         }
 
@@ -391,7 +391,7 @@ class FieldAppController extends Controller
         if (! $user || ! $user->canEditShipment($shipment)) {
             $msg = $shipment->status === 'submitted'
                 ? 'Dokumen yang telah berstatus submitted hanya dapat diubah oleh Admin atau Superadmin.'
-                : 'Akses ditolak: Anda hanya dapat mengubah shipment yang dibuat oleh akun Anda sendiri (' . ($shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Akun lain') . ').';
+                : 'Akses ditolak: Anda hanya dapat mengubah shipment yang dibuat oleh akun Anda sendiri (' . ($shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Akun lain') . ').';
             return redirect()->route('shipments.show', $shipment->id)->with('error', $msg);
         }
 
@@ -528,7 +528,7 @@ class FieldAppController extends Controller
 
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return redirect()->route('shipments.show', $shipment->id)
                 ->with('error', "Akses ditolak: Anda hanya dapat melanjutkan proses pengerjaan bukti foto untuk shipment yang dibuat oleh akun Anda ({$creator}). Anda dapat memantau progresnya di halaman detail ini.");
         }
@@ -564,7 +564,7 @@ class FieldAppController extends Controller
 
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return response()->json([
                 'success' => false,
                 'message' => "Akses ditolak: Anda hanya diperbolehkan mengunggah bukti foto untuk shipment yang dibuat oleh akun Anda ({$creator}).",
@@ -736,7 +736,7 @@ class FieldAppController extends Controller
 
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return redirect()->route('shipments.show', $shipment->id)
                 ->with('error', "Akses ditolak: Anda hanya diperbolehkan melakukan submit final untuk shipment yang dibuat oleh akun Anda ({$creator}).");
         }

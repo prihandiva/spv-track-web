@@ -23,14 +23,14 @@ class InspectionController extends Controller
     {
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return redirect()->route('shipments.show', $shipment->id)
                 ->with('error', "Akses ditolak: Anda hanya diperbolehkan mengisi formulir inspeksi kontainer untuk shipment milik akun Anda ({$creator}).");
         }
 
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
 
-        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? auth()->user()?->nama_warehouse);
+        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? auth()->user()?->name);
         // Find inspector in karyawans if available
         $inspectorKaryawan = $karyawans->firstWhere('position', 'inspektor') ?: $karyawans->firstWhere('nama', $defaultPetugas);
         $defaultInspektor = $inspectorKaryawan ? $inspectorKaryawan->nama : $defaultPetugas;
@@ -65,7 +65,7 @@ class InspectionController extends Controller
     {
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return redirect()->route('shipments.show', $shipment->id)
                 ->with('error', "Akses ditolak: Anda hanya diperbolehkan menyimpan formulir inspeksi kontainer untuk shipment milik akun Anda ({$creator}).");
         }
@@ -174,14 +174,14 @@ class InspectionController extends Controller
     {
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return redirect()->route('shipments.show', $shipment->id)
                 ->with('error', "Akses ditolak: Anda hanya diperbolehkan mengisi formulir inspeksi bale untuk shipment milik akun Anda ({$creator}).");
         }
 
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
 
-        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? auth()->user()?->nama_warehouse);
+        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? auth()->user()?->name);
         $secondEyeKaryawan = $karyawans->count() > 1 ? $karyawans[1]->nama : 'Supervisor Warehouse';
 
         $inspection = $shipment->baleInspection ?: new BaleInspection([
@@ -223,7 +223,7 @@ class InspectionController extends Controller
     {
         $user = auth()->user();
         if (! $user || ! $user->canEditShipment($shipment)) {
-            $creator = $shipment->user?->nama_warehouse ? 'Dibuat oleh: ' . $shipment->user->nama_warehouse : 'Operator lain';
+            $creator = $shipment->user?->name ? 'Dibuat oleh: ' . $shipment->user->name : 'Operator lain';
             return redirect()->route('shipments.show', $shipment->id)
                 ->with('error', "Akses ditolak: Anda hanya diperbolehkan menyimpan formulir inspeksi bale untuk shipment milik akun Anda ({$creator}).");
         }

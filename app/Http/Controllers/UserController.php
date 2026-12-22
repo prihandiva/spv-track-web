@@ -24,7 +24,7 @@ class UserController extends Controller
 
         if ($search = $request->input('search')) {
             $query->where(function ($q) use ($search) {
-                $q->where('nama_warehouse', 'like', "%{$search}%")
+                $q->where('name', 'like', "%{$search}%")
                     ->orWhere('username', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%");
             });
@@ -68,7 +68,7 @@ class UserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_warehouse' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->whereNull('deleted_at')],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'password' => ['required', 'string', 'min:6'],
@@ -77,7 +77,7 @@ class UserController extends Controller
             'departemen' => ['nullable', 'string', 'max:150'],
             'nomor_karyawan' => ['nullable', 'string', 'max:100'],
         ], [
-            'nama_warehouse.required' => 'Nama warehouse / akun pengguna wajib diisi.',
+            'name.required' => 'Nama warehouse / akun pengguna wajib diisi.',
             'username.unique' => 'Username ini sudah digunakan.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
@@ -97,7 +97,7 @@ class UserController extends Controller
         $user = User::create($validated);
 
         return redirect()->route('settings.users.index')
-            ->with('success', "Pengguna {$user->nama_warehouse} ({$user->username} / {$user->email}) berhasil didaftarkan dengan role {$user->role_display_name}.");
+            ->with('success', "Pengguna {$user->name} ({$user->username} / {$user->email}) berhasil didaftarkan dengan role {$user->role_display_name}.");
     }
 
     /**
@@ -106,7 +106,7 @@ class UserController extends Controller
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
-            'nama_warehouse' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->whereNull('deleted_at')->ignore($user->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
@@ -115,7 +115,7 @@ class UserController extends Controller
             'departemen' => ['nullable', 'string', 'max:150'],
             'nomor_karyawan' => ['nullable', 'string', 'max:100'],
         ], [
-            'nama_warehouse.required' => 'Nama warehouse / akun pengguna wajib diisi.',
+            'name.required' => 'Nama warehouse / akun pengguna wajib diisi.',
             'username.unique' => 'Username ini sudah digunakan.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',
@@ -135,7 +135,7 @@ class UserController extends Controller
         }
 
         $payload = [
-            'nama_warehouse' => $validated['nama_warehouse'],
+            'name' => $validated['name'],
             'username' => !empty($validated['username']) ? $validated['username'] : $user->username,
             'email' => $validated['email'],
             'role' => $validated['role'],
@@ -151,7 +151,7 @@ class UserController extends Controller
         $user->update($payload);
 
         return redirect()->route('settings.users.index')
-            ->with('success', "Data akun pengguna {$user->nama_warehouse} berhasil diperbarui.");
+            ->with('success', "Data akun pengguna {$user->name} berhasil diperbarui.");
     }
 
     /**
@@ -178,7 +178,7 @@ class UserController extends Controller
             }
         }
 
-        $nama = $user->nama_warehouse;
+        $nama = $user->name;
         $user->delete();
 
         return redirect()->route('settings.users.index')
@@ -191,13 +191,13 @@ class UserController extends Controller
         $user->restore();
 
         return redirect()->route('settings.users.index')
-            ->with('success', "Akun pengguna {$user->nama_warehouse} berhasil dipulihkan dari arsip.");
+            ->with('success', "Akun pengguna {$user->name} berhasil dipulihkan dari arsip.");
     }
 
     public static function excelColumns(): array
     {
         return [
-            'nama_warehouse' => 'Nama Warehouse',
+            'name' => 'Nama Warehouse',
             'username' => 'Username',
             'email' => 'Email',
             'password' => 'Password',
@@ -219,8 +219,8 @@ class UserController extends Controller
 
     public function exportExcel(MasterExcelService $excel)
     {
-        $rows = User::orderBy('nama_warehouse')->get()->map(fn (User $u) => [
-            'nama_warehouse' => $u->nama_warehouse,
+        $rows = User::orderBy('name')->get()->map(fn (User $u) => [
+            'name' => $u->name,
             'username' => $u->username ?? '',
             'email' => $u->email,
             'password' => '',
@@ -240,7 +240,7 @@ class UserController extends Controller
         ]);
 
         try {
-            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['nama_warehouse', 'email']);
+            $parsed = $excel->parseUploadedFile($request->file('file'), self::excelColumns(), ['name', 'email']);
         } catch (Throwable $e) {
             return back()->with('error', $e->getMessage());
         }
@@ -252,7 +252,7 @@ class UserController extends Controller
         $skipped = 0;
 
         foreach ($parsed['rows'] as $row) {
-            $nama = trim((string) ($row['nama_warehouse'] ?? ''));
+            $nama = trim((string) ($row['name'] ?? ''));
             $email = strtolower(trim((string) ($row['email'] ?? '')));
             if ($nama === '' || $email === '' || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $skipped++;
@@ -280,7 +280,7 @@ class UserController extends Controller
                 }
 
                 $payload = [
-                    'nama_warehouse' => $nama,
+                    'name' => $nama,
                     'username' => $username ?: $existing->username,
                     'role' => $role,
                     'posisi' => trim((string) ($row['posisi'] ?? '')) ?: $existing->posisi,
@@ -301,7 +301,7 @@ class UserController extends Controller
                 }
 
                 User::create([
-                    'nama_warehouse' => $nama,
+                    'name' => $nama,
                     'username' => $username,
                     'email' => $email,
                     'password' => Hash::make($rawPass),

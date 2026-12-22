@@ -37,7 +37,7 @@ class MultiRoleGatePassWorkflowTest extends TestCase
         Storage::fake('public');
 
         $this->superadmin = User::create([
-            'nama_warehouse' => 'SYSTEM SUPERADMIN',
+            'name' => 'SYSTEM SUPERADMIN',
             'username' => 'sysadmin',
             'email' => 'sysadmin@spvtrack.test',
             'password' => bcrypt('password'),
@@ -48,7 +48,7 @@ class MultiRoleGatePassWorkflowTest extends TestCase
         ]);
 
         $this->admin = User::create([
-            'nama_warehouse' => 'ADMIN WAREHOUSE',
+            'name' => 'ADMIN WAREHOUSE',
             'username' => 'adminwh',
             'email' => 'admin@spvtrack.test',
             'password' => bcrypt('password'),
@@ -59,7 +59,7 @@ class MultiRoleGatePassWorkflowTest extends TestCase
         ]);
 
         $this->supervisor = User::create([
-            'nama_warehouse' => 'BUDI SUPERVISOR',
+            'name' => 'BUDI SUPERVISOR',
             'username' => 'spv',
             'email' => 'spv@spvtrack.test',
             'password' => bcrypt('password'),
@@ -70,7 +70,7 @@ class MultiRoleGatePassWorkflowTest extends TestCase
         ]);
 
         $this->manager = User::create([
-            'nama_warehouse' => 'DADAN MANAGER',
+            'name' => 'DADAN MANAGER',
             'username' => 'mgr',
             'email' => 'mgr@spvtrack.test',
             'password' => bcrypt('password'),
@@ -81,7 +81,7 @@ class MultiRoleGatePassWorkflowTest extends TestCase
         ]);
 
         $this->security = User::create([
-            'nama_warehouse' => 'AGUS SECURITY',
+            'name' => 'AGUS SECURITY',
             'username' => 'sec',
             'email' => 'sec@spvtrack.test',
             'password' => bcrypt('password'),

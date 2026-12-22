@@ -23,7 +23,7 @@ class PicklistController extends Controller
         }
 
         $shipment->load(['productVariant', 'yarnPicklist.items', 'karyawan', 'karyawans']);
-        $defaultOperator = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->nama_warehouse);
+        $defaultOperator = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->name);
 
         $picklist = $shipment->yarnPicklist ?: new YarnPicklist([
             'customer_name' => $shipment->tujuan_pengiriman,
@@ -189,7 +189,7 @@ class PicklistController extends Controller
         }
 
         $shipment->load(['productVariant', 'sliverPicklist.items', 'karyawan', 'karyawans']);
-        $defaultOperator = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->nama_warehouse);
+        $defaultOperator = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->name);
 
         $picklist = $shipment->sliverPicklist ?: new SliverPicklist([
             'customer_name' => $shipment->tujuan_pengiriman,

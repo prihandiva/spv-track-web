@@ -38,7 +38,7 @@ class SoftDeleteAndMasterExcelTest extends TestCase
         Storage::fake('public');
 
         $this->superadmin = User::create([
-            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'name' => 'DADAN NURHIDAYAT',
             'username' => 'dadan',
             'email' => 'dadan@spvtrack.com',
             'password' => bcrypt('password'),
@@ -107,7 +107,7 @@ class SoftDeleteAndMasterExcelTest extends TestCase
     public function test_soft_deleted_master_data_remains_visible_on_historical_shipments_via_with_trashed(): void
     {
         $operator = User::create([
-            'nama_warehouse' => 'Gudang Arsip',
+            'name' => 'Gudang Arsip',
             'username' => 'gudang_arsip',
             'email' => 'arsip@spvtrack.com',
             'password' => bcrypt('password'),
@@ -203,12 +203,12 @@ class SoftDeleteAndMasterExcelTest extends TestCase
 
         $freshShipment = Shipment::with(['user', 'karyawan', 'karyawans', 'productVariant', 'evidenceItems.sopPhotoPoint', 'gatePass.approver'])->findOrFail($shipment->id);
 
-        $this->assertSame('Gudang Arsip', $freshShipment->user?->nama_warehouse);
+        $this->assertSame('Gudang Arsip', $freshShipment->user?->name);
         $this->assertSame('BUDI ARSIP', $freshShipment->karyawan?->nama);
         $this->assertSame('BUDI ARSIP', $freshShipment->allKaryawans()->pluck('nama')->first());
         $this->assertSame('VN-ARSIP-01', $freshShipment->productVariant?->code);
         $this->assertSame('Titik Arsip', $freshShipment->evidenceItems->first()?->sopPhotoPoint?->nama_titik);
-        $this->assertSame('Gudang Arsip', $freshShipment->gatePass?->approver?->nama_warehouse);
+        $this->assertSame('Gudang Arsip', $freshShipment->gatePass?->approver?->name);
         $this->assertSame('GALAXY TECHNOLOGY COMPANY LIMITED', $freshShipment->tujuan_pengiriman);
         $this->assertSame('EMKL ARSIP TEST', $freshShipment->agen_forwarding);
     }

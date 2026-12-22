@@ -47,7 +47,10 @@ class DashboardController extends Controller
             })->count();
 
         // Load all shipment records with attributes for memory-efficient date, category, and lead time processing
-        $allShipments = Shipment::select([
+        $allShipments = Shipment::with([
+            'gatePass:id,shipment_id,status',
+            'gatePasses:id,status',
+        ])->select([
             'id', 'status', 'jenis_produk', 'jenis_pengiriman',
             'waktu', 'cuaca', 'warehouse_lokasi', 'tanggal_staging',
             'created_at', 'submitted_at', 'karyawan_id',
@@ -85,11 +88,27 @@ class DashboardController extends Controller
         // 1. Multi-Period KPI Data
         $kpiData = $this->buildMultiPeriodKpiData($allShipments, $todayDate);
 
-        // 2. Status distribution
+        // 2. Status distribution (selaras dengan 6 status resmi OperationalStatusService)
+        $opStatusCounts = [
+            'draft' => 0,
+            'submitted' => 0,
+            'draft_gp' => 0,
+            'supervisor' => 0,
+            'authorized' => 0,
+            'ready' => 0,
+        ];
+        foreach ($allShipments as $s) {
+            $opKey = \App\Services\OperationalStatusService::resolveForShipment($s)['key'];
+            if (array_key_exists($opKey, $opStatusCounts)) {
+                $opStatusCounts[$opKey]++;
+            }
+        }
+
         $statusDistribution = [
             'submitted' => $totalSubmitted,
             'draft' => $totalDraft,
             'success_rate' => $successRate,
+            'operational' => $opStatusCounts,
         ];
 
         // 3. Shipment Type & Product distribution
@@ -156,6 +175,61 @@ class DashboardController extends Controller
             $p->avg_lead_time_formatted = Shipment::formatDurationMinutes($p->avg_lead_time_minutes);
         }
 
+        // 5b. Operator Performance Charts & Avg Lead Time Summary (Top 10)
+        $allActivePetugas = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
+        $allPivotMappings = DB::table('karyawan_shipment')
+            ->whereIn('karyawan_id', $allActivePetugas->pluck('id'))
+            ->get()
+            ->groupBy('karyawan_id');
+
+        $operatorStats = $allActivePetugas->map(function ($petugas) use ($allShipments, $allPivotMappings) {
+            $pivotIds = $allPivotMappings->get($petugas->id, collect())->pluck('shipment_id')->all();
+            $handled = $allShipments->filter(function ($s) use ($petugas, $pivotIds) {
+                return (int) $s->karyawan_id === (int) $petugas->id || in_array($s->id, $pivotIds);
+            });
+
+            $totalHandled = $handled->count();
+            $exportCount = $handled->filter(fn ($s) => strtolower((string) $s->jenis_pengiriman) === 'export')->count();
+            $lokalCount = $handled->filter(fn ($s) => strtolower((string) $s->jenis_pengiriman) === 'lokal')->count();
+
+            $leadMinutes = $handled
+                ->where('status', 'submitted')
+                ->map(fn ($s) => $s->lead_time_minutes)
+                ->filter(fn ($v) => ! is_null($v));
+
+            $avgLead = $leadMinutes->isNotEmpty() ? round($leadMinutes->avg(), 1) : 0.0;
+
+            return (object) [
+                'id' => $petugas->id,
+                'nama' => $petugas->nama,
+                'total_handled' => $totalHandled,
+                'export_count' => $exportCount,
+                'lokal_count' => $lokalCount,
+                'avg_lead_minutes' => $avgLead,
+                'avg_lead_label' => $leadMinutes->isNotEmpty() ? Shipment::formatDurationMinutes((int) round($avgLead)) : '-',
+            ];
+        })->filter(fn ($op) => $op->total_handled > 0)
+            ->sortByDesc('total_handled')
+            ->values();
+
+        $activeOpCount = $operatorStats->count();
+        $totalHandledByOps = (int) $operatorStats->sum('total_handled');
+        $topOperator = $operatorStats->first();
+        $top10Ops = $operatorStats->take(10);
+
+        $operatorDashboardSummary = (object) [
+            'top_operator' => $topOperator,
+            'top_share_pct' => ($topOperator && $totalHandledByOps > 0) ? round(($topOperator->total_handled / $totalHandledByOps) * 100, 1) : 0.0,
+            'active_count' => $activeOpCount,
+            'total_master_petugas' => $allActivePetugas->count(),
+            'avg_shipments_per_operator' => $activeOpCount > 0 ? round($totalHandledByOps / $activeOpCount, 1) : 0.0,
+            'chart_labels' => $top10Ops->pluck('nama')->values()->all(),
+            'chart_export' => $top10Ops->pluck('export_count')->values()->all(),
+            'chart_lokal' => $top10Ops->pluck('lokal_count')->values()->all(),
+            'chart_leading_minutes' => $top10Ops->pluck('avg_lead_minutes')->values()->all(),
+            'chart_leading_labels' => $top10Ops->pluck('avg_lead_label')->values()->all(),
+        ];
+
         // 6. Recent Shipments for table
         $recentShipments = Shipment::with(['karyawan', 'karyawans', 'user', 'gatePass', 'gatePasses'])
             ->latest()
@@ -177,6 +251,7 @@ class DashboardController extends Controller
             'typeDistribution' => $typeDistribution,
             'operationalDistribution' => $operationalDistribution,
             'topPetugas' => $topPetugas,
+            'operatorDashboardSummary' => $operatorDashboardSummary,
             'shipments' => $recentShipments,
         ]);
     }
@@ -391,5 +466,140 @@ class DashboardController extends Controller
                 ],
             ],
         ];
+    }
+
+    /**
+     * Halaman Rincian Daftar Indikator KPI & Breakdown Shipment.
+     */
+    public function kpi(Request $request): View
+    {
+        $sopPoints = \App\Models\SopPhotoPoint::orderBy('urutan')->get();
+        $totalSopCount = $sopPoints->count();
+
+        $allShipments = Shipment::with([
+            'karyawan',
+            'karyawans',
+            'evidenceItems.sopPhotoPoint',
+            'gatePass',
+            'gatePasses',
+        ])->latest()->get();
+
+        $enriched = $allShipments->map(function (Shipment $s) use ($sopPoints, $totalSopCount) {
+            $applicablePoints = $sopPoints->filter(function ($pt) use ($s) {
+                $jp = $pt->jenis_pengiriman ?? 'both';
+
+                return $jp === 'both' || $jp === $s->jenis_pengiriman;
+            });
+            $expectedCount = $applicablePoints->count() ?: $totalSopCount;
+            $coveredCount = $s->evidenceItems
+                ->pluck('sop_photo_point_id')
+                ->filter()
+                ->unique()
+                ->count();
+            $complianceRate = $expectedCount > 0 ? min(100, round(($coveredCount / $expectedCount) * 100, 1)) : 0.0;
+            $opStatus = \App\Services\OperationalStatusService::resolveForShipment($s);
+
+            $s->kpi_points_count = $coveredCount;
+            $s->kpi_total_points = $expectedCount;
+            $s->kpi_compliance_rate = $complianceRate;
+            $s->kpi_is_complete_sop = $expectedCount > 0 && $coveredCount >= $expectedCount;
+            $s->kpi_op_status = $opStatus;
+
+            return $s;
+        });
+
+        $totalShipments = $enriched->count();
+        $totalSubmitted = $enriched->where('status', 'submitted')->count();
+        $totalDraft = $enriched->where('status', 'draft')->count();
+        $successRate = $totalShipments > 0 ? round(($totalSubmitted / $totalShipments) * 100, 1) : 0.0;
+
+        $avgSopCompliance = $totalShipments > 0 ? round($enriched->avg('kpi_compliance_rate'), 1) : 0.0;
+        $completeSopCount = $enriched->where('kpi_is_complete_sop', true)->count();
+
+        $readyCount = $enriched->filter(fn ($s) => ($s->kpi_op_status['key'] ?? '') === 'ready')->count();
+        $gatePassReadyRate = $totalSubmitted > 0 ? round(($readyCount / $totalSubmitted) * 100, 1) : 0.0;
+
+        $leadTimes = $enriched->where('status', 'submitted')->pluck('lead_time_minutes')->filter(fn ($v) => ! is_null($v));
+        $avgLeadFormatted = Shipment::formatDurationMinutes($leadTimes->isNotEmpty() ? (int) round($leadTimes->avg()) : null);
+        $fastestLeadFormatted = Shipment::formatDurationMinutes($leadTimes->isNotEmpty() ? $leadTimes->min() : null);
+
+        $kpiDefinitions = [
+            [
+                'code' => 'KPI-01',
+                'title' => 'Tingkat Penyelesaian Staging (Submitted Rate)',
+                'formula' => 'Shipment Submitted ÷ Total Seluruh Staging × 100%',
+                'value' => "{$successRate}%",
+                'detail' => "{$totalSubmitted} dari {$totalShipments} shipment selesai submit",
+                'target' => 'Target ≥ 80%',
+                'is_met' => $successRate >= 80,
+                'accent' => 'border-l-spv-blue',
+                'filter_key' => 'submitted',
+            ],
+            [
+                'code' => 'KPI-02',
+                'title' => 'Kepatuhan Kelengkapan Titik SOP',
+                'formula' => 'Rata-rata (Titik SOP Terpenuhi ÷ Titik SOP Wajib) × 100%',
+                'value' => "{$avgSopCompliance}%",
+                'detail' => "{$completeSopCount} shipment lengkap 100% titik SOP",
+                'target' => 'Target ≥ 95%',
+                'is_met' => $avgSopCompliance >= 95,
+                'accent' => 'border-l-emerald-500',
+                'filter_key' => 'incomplete_sop',
+            ],
+            [
+                'code' => 'KPI-03',
+                'title' => 'Kecepatan Rata-rata Lead Time Staging',
+                'formula' => 'Rata-rata durasi (Submitted At − Created At)',
+                'value' => $avgLeadFormatted ?: '-',
+                'detail' => 'Tercepat: '.($fastestLeadFormatted ?: '-'),
+                'target' => 'Monitoring Durasi',
+                'is_met' => true,
+                'accent' => 'border-l-teal-600',
+                'filter_key' => 'submitted',
+            ],
+            [
+                'code' => 'KPI-04',
+                'title' => 'Penyelesaian Gate Pass (Siap Kirim)',
+                'formula' => 'Gate Pass TTD Security ÷ Shipment Submitted × 100%',
+                'value' => "{$gatePassReadyRate}%",
+                'detail' => "{$readyCount} dari {$totalSubmitted} submitted siap kirim",
+                'target' => 'Target 100%',
+                'is_met' => $gatePassReadyRate >= 100,
+                'accent' => 'border-l-purple-600',
+                'filter_key' => 'ready',
+            ],
+        ];
+
+        $filter = $request->input('filter', 'all');
+        $filtered = match ($filter) {
+            'submitted' => $enriched->where('status', 'submitted')->values(),
+            'draft' => $enriched->where('status', 'draft')->values(),
+            'ready' => $enriched->filter(fn ($s) => ($s->kpi_op_status['key'] ?? '') === 'ready')->values(),
+            'incomplete_sop' => $enriched->where('kpi_is_complete_sop', false)->values(),
+            default => $enriched->values(),
+        };
+
+        $perPage = 15;
+        $currentPage = \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
+        $paginated = new \Illuminate\Pagination\LengthAwarePaginator(
+            $filtered->slice(($currentPage - 1) * $perPage, $perPage)->values(),
+            $filtered->count(),
+            $perPage,
+            $currentPage,
+            ['path' => \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPath(), 'query' => $request->query()]
+        );
+
+        return view('dashboard.kpi', [
+            'kpiDefinitions' => $kpiDefinitions,
+            'shipments' => $paginated,
+            'filter' => $filter,
+            'counts' => [
+                'all' => $totalShipments,
+                'submitted' => $totalSubmitted,
+                'draft' => $totalDraft,
+                'ready' => $readyCount,
+                'incomplete_sop' => $enriched->where('kpi_is_complete_sop', false)->count(),
+            ],
+        ]);
     }
 }

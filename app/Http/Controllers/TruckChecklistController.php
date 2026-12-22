@@ -22,7 +22,7 @@ class TruckChecklistController extends Controller
 
         $shipment->load(['productVariant', 'truckChecklist', 'baleInspection', 'karyawan', 'karyawans']);
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
-        $defaultChecker = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->nama_warehouse);
+        $defaultChecker = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->name);
         $supervisorDefault = $karyawans->firstWhere('position', 'supervisor')?->nama ?? '';
 
         // Parse denier/mm from product_variant_spec like "1.7 / 40" if available

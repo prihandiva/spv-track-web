@@ -28,9 +28,10 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Bagikan jumlah shipment yang sedang dalam proses staging aktif (status = draft) secara dinamis
-        View::composer('components.layout', function ($view) {
+        View::composer(['components.layout', 'settings.tabs'], function ($view) {
             $activeStagingCount = 0;
             $pendingGatePassCount = 0;
+            $sopPointsCount = 0;
             try {
                 if (Schema::hasTable('shipments')) {
                     $activeStagingCount = Shipment::where('status', 'draft')->count();
@@ -43,12 +44,16 @@ class AppServiceProvider extends ServiceProvider
                             ->count();
                     }
                 }
+                if (Schema::hasTable('sop_photo_points')) {
+                    $sopPointsCount = \App\Models\SopPhotoPoint::count();
+                }
             } catch (\Throwable $e) {
                 // Fail-safe jika database belum siap
             }
             $view->with([
                 'activeStagingCount' => $activeStagingCount,
                 'pendingGatePassCount' => $pendingGatePassCount,
+                'sopPointsCount' => $sopPointsCount,
             ]);
         });
 

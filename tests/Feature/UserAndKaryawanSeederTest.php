@@ -21,7 +21,7 @@ class UserAndKaryawanSeederTest extends TestCase
         // Verify Superadmin
         $superadmin = User::where('email', 'dadan@spvtrack.com')->first();
         $this->assertNotNull($superadmin);
-        $this->assertEquals('DADAN NURHIDAYAT', $superadmin->nama_warehouse);
+        $this->assertEquals('DADAN NURHIDAYAT', $superadmin->name);
         $this->assertEquals('dadan', $superadmin->username);
         $this->assertEquals('superadmin', $superadmin->role);
         $this->assertTrue(Hash::check('password', $superadmin->password));
@@ -29,7 +29,7 @@ class UserAndKaryawanSeederTest extends TestCase
         // Verify Admin
         $admin = User::where('email', 'hendri@spvtrack.com')->first();
         $this->assertNotNull($admin);
-        $this->assertEquals('HENDRI PURNOMO', $admin->nama_warehouse);
+        $this->assertEquals('HENDRI PURNOMO', $admin->name);
         $this->assertEquals('hendri', $admin->username);
         $this->assertEquals('admin', $admin->role);
         $this->assertTrue(Hash::check('password', $admin->password));
@@ -53,7 +53,7 @@ class UserAndKaryawanSeederTest extends TestCase
         foreach ($sampleOperators as $name => $username) {
             $user = User::where('email', "{$username}@spvtrack.com")->first();
             $this->assertNotNull($user, "User for {$name} should exist.");
-            $this->assertEquals($name, $user->nama_warehouse);
+            $this->assertEquals($name, $user->name);
             $this->assertEquals('operator', $user->role);
         }
 

@@ -24,7 +24,7 @@
                     <div class="p-3 rounded-xl border border-emerald-200 bg-white inline-flex items-center justify-center"
                          style="background-image: linear-gradient(45deg, #f8fafc 25%, transparent 25%), linear-gradient(-45deg, #f8fafc 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f8fafc 75%), linear-gradient(-45deg, transparent 75%, #f8fafc 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0;">
                         <img src="{{ route('signatures.preview', $activeSignature->id) }}"
-                             alt="Tanda tangan aktif {{ $user->nama_warehouse }}"
+                             alt="Tanda tangan aktif {{ $user->name }}"
                              class="max-h-28 w-auto object-contain">
                     </div>
                     <div class="text-xs text-gray-600 space-y-1">

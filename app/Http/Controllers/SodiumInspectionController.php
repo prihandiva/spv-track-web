@@ -24,7 +24,7 @@ class SodiumInspectionController extends Controller
         $shipment->load(['productVariant', 'sodiumContainerInspection', 'sodiumPickingInspection', 'karyawan', 'karyawans']);
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $variantAttrs = $shipment->productVariant?->attributes ?? [];
-        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->nama_warehouse);
+        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->name);
         $supervisorDefault = $karyawans->firstWhere('position', 'supervisor')?->nama ?? '';
 
         $inspection = $shipment->sodiumContainerInspection ?: new SodiumContainerInspection([
@@ -130,7 +130,7 @@ class SodiumInspectionController extends Controller
         $shipment->load(['productVariant', 'sodiumContainerInspection', 'sodiumPickingInspection', 'karyawan', 'karyawans']);
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $variantAttrs = $shipment->productVariant?->attributes ?? [];
-        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->nama_warehouse);
+        $defaultPetugas = $shipment->allKaryawans()->pluck('nama')->first() ?: ($shipment->karyawan?->nama ?? $user->name);
         $supervisorDefault = $karyawans->firstWhere('position', 'supervisor')?->nama ?? '';
 
         $defaultCuaca = match (strtolower((string) $shipment->cuaca)) {

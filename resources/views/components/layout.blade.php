@@ -384,8 +384,8 @@
                        @click="sidebarOpen = false"
                        class="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs transition-all {{ request()->routeIs('settings.sop.*') ? 'text-white font-bold bg-white/20 shadow-sm' : 'text-white/60 hover:text-white hover:bg-white/10' }}">
                         <i class="ph-bold ph-list-checks text-sm shrink-0"></i>
-                        <span class="truncate">Master 27 SOP</span>
-                        <span class="ml-auto text-[9px] px-1.5 py-0.2 rounded-full font-bold bg-white/20 text-white/90">27</span>
+                        <span class="truncate">Master Titik SOP</span>
+                        <span class="ml-auto text-[9px] px-1.5 py-0.2 rounded-full font-bold bg-white/20 text-white/90">{{ $sopPointsCount ?? 0 }}</span>
                     </a>
 
                     <a href="{{ route('settings.external-warehouses.index') }}"
@@ -464,7 +464,7 @@
 
         @php
             $authUser = auth()->user();
-            $sidebarName = $authUser?->nama_warehouse ?? 'Pengguna';
+            $sidebarName = $authUser?->name ?? 'Pengguna';
             $sidebarRole = $authUser?->role_display_name ?? 'Operator';
             $sidebarUsername = $authUser?->username ?? 'user';
             $sidebarRoleBadge = match($authUser?->role) {
@@ -525,7 +525,7 @@
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 <div class="hidden md:flex items-center gap-2 pl-3 border-l border-gray-200">
                     <div class="text-right">
-                        <p class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()?->nama_warehouse }}</p>
+                        <p class="text-xs font-bold text-gray-800 leading-tight">{{ auth()->user()?->name }}</p>
                         <p class="text-[10px] text-gray-400 font-medium">{{ auth()->user()?->role_display_name }}</p>
                     </div>
                 </div>

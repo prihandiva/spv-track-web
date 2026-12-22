@@ -15,7 +15,7 @@ class SignatureDemoSeeder extends Seeder
         $demoUsers = [
             [
                 'username' => 'dadan.demo',
-                'nama_warehouse' => 'DADAN NURHIDAYAT',
+                'name' => 'DADAN NURHIDAYAT',
                 'email' => 'dadan.demo@spvtrack.local',
                 'role' => 'manager',
                 'posisi' => 'Logistics & Warehouse Manager',
@@ -25,7 +25,7 @@ class SignatureDemoSeeder extends Seeder
             ],
             [
                 'username' => 'spv.demo',
-                'nama_warehouse' => 'BUDI SANTOSO',
+                'name' => 'BUDI SANTOSO',
                 'email' => 'spv.demo@spvtrack.local',
                 'role' => 'supervisor',
                 'posisi' => 'Warehouse Supervisor',
@@ -35,7 +35,7 @@ class SignatureDemoSeeder extends Seeder
             ],
             [
                 'username' => 'security.demo',
-                'nama_warehouse' => 'AGUS PRASETYO',
+                'name' => 'AGUS PRASETYO',
                 'email' => 'security.demo@spvtrack.local',
                 'role' => 'security',
                 'posisi' => 'Security Officer',
@@ -45,7 +45,7 @@ class SignatureDemoSeeder extends Seeder
             ],
             [
                 'username' => 'superadmin.demo',
-                'nama_warehouse' => 'SYSTEM SUPERADMIN',
+                'name' => 'SYSTEM SUPERADMIN',
                 'email' => 'superadmin.demo@spvtrack.local',
                 'role' => 'superadmin',
                 'posisi' => 'System Administrator',
@@ -61,7 +61,7 @@ class SignatureDemoSeeder extends Seeder
             $user = User::updateOrCreate(
                 ['username' => $item['username']],
                 [
-                    'nama_warehouse' => $item['nama_warehouse'],
+                    'name' => $item['name'],
                     'email' => $item['email'],
                     'password' => Hash::make('password'),
                     'role' => $item['role'],

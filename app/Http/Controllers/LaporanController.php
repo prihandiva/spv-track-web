@@ -61,6 +61,7 @@ class LaporanController extends Controller
 
         // Data untuk Tab 3 (Produktivitas Petugas)
         $petugasProductivity = $this->buildPetugasProductivity($allPetugas, $allShipments);
+        $operatorSummary = $this->buildOperatorSummary($petugasProductivity, $allPetugas->count());
 
         // Label Periode untuk Tampilan
         $periodLabel = $this->generatePeriodLabel($request);
@@ -70,6 +71,7 @@ class LaporanController extends Controller
             'paginatedShipments',
             'sopAuditMatrix',
             'petugasProductivity',
+            'operatorSummary',
             'allPetugas',
             'activeTab',
             'periodLabel'
@@ -504,6 +506,17 @@ class LaporanController extends Controller
             $exportCount = $handled->where('jenis_pengiriman', 'export')->count();
             $lokalCount = $handled->where('jenis_pengiriman', 'lokal')->count();
 
+            $leadingDurations = $handled->map(function ($s) {
+                if (! $s->created_at) {
+                    return null;
+                }
+                $end = $s->submitted_at ?? $s->updated_at ?? $s->created_at;
+
+                return max(0, (int) round($s->created_at->diffInMinutes($end)));
+            })->filter(fn ($v) => $v !== null);
+
+            $avgLeadingMinutes = $leadingDurations->isNotEmpty() ? round($leadingDurations->avg(), 1) : 0.0;
+
             return (object) [
                 'petugas' => $petugas,
                 'total_handled' => $count,
@@ -513,8 +526,61 @@ class LaporanController extends Controller
                 'sodium_count' => $sodiumCount,
                 'export_count' => $exportCount,
                 'lokal_count' => $lokalCount,
+                'avg_leading_minutes' => $avgLeadingMinutes,
+                'avg_leading_label' => $count > 0 ? $this->formatDurationMinutes($avgLeadingMinutes) : '-',
+                'handled_shipments' => $handled->values(),
             ];
         })->sortByDesc('total_handled')->values();
+    }
+
+    /**
+     * Ringkasan KPI & dataset chart performa operator untuk Tab III.
+     */
+    protected function buildOperatorSummary(Collection $petugasProductivity, int $totalMasterPetugas): object
+    {
+        $activeOperators = $petugasProductivity->filter(fn ($item) => $item->total_handled > 0)->values();
+        $activeCount = $activeOperators->count();
+        $totalHandledSum = (int) $activeOperators->sum('total_handled');
+        $topOperator = $activeOperators->first();
+
+        $topSharePct = ($topOperator && $totalHandledSum > 0)
+            ? round(($topOperator->total_handled / $totalHandledSum) * 100, 1)
+            : 0.0;
+
+        $avgShipmentsPerOperator = $activeCount > 0 ? round($totalHandledSum / $activeCount, 1) : 0.0;
+
+        $overallAvgLeadingMinutes = $activeCount > 0
+            ? round($activeOperators->avg('avg_leading_minutes'), 1)
+            : 0.0;
+
+        $top10 = $activeOperators->take(10);
+
+        return (object) [
+            'active_count' => $activeCount,
+            'total_master_petugas' => $totalMasterPetugas,
+            'top_operator' => $topOperator,
+            'top_share_pct' => $topSharePct,
+            'avg_shipments_per_operator' => $avgShipmentsPerOperator,
+            'overall_avg_leading_minutes' => $overallAvgLeadingMinutes,
+            'overall_avg_leading_label' => $activeCount > 0 ? $this->formatDurationMinutes($overallAvgLeadingMinutes) : '-',
+            'chart_labels' => $top10->map(fn ($item) => $item->petugas->nama)->values()->all(),
+            'chart_export' => $top10->map(fn ($item) => $item->export_count)->values()->all(),
+            'chart_lokal' => $top10->map(fn ($item) => $item->lokal_count)->values()->all(),
+            'chart_leading_minutes' => $top10->map(fn ($item) => $item->avg_leading_minutes)->values()->all(),
+            'chart_leading_labels' => $top10->map(fn ($item) => $item->avg_leading_label)->values()->all(),
+        ];
+    }
+
+    protected function formatDurationMinutes(float $minutes): string
+    {
+        $rounded = (int) round($minutes);
+        if ($rounded < 60) {
+            return "{$rounded} mnt";
+        }
+        $hours = intdiv($rounded, 60);
+        $remMinutes = $rounded % 60;
+
+        return $remMinutes > 0 ? "{$hours}j {$remMinutes}m" : "{$hours} jam";
     }
 
     /**

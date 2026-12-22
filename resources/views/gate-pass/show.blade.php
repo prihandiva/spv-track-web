@@ -224,7 +224,7 @@
                     <div class="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="text-[11px] text-gray-500">
                             @if($user?->canSignRequestedIssued())
-                                Supervisor: <strong class="text-gray-800">{{ $user->nama_warehouse }}</strong>
+                                Supervisor: <strong class="text-gray-800">{{ $user->name }}</strong>
                                 ({{ $user->posisi ?: 'Posisi belum diisi' }} &bull; NIK: {{ $user->nomor_karyawan ?: '-' }})
                             @else
                                 Status: <strong class="text-gray-800">Draft GP</strong> — periksa/edit data sebelum ditandatangani Supervisor.
@@ -250,7 +250,7 @@
                 @elseif($gatePass && $gatePass->status === \App\Models\GatePass::STATUS_SUPERVISOR_SIGNED && $canSign && ! $isApproved)
                     <div class="pt-4 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div class="text-[11px] text-gray-500">
-                            Manager: <strong class="text-gray-800">{{ $user->nama_warehouse }}</strong>
+                            Manager: <strong class="text-gray-800">{{ $user->name }}</strong>
                             ({{ $user->posisi ?: 'Posisi belum diisi' }} &bull; NIK: {{ $user->nomor_karyawan ?: '-' }})
                         </div>
                         <button type="submit"
@@ -295,7 +295,7 @@
                 <form action="{{ route('gate-pass.sign-stage', [$gatePass->id, \App\Models\SignatureStamp::ROLE_SECURITY_CHECKED]) }}" method="POST" class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
                     @csrf
                     <div class="text-[11px] text-gray-500">
-                        Security: <strong class="text-gray-800">{{ $user->nama_warehouse }}</strong>
+                        Security: <strong class="text-gray-800">{{ $user->name }}</strong>
                         ({{ $user->posisi ?: 'Security' }} &bull; NIK: {{ $user->nomor_karyawan ?: '-' }})
                     </div>
                     <button type="submit"

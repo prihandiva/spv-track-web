@@ -16,7 +16,7 @@ class DashboardTest extends TestCase
     public function test_dashboard_renders_successfully_with_kpi_and_charts(): void
     {
         $user = User::factory()->create([
-            'nama_warehouse' => 'Warehouse Alpha',
+            'name' => 'Warehouse Alpha',
             'role' => 'admin',
         ]);
 
@@ -82,7 +82,7 @@ class DashboardTest extends TestCase
     public function test_shipment_lead_time_calculation_and_display(): void
     {
         $user = User::factory()->create([
-            'nama_warehouse' => 'Supervisor Staging',
+            'name' => 'Supervisor Staging',
             'role' => 'admin',
         ]);
 
@@ -115,5 +115,55 @@ class DashboardTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('1 jam 45 menit');
         $response->assertSee('Avg: 1 jam 45 menit');
+    }
+
+    public function test_kpi_breakdown_page_renders_all_kpis_and_filters(): void
+    {
+        $supervisor = User::factory()->create(['role' => 'supervisor']);
+        $karyawan = Karyawan::factory()->create(['nama' => 'Operator KPI', 'status' => 'aktif']);
+
+        Shipment::create([
+            'user_id' => $supervisor->id,
+            'karyawan_id' => $karyawan->id,
+            'packing_list_no' => 'PL-KPI-SUB',
+            'jenis_produk' => 'fiber',
+            'jenis_pengiriman' => 'export',
+            'nomor_container_atau_plat' => 'CONT-KPI-1',
+            'cuaca' => 'kering',
+            'waktu' => 'siang',
+            'tanggal_staging' => Carbon::today(),
+            'warehouse_lokasi' => 'atas',
+            'status' => 'submitted',
+            'submitted_at' => Carbon::now(),
+        ]);
+
+        Shipment::create([
+            'user_id' => $supervisor->id,
+            'karyawan_id' => $karyawan->id,
+            'packing_list_no' => 'PL-KPI-DRF',
+            'jenis_produk' => 'sodium',
+            'jenis_pengiriman' => 'lokal',
+            'nomor_container_atau_plat' => 'B 9000 KPI',
+            'cuaca' => 'kering',
+            'waktu' => 'pagi',
+            'tanggal_staging' => Carbon::today(),
+            'warehouse_lokasi' => 'tengah',
+            'status' => 'draft',
+        ]);
+
+        $res = $this->actingAs($supervisor)->get(route('dashboard.kpi'));
+        $res->assertStatus(200);
+        $res->assertSee('Rincian Indikator &amp; Capaian KPI', false);
+        $res->assertSee('KPI-01');
+        $res->assertSee('KPI-02');
+        $res->assertSee('KPI-03');
+        $res->assertSee('KPI-04');
+        $res->assertSee('PL-KPI-SUB');
+        $res->assertSee('PL-KPI-DRF');
+
+        $draftOnly = $this->actingAs($supervisor)->get(route('dashboard.kpi', ['filter' => 'draft']));
+        $draftOnly->assertStatus(200);
+        $draftOnly->assertSee('PL-KPI-DRF');
+        $draftOnly->assertDontSee('PL-KPI-SUB');
     }
 }

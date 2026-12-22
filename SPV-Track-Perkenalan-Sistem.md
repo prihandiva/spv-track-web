@@ -162,7 +162,7 @@ erDiagram
 
     USERS {
         bigint id PK
-        string nama_warehouse
+        string name
         string email
         string password
         enum role "operator, admin, superadmin"

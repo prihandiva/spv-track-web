@@ -15,7 +15,7 @@ class StagingBoardTest extends TestCase
     public function test_staging_board_renders_and_returns_live_json_data(): void
     {
         $user = User::create([
-            'nama_warehouse' => 'Admin TV',
+            'name' => 'Admin TV',
             'username' => 'admintv',
             'email' => 'admintv@spvtrack.test',
             'password' => bcrypt('password'),

@@ -64,6 +64,7 @@ Route::middleware('auth')->group(function () {
 
     // 1. Akses Umum Semua Role (superadmin, admin, manager, supervisor, operator, security)
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/kpi', [DashboardController::class, 'kpi'])->name('dashboard.kpi');
 
     Route::get('/tanda-tangan-saya', [UserSignatureController::class, 'index'])->name('signatures.index');
     Route::post('/tanda-tangan-saya/drawn', [UserSignatureController::class, 'storeDrawn'])->name('signatures.store-drawn');

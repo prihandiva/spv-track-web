@@ -165,6 +165,11 @@ class LaporanTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Rekap Kinerja & Aktivitas Petugas Staging', false);
+        $response->assertSee('Top 1 Operator Staging');
+        $response->assertSee('Rata-rata Leading Time');
+        $response->assertSee('operatorTopChart', false);
+        $response->assertSee('operatorLeadingTimeChart', false);
+        $response->assertSee('PL-PETUGAS-01');
         $response->assertSee('BUDI SANTOSO');
         $response->assertSee('SPV001');
     }

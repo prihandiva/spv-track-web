@@ -24,7 +24,7 @@
                     <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
                         Selamat Datang, 
                         <span class="text-white underline decoration-emerald-400 decoration-2 underline-offset-4">
-                            {{ $currentUser->nama_warehouse ?? 'Admin Warehouse' }}
+                            {{ $currentUser->name ?? 'Admin Warehouse' }}
                         </span>!
                     </h1>
 
@@ -88,15 +88,15 @@
                         <span class="text-3xl font-extrabold text-white">{{ $todaySubmitted }}</span>
                         <span class="text-xs text-blue-100/75 font-medium">/ {{ $todayShipments }} Selesai Valid</span>
                     </div>
-                    <div class="mt-2.5">
+                    <a href="{{ route('dashboard.kpi') }}" class="block mt-2.5 group" title="Klik untuk melihat rincian daftar KPI">
                         <div class="flex items-center justify-between text-[10px] text-blue-100/80 mb-1">
-                            <span>Tingkat Sukses Total</span>
-                            <span class="font-bold text-emerald-300">{{ $successRate }}%</span>
+                            <span class="group-hover:text-white transition-colors">Tingkat Sukses Total</span>
+                            <span class="font-bold text-emerald-300 underline decoration-emerald-300/50">{{ $successRate }}% &rarr;</span>
                         </div>
                         <div class="w-full bg-white/20 h-2 rounded-full overflow-hidden">
                             <div class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: {{ min(100, $successRate) }}%;"></div>
                         </div>
-                    </div>
+                    </a>
                     <p class="text-[10px] text-blue-100/60 mt-2 text-right">
                         {{ \Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('l, d M Y') }}
                     </p>
@@ -162,14 +162,16 @@
             </div>
 
             <!-- Card 4: Capaian KPI (%) -->
-            <div class="bg-white rounded-2xl p-4 lg:p-5 transition-all duration-300 hover:-translate-y-0.5"
-                 style="border: 1px solid #e8edf3; box-shadow: 0 2px 10px rgba(40,84,145,0.04);">
+            <a href="{{ route('dashboard.kpi') }}"
+               class="block bg-white rounded-2xl p-4 lg:p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-spv-blue/40 cursor-pointer group"
+               style="border: 1px solid #e8edf3; box-shadow: 0 2px 10px rgba(40,84,145,0.04);"
+               title="Klik untuk melihat daftar rincian KPI &amp; breakdown shipment">
                 <div class="flex items-start justify-between mb-3">
                     <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:#eff4fc;">
                         <i class="ph-fill ph-chart-line-up text-xl" style="color:#285491;"></i>
                     </div>
-                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full" style="background:#eff4fc; color:#285491;">
-                        Target 100%
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full group-hover:bg-spv-blue group-hover:text-white transition-colors" style="background:#eff4fc; color:#285491;">
+                        Daftar KPI &rarr;
                     </span>
                 </div>
                 <p class="text-[11px] font-medium text-gray-400 mb-0.5">Capaian KPI Sukses</p>
@@ -179,7 +181,7 @@
                     </p>
                     <span class="text-[10px] text-gray-400">rasio submitted</span>
                 </div>
-            </div>
+            </a>
 
             <!-- Card 5: Rata-rata Lead Time Staging -->
             <div class="bg-white rounded-2xl p-4 lg:p-5 transition-all duration-300 hover:-translate-y-0.5"
@@ -493,14 +495,14 @@
                     </p>
                     <p class="text-sm sm:text-base font-extrabold text-teal-800 mt-0.5" x-text="currentSummary.lead_time"></p>
                 </div>
-                <div class="px-2 border-t pt-2.5 sm:border-t-0 sm:pt-0 border-l border-gray-200/60 col-span-2 sm:col-span-1">
-                    <p class="text-[10px] font-semibold text-spv-blue uppercase tracking-wider">Capaian KPI</p>
+                <a href="{{ route('dashboard.kpi') }}" class="block px-2 border-t pt-2.5 sm:border-t-0 sm:pt-0 border-l border-gray-200/60 col-span-2 sm:col-span-1 hover:bg-blue-50/50 rounded-lg transition-colors" title="Klik untuk melihat daftar rincian KPI">
+                    <p class="text-[10px] font-semibold text-spv-blue uppercase tracking-wider">Capaian KPI &rarr;</p>
                     <div class="flex items-center gap-1.5 mt-0.5">
                         <span class="text-sm sm:text-base font-extrabold text-spv-blue" x-text="currentSummary.rate + '%'"></span>
                         <span class="text-[10px] px-1.5 py-0.2 rounded font-bold bg-emerald-100 text-emerald-800"
                               x-show="currentSummary.rate >= 80">Optimal</span>
                     </div>
-                </div>
+                </a>
             </div>
 
             <!-- Canvas Container -->
@@ -535,7 +537,25 @@
         <!-- 5. GRID BERBAGAI CHART PENDUKUNG (2x2: STATUS, EXPORT VS LOKAL, KOMODITAS, SHIFT) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             
-            <!-- Chart 2: Komposisi Status Pengiriman (Doughnut Chart) -->
+            <!-- Chart 2: Komposisi Status Operasional (Doughnut Chart - 6 Status Resmi) -->
+            @php
+                $opCounts = $statusDistribution['operational'] ?? [
+                    'draft' => $totalDraft,
+                    'submitted' => $totalSubmitted,
+                    'draft_gp' => 0,
+                    'supervisor' => 0,
+                    'authorized' => 0,
+                    'ready' => 0,
+                ];
+                $opStatusLegend = [
+                    ['key' => 'draft', 'label' => 'Draft', 'dot' => 'bg-amber-500'],
+                    ['key' => 'submitted', 'label' => 'Submitted', 'dot' => 'bg-teal-600'],
+                    ['key' => 'draft_gp', 'label' => 'Draft GP', 'dot' => 'bg-slate-500'],
+                    ['key' => 'supervisor', 'label' => 'TTD Supervisor', 'dot' => 'bg-blue-600'],
+                    ['key' => 'authorized', 'label' => 'TTD Manager', 'dot' => 'bg-purple-600'],
+                    ['key' => 'ready', 'label' => 'Siap Kirim', 'dot' => 'bg-emerald-600'],
+                ];
+            @endphp
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_12px_rgba(40,84,145,0.04)] flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-3">
@@ -543,14 +563,14 @@
                             <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
                                 <i class="ph-fill ph-chart-pie text-base"></i>
                             </div>
-                            <h3 class="text-sm font-bold text-gray-800">Distribusi Status</h3>
+                            <h3 class="text-sm font-bold text-gray-800">Distribusi Status Operasional</h3>
                         </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-                            {{ $successRate }}% Sukses
-                        </span>
+                        <a href="{{ route('dashboard.kpi') }}" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors">
+                            {{ $successRate }}% Submitted &rarr;
+                        </a>
                     </div>
-                    <p class="text-[11px] text-gray-400 mb-4">Perbandingan shipment selesai vs dalam pengerjaan</p>
-                    
+                    <p class="text-[11px] text-gray-400 mb-4">Sebaran tahap staging hingga otorisasi Gate Pass</p>
+
                     <div class="relative w-full h-48 flex items-center justify-center">
                         <canvas id="statusDonutChart"></canvas>
                         <!-- Center Donut Text -->
@@ -561,37 +581,35 @@
                     </div>
                 </div>
 
-                <div class="pt-4 border-t border-gray-100 space-y-2 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="flex items-center gap-2 text-gray-600">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Submitted (Selesai)
-                        </span>
-                        <span class="font-bold text-gray-800">{{ $totalSubmitted }} ({{ $totalShipments > 0 ? round(($totalSubmitted/$totalShipments)*100) : 0 }}%)</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="flex items-center gap-2 text-gray-600">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Draft (Berjalan)
-                        </span>
-                        <span class="font-bold text-gray-800">{{ $totalDraft }} ({{ $totalShipments > 0 ? round(($totalDraft/$totalShipments)*100) : 0 }}%)</span>
-                    </div>
+                <div class="pt-4 border-t border-gray-100 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                    @foreach($opStatusLegend as $item)
+                        @php $cnt = $opCounts[$item['key']] ?? 0; @endphp
+                        <div class="flex items-center justify-between">
+                            <span class="flex items-center gap-1.5 text-gray-600 truncate">
+                                <span class="w-2.5 h-2.5 rounded-full {{ $item['dot'] }} shrink-0"></span>
+                                <span class="truncate">{{ $item['label'] }}</span>
+                            </span>
+                            <span class="font-bold text-gray-800 shrink-0">{{ $cnt }}</span>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
-            <!-- Chart 3: Diagram Batang Pengiriman Export vs Lokal (Terpisah) -->
+            <!-- Chart 3: Pie Chart Pengiriman Export vs Lokal -->
             <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_12px_rgba(40,84,145,0.04)] flex flex-col justify-between">
                 <div>
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
-                            <div class="w-7 h-7 rounded-lg bg-purple-50 text-purple-700 flex items-center justify-center font-bold">
+                            <div class="w-7 h-7 rounded-lg bg-blue-50 text-spv-blue flex items-center justify-center font-bold">
                                 <i class="ph-fill ph-globe-hemisphere-east text-base"></i>
                             </div>
                             <h3 class="text-sm font-bold text-gray-800">Pengiriman Export vs Lokal</h3>
                         </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-spv-blue">
                             Jenis Pengiriman
                         </span>
                     </div>
-                    <p class="text-[11px] text-gray-400 mb-4">Perbandingan volume kontainer Export dan truk Lokal</p>
+                    <p class="text-[11px] text-gray-400 mb-4">Proporsi volume kontainer Export dan truk Lokal</p>
 
                     <div class="relative w-full h-48">
                         <canvas id="typeBarChart"></canvas>
@@ -599,13 +617,17 @@
                 </div>
 
                 <div class="pt-4 border-t border-gray-100 grid grid-cols-2 gap-2 text-xs">
-                    <div class="p-2 rounded-xl bg-purple-50/70 border border-purple-100">
-                        <p class="text-[10px] font-bold text-purple-700">Export Kontainer</p>
-                        <p class="text-base font-extrabold text-purple-900">{{ $typeDistribution['export'] }}</p>
+                    <div class="p-2 rounded-xl bg-blue-950/5 border border-blue-200">
+                        <p class="text-[10px] font-bold text-blue-900 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#1e3a8a]"></span> Export Kontainer
+                        </p>
+                        <p class="text-base font-extrabold text-blue-950 mt-0.5">{{ $typeDistribution['export'] }}</p>
                     </div>
-                    <div class="p-2 rounded-xl bg-blue-50/70 border border-blue-100">
-                        <p class="text-[10px] font-bold text-spv-blue">Lokal Truk</p>
-                        <p class="text-base font-extrabold text-blue-900">{{ $typeDistribution['lokal'] }}</p>
+                    <div class="p-2 rounded-xl bg-orange-50 border border-orange-200">
+                        <p class="text-[10px] font-bold text-orange-700 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-[#f97316]"></span> Lokal Truk
+                        </p>
+                        <p class="text-base font-extrabold text-orange-900 mt-0.5">{{ $typeDistribution['lokal'] }}</p>
                     </div>
                 </div>
             </div>
@@ -672,26 +694,102 @@
                     </div>
                 </div>
 
-                <div class="pt-4 border-t border-gray-100 grid grid-cols-4 gap-1.5 text-center text-xs">
-                    <div class="p-1.5 rounded-lg bg-gray-50" title="06.30 - 11.59">
-                        <p class="text-[10px] text-gray-400 font-medium">Pagi</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['pagi'] ?? 0 }}</p>
+                <div class="pt-4 border-t border-gray-100 grid grid-cols-3 gap-2 text-center text-xs">
+                    <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-100">
+                        <p class="text-[10px] text-emerald-700 font-bold">Gudang Atas</p>
+                        <p class="font-extrabold text-emerald-900">{{ $operationalDistribution['lokasi']['atas'] ?? 0 }}</p>
                     </div>
-                    <div class="p-1.5 rounded-lg bg-gray-50" title="12.00 - 17.00">
-                        <p class="text-[10px] text-gray-400 font-medium">Siang</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['siang'] ?? 0 }}</p>
+                    <div class="p-2 rounded-xl bg-sky-50 border border-sky-100">
+                        <p class="text-[10px] text-sky-700 font-bold">Gudang Tengah</p>
+                        <p class="font-extrabold text-sky-900">{{ $operationalDistribution['lokasi']['tengah'] ?? 0 }}</p>
                     </div>
-                    <div class="p-1.5 rounded-lg bg-gray-50" title="17.01 - 20.00">
-                        <p class="text-[10px] text-gray-400 font-medium">Sore</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['sore'] ?? 0 }}</p>
-                    </div>
-                    <div class="p-1.5 rounded-lg bg-gray-50" title="20.01 - 06.29">
-                        <p class="text-[10px] text-gray-400 font-medium">Malam</p>
-                        <p class="font-extrabold text-gray-700">{{ $operationalDistribution['waktu']['malam'] ?? 0 }}</p>
+                    <div class="p-2 rounded-xl bg-indigo-50 border border-indigo-100">
+                        <p class="text-[10px] text-indigo-700 font-bold">Gudang Bawah</p>
+                        <p class="font-extrabold text-indigo-900">{{ $operationalDistribution['lokasi']['bawah'] ?? 0 }}</p>
                     </div>
                 </div>
             </div>
 
+        </div>
+
+        <!-- 5B. PERFORMA OPERATOR & AVG LEAD TIME (STYLE LAPORAN) -->
+        <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-amber-500">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Top 1 Operator Staging</p>
+                    <p class="text-base font-black text-gray-900 mt-1 truncate" title="{{ $operatorDashboardSummary->top_operator?->nama ?? '-' }}">
+                        {{ $operatorDashboardSummary->top_operator?->nama ?? '-' }}
+                    </p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">
+                        @if($operatorDashboardSummary->top_operator)
+                            <strong>{{ $operatorDashboardSummary->top_operator->total_handled }}</strong> kontainer ({{ $operatorDashboardSummary->top_share_pct }}% dari total)
+                        @else
+                            Belum ada data staging
+                        @endif
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-spv-blue">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Rata-rata Lead Time</p>
+                    <p class="text-2xl font-black text-spv-blue mt-1">{{ $leadTimeStats['avg_formatted'] ?? '-' }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">
+                        Tercepat: <strong>{{ $leadTimeStats['fastest_formatted'] ?? '-' }}</strong> &bull; Hari ini: <strong>{{ $leadTimeStats['today_avg_formatted'] ?? '-' }}</strong>
+                    </p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-emerald-500">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Rata-rata Staging / Operator</p>
+                    <p class="text-2xl font-black text-gray-900 mt-1">{{ $operatorDashboardSummary->avg_shipments_per_operator }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Kontainer per operator aktif</p>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 border-l-4 border-l-indigo-500">
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Operator Aktif</p>
+                    <p class="text-2xl font-black text-gray-900 mt-1">{{ $operatorDashboardSummary->active_count }}</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">dari {{ $operatorDashboardSummary->total_master_petugas }} petugas aktif di master</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-900">Top 10 Operator — Total Staging</h3>
+                            <p class="text-[11px] text-gray-400">Perbandingan jumlah kontainer Export &amp; Lokal per operator</p>
+                        </div>
+                        <a href="{{ route('laporan.index', ['tab' => 'petugas']) }}" class="text-[11px] font-bold text-spv-blue hover:underline">
+                            Detail Laporan &rarr;
+                        </a>
+                    </div>
+                    @if(empty($operatorDashboardSummary->chart_labels))
+                        <div class="h-64 flex items-center justify-center text-xs text-gray-400">
+                            Belum ada data staging operator.
+                        </div>
+                    @else
+                        <div class="h-64 relative">
+                            <canvas id="dashboardOperatorTopChart"></canvas>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-[0_1px_6px_rgba(40,84,145,0.05)] border border-gray-100 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-gray-900">Rata-rata Lead Time per Operator</h3>
+                            <p class="text-[11px] text-gray-400">Durasi rata-rata penyelesaian staging (menit) untuk Top 10 operator</p>
+                        </div>
+                    </div>
+                    @if(empty($operatorDashboardSummary->chart_labels))
+                        <div class="h-64 flex items-center justify-center text-xs text-gray-400">
+                            Belum ada data lead time operator.
+                        </div>
+                    @else
+                        <div class="h-64 relative">
+                            <canvas id="dashboardOperatorLeadChart"></canvas>
+                        </div>
+                    @endif
+                </div>
+            </div>
         </div>
 
         <!-- 6. BOTTOM ROW: PETUGAS TERBAIK (LEADERBOARD) & TABEL SHIPMENT TERBARU -->
@@ -792,8 +890,8 @@
                                         <p class="text-[10px] text-gray-400 leading-tight mt-0.5 flex items-center gap-1 flex-wrap">
                                             <span>{{ $s->created_at->format('d M, H:i') }} WIB</span>
                                             <span>&bull;</span>
-                                            <span class="truncate max-w-[120px] {{ $isMyShipment ? 'text-spv-blue font-bold' : 'text-gray-500' }}" title="Akun: {{ $s->user?->nama_warehouse ?? '-' }}">
-                                                Akun: {{ $s->user?->nama_warehouse ?? '-' }}
+                                            <span class="truncate max-w-[120px] {{ $isMyShipment ? 'text-spv-blue font-bold' : 'text-gray-500' }}" title="Akun: {{ $s->user?->name ?? '-' }}">
+                                                Akun: {{ $s->user?->name ?? '-' }}
                                             </span>
                                         </p>
                                     </td>
@@ -984,8 +1082,8 @@
     <script>
         function dashboardAnalytics() {
             return {
-                activePeriod: 'harian',
-                chartType: 'bar',
+                activePeriod: 'bulanan',
+                chartType: 'line',
                 kpiData: @json($kpiData),
                 statusDistribution: @json($statusDistribution),
                 typeDistribution: @json($typeDistribution),
@@ -1033,7 +1131,78 @@
                         this.renderTypeChart();
                         this.renderCommodityChart();
                         this.renderShiftChart();
+                        this.renderOperatorCharts();
                     });
+                },
+
+                renderOperatorCharts() {
+                    if (typeof Chart === 'undefined') return;
+                    const labels = @json($operatorDashboardSummary->chart_labels);
+                    if (!labels || labels.length === 0) return;
+
+                    const exportData = @json($operatorDashboardSummary->chart_export);
+                    const lokalData = @json($operatorDashboardSummary->chart_lokal);
+                    const leadMinutes = @json($operatorDashboardSummary->chart_leading_minutes);
+                    const leadLabels = @json($operatorDashboardSummary->chart_leading_labels);
+
+                    const topCanvas = document.getElementById('dashboardOperatorTopChart');
+                    if (topCanvas) {
+                        new Chart(topCanvas.getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [
+                                    { label: 'Export', data: exportData, backgroundColor: '#1e3a8a', borderRadius: 4 },
+                                    { label: 'Lokal', data: lokalData, backgroundColor: '#f97316', borderRadius: 4 }
+                                ]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    x: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } },
+                                    y: { stacked: true, ticks: { font: { size: 10, weight: 'bold' } } }
+                                },
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+                                }
+                            }
+                        });
+                    }
+
+                    const leadCanvas = document.getElementById('dashboardOperatorLeadChart');
+                    if (leadCanvas) {
+                        new Chart(leadCanvas.getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: labels,
+                                datasets: [
+                                    { label: 'Avg Lead Time (Menit)', data: leadMinutes, backgroundColor: '#059e3d', borderRadius: 4 }
+                                ]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    x: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                                    y: { ticks: { font: { size: 10, weight: 'bold' } } }
+                                },
+                                plugins: {
+                                    legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                                    tooltip: {
+                                        callbacks: {
+                                            label: function (ctx) {
+                                                const fmt = leadLabels[ctx.dataIndex] || (ctx.raw + ' mnt');
+                                                return 'Avg Lead Time: ' + fmt + ' (' + ctx.raw + ' mnt)';
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        });
+                    }
                 },
 
                 renderMainChart() {
@@ -1165,22 +1334,32 @@
                     const canvas = document.getElementById('statusDonutChart');
                     if (!canvas || typeof Chart === 'undefined') return;
 
+                    const op = this.statusDistribution.operational || {
+                        draft: this.statusDistribution.draft || 0,
+                        submitted: this.statusDistribution.submitted || 0,
+                        draft_gp: 0,
+                        supervisor: 0,
+                        authorized: 0,
+                        ready: 0
+                    };
+
                     const ctx = canvas.getContext('2d');
                     this.donutChart = new Chart(ctx, {
                         type: 'doughnut',
                         data: {
-                            labels: ['Submitted (Selesai)', 'Draft (Berjalan)'],
+                            labels: ['Draft', 'Submitted', 'Draft GP', 'TTD Supervisor', 'TTD Manager', 'Siap Kirim'],
                             datasets: [{
-                                data: [this.statusDistribution.submitted, this.statusDistribution.draft],
-                                backgroundColor: ['#059e3d', '#f59e0b'],
-                                borderWidth: 0,
-                                hoverOffset: 4
+                                data: [op.draft, op.submitted, op.draft_gp, op.supervisor, op.authorized, op.ready],
+                                backgroundColor: ['#f59e0b', '#0d9488', '#64748b', '#2563eb', '#7c3aed', '#059e3d'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff',
+                                hoverOffset: 6
                             }]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            cutout: '74%',
+                            cutout: '72%',
                             plugins: {
                                 legend: { display: false },
                                 tooltip: {
@@ -1199,35 +1378,30 @@
 
                     const ctx = canvas.getContext('2d');
                     this.typeChart = new Chart(ctx, {
-                        type: 'bar',
+                        type: 'pie',
                         data: {
-                            labels: ['Export', 'Lokal'],
+                            labels: ['Export Kontainer', 'Lokal Truk'],
                             datasets: [{
                                 label: 'Jumlah Pengiriman',
                                 data: [
                                     this.typeDistribution.export,
                                     this.typeDistribution.lokal
                                 ],
-                                backgroundColor: ['#8b5cf6', '#285491'],
-                                borderRadius: 8,
-                                barThickness: 48
+                                backgroundColor: ['#1e3a8a', '#f97316'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff',
+                                hoverOffset: 6
                             }]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
-                                legend: { display: false }
-                            },
-                            scales: {
-                                x: {
-                                    grid: { display: false },
-                                    ticks: { font: { size: 11, weight: 'bold' } }
-                                },
-                                y: {
-                                    beginAtZero: true,
-                                    grid: { color: '#f1f5f9' },
-                                    ticks: { precision: 0, font: { size: 10 } }
+                                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } },
+                                tooltip: {
+                                    backgroundColor: '#1a3c6e',
+                                    padding: 10,
+                                    cornerRadius: 8
                                 }
                             }
                         }
@@ -1251,11 +1425,13 @@
                                     this.typeDistribution.yarn || 0,
                                     this.typeDistribution.sliver || 0
                                 ],
-                                backgroundColor: ['#059e3d', '#0d5950', '#d97706', '#0284c7'],
-                                borderRadius: 6
+                                backgroundColor: ['#059e3d', '#0284c7', '#d97706', '#7c3aed'],
+                                borderRadius: 6,
+                                barThickness: 22
                             }]
                         },
                         options: {
+                            indexAxis: 'y',
                             responsive: true,
                             maintainAspectRatio: false,
                             plugins: {
@@ -1263,13 +1439,13 @@
                             },
                             scales: {
                                 x: {
-                                    grid: { display: false },
-                                    ticks: { font: { size: 10 } }
-                                },
-                                y: {
                                     beginAtZero: true,
                                     grid: { color: '#f1f5f9' },
                                     ticks: { precision: 0, font: { size: 10 } }
+                                },
+                                y: {
+                                    grid: { display: false },
+                                    ticks: { font: { size: 11, weight: 'bold' } }
                                 }
                             }
                         }
@@ -1282,43 +1458,41 @@
 
                     const ctx = canvas.getContext('2d');
                     const waktu = this.operationalDistribution.waktu;
-                    const lokasi = this.operationalDistribution.lokasi;
 
                     this.shiftChart = new Chart(ctx, {
-                        type: 'bar',
+                        type: 'polarArea',
                         data: {
-                            labels: ['Pagi', 'Siang', 'Sore', 'Malam', 'Gudang Atas', 'Gudang Tengah', 'Gudang Bawah'],
+                            labels: ['Pagi', 'Siang', 'Sore', 'Malam'],
                             datasets: [{
-                                label: 'Aktivitas Staging',
+                                label: 'Aktivitas Shift',
                                 data: [
                                     waktu.pagi || 0,
                                     waktu.siang || 0,
                                     waktu.sore || 0,
-                                    waktu.malam || 0,
-                                    lokasi.atas,
-                                    lokasi.tengah,
-                                    lokasi.bawah
+                                    waktu.malam || 0
                                 ],
-                                backgroundColor: '#0d5950',
-                                borderRadius: 6
+                                backgroundColor: [
+                                    'rgba(245, 158, 11, 0.85)',
+                                    'rgba(2, 132, 199, 0.85)',
+                                    'rgba(249, 115, 22, 0.85)',
+                                    'rgba(79, 70, 229, 0.85)'
+                                ],
+                                borderColor: '#ffffff',
+                                borderWidth: 2
                             }]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: {
-                                legend: { display: false }
-                            },
                             scales: {
-                                x: {
-                                    grid: { display: false },
-                                    ticks: { font: { size: 9 } }
-                                },
-                                y: {
+                                r: {
                                     beginAtZero: true,
-                                    grid: { color: '#f1f5f9' },
-                                    ticks: { precision: 0, font: { size: 10 } }
+                                    ticks: { precision: 0, backdropColor: 'transparent', font: { size: 9 } },
+                                    grid: { color: '#e2e8f0' }
                                 }
+                            },
+                            plugins: {
+                                legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } }
                             }
                         }
                     });

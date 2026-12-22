@@ -444,7 +444,7 @@ class Shipment extends Model
     public function logActivity(string $action, string $title, ?string $description = null, ?array $changes = null, ?User $user = null): ShipmentActivity
     {
         $actor = $user ?? auth()->user();
-        $name = $actor ? $actor->nama_warehouse : 'Sistem SPV-Track';
+        $name = $actor ? $actor->name : 'Sistem SPV-Track';
         $role = $actor ? $actor->role : 'system';
 
         return $this->activities()->create([

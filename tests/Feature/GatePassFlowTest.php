@@ -36,7 +36,7 @@ class GatePassFlowTest extends TestCase
         Storage::fake('local');
 
         $this->superadmin = User::create([
-            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'name' => 'DADAN NURHIDAYAT',
             'username' => 'dadan',
             'email' => 'dadan@spvtrack.com',
             'password' => bcrypt('password'),
@@ -47,7 +47,7 @@ class GatePassFlowTest extends TestCase
         ]);
 
         $this->admin = User::create([
-            'nama_warehouse' => 'HENDRI PURNOMO',
+            'name' => 'HENDRI PURNOMO',
             'username' => 'hendri',
             'email' => 'hendri@spvtrack.com',
             'password' => bcrypt('password'),
@@ -119,7 +119,7 @@ class GatePassFlowTest extends TestCase
     {
         $shipment = $this->createSubmittedFiberShipment('draft');
         $manager = User::create([
-            'nama_warehouse' => 'MANAGER DRAFT TEST',
+            'name' => 'MANAGER DRAFT TEST',
             'username' => 'mgr.draft',
             'email' => 'mgr.draft@spvtrack.com',
             'password' => bcrypt('password'),
@@ -172,7 +172,7 @@ class GatePassFlowTest extends TestCase
 
         // Manager signs Gate Pass (needs active approved signature)
         $manager = User::create([
-            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'name' => 'DADAN NURHIDAYAT',
             'username' => 'dadan.mgr',
             'email' => 'dadan.mgr@spvtrack.com',
             'password' => bcrypt('password'),

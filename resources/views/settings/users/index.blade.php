@@ -7,15 +7,15 @@
         importModalOpen: false,
         showCreatePassword: false,
         showEditPassword: false,
-        editUser: { id: '', nama_warehouse: '', username: '', email: '', role: 'operator', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
-        deleteUser: { id: '', nama_warehouse: '', email: '', role: '', deleteUrl: '' },
-        openEdit(id, nama_warehouse, username, email, role, posisi, departemen, nomor_karyawan, updateUrl) {
+        editUser: { id: '', name: '', username: '', email: '', role: 'operator', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
+        deleteUser: { id: '', name: '', email: '', role: '', deleteUrl: '' },
+        openEdit(id, name, username, email, role, posisi, departemen, nomor_karyawan, updateUrl) {
             this.showEditPassword = false;
-            this.editUser = { id, nama_warehouse, username, email, role, posisi, departemen, nomor_karyawan, updateUrl };
+            this.editUser = { id, name, username, email, role, posisi, departemen, nomor_karyawan, updateUrl };
             this.editModalOpen = true;
         },
-        openDelete(id, nama_warehouse, email, role, deleteUrl) {
-            this.deleteUser = { id, nama_warehouse, email, role, deleteUrl };
+        openDelete(id, name, email, role, deleteUrl) {
+            this.deleteUser = { id, name, email, role, deleteUrl };
             this.deleteModalOpen = true;
         }
     }">
@@ -166,7 +166,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse($users as $user)
                             @php
-                                $initials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $user->nama_warehouse) ?: 'US', 0, 2));
+                                $initials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $user->name) ?: 'US', 0, 2));
                                 $roleBadgeColor = match($user->role) {
                                     'superadmin' => 'bg-purple-50 text-purple-700 border-purple-200',
                                     'admin' => 'bg-blue-50 text-spv-blue border-blue-200',
@@ -183,7 +183,7 @@
                                             {{ $initials }}
                                         </div>
                                         <div>
-                                            <p class="font-bold text-gray-900 leading-tight">{{ $user->nama_warehouse }}</p>
+                                            <p class="font-bold text-gray-900 leading-tight">{{ $user->name }}</p>
                                             <p class="text-[10px] text-gray-500 mt-0.5 flex items-center gap-1.5 font-mono leading-tight">
                                                 <span class="text-spv-blue font-semibold">&#64;{{ $user->username ?? 'user' }}</span>
                                                 <span class="text-gray-300">&bull;</span>
@@ -236,14 +236,14 @@
                                     @else
                                         <div class="flex items-center justify-end gap-1">
                                             <button type="button"
-                                                    @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
+                                                    @click="openEdit('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                                     class="p-1 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
                                                     title="Edit Pengguna">
                                                 <i class="ph-bold ph-pencil-simple text-sm"></i>
                                             </button>
 
                                             <button type="button"
-                                                    @click="openDelete('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.destroy', $user) }}')"
+                                                    @click="openDelete('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.destroy', $user) }}')"
                                                     class="p-1 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition-all"
                                                     title="Arsipkan Pengguna (Soft Delete)">
                                                 <i class="ph-bold ph-trash text-sm"></i>
@@ -273,7 +273,7 @@
             <div class="block md:hidden divide-y divide-gray-100">
                 @forelse($users as $user)
                     @php
-                        $initials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $user->nama_warehouse) ?: 'US', 0, 2));
+                        $initials = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $user->name) ?: 'US', 0, 2));
                         $roleBadgeColor = match($user->role) {
                             'superadmin' => 'bg-purple-50 text-purple-700 border-purple-200',
                             'admin' => 'bg-blue-50 text-spv-blue border-blue-200',
@@ -290,7 +290,7 @@
                                     {{ $initials }}
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="font-bold text-gray-900 text-sm leading-tight truncate">{{ $user->nama_warehouse }}</p>
+                                    <p class="font-bold text-gray-900 text-sm leading-tight truncate">{{ $user->name }}</p>
                                     <p class="text-[11px] text-gray-500 font-mono mt-0.5 truncate leading-tight">{{ $user->email }}</p>
                                     @if($user->username)
                                         <p class="text-[10px] text-spv-blue font-semibold font-mono leading-tight mt-0.5">&#64;{{ $user->username }}</p>
@@ -324,14 +324,14 @@
 
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button"
-                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
+                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-spv-blue bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all flex items-center gap-1">
                                     <i class="ph-bold ph-pencil-simple text-xs"></i>
                                     <span>Edit</span>
                                 </button>
 
                                 <button type="button"
-                                        @click="openDelete('{{ $user->id }}', '{{ addslashes($user->nama_warehouse) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.destroy', $user) }}')"
+                                        @click="openDelete('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ route('settings.users.destroy', $user) }}')"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-all flex items-center gap-1">
                                     <i class="ph-bold ph-trash text-xs"></i>
                                     <span>Hapus</span>
@@ -394,7 +394,7 @@
                             <div class="space-y-4 mt-5">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">Nama Warehouse / Nama Akun <span class="text-red-500">*</span></label>
-                                    <input type="text" name="nama_warehouse" required placeholder="Misal: Warehouse A, Admin Staging 1"
+                                    <input type="text" name="name" required placeholder="Misal: Warehouse A, Admin Staging 1"
                                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                                 </div>
 
@@ -512,7 +512,7 @@
                             <div class="space-y-4 mt-5">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">Nama Warehouse / Nama Akun <span class="text-red-500">*</span></label>
-                                    <input type="text" name="nama_warehouse" x-model="editUser.nama_warehouse" required
+                                    <input type="text" name="name" x-model="editUser.name" required
                                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                                 </div>
 
@@ -625,7 +625,7 @@
                             </div>
 
                             <p class="text-xs text-gray-600 leading-relaxed">
-                                Apakah Anda yakin ingin menghapus akun pengguna <strong class="text-gray-900" x-text="deleteUser.nama_warehouse"></strong> (<span x-text="deleteUser.email"></span>)?
+                                Apakah Anda yakin ingin menghapus akun pengguna <strong class="text-gray-900" x-text="deleteUser.name"></strong> (<span x-text="deleteUser.email"></span>)?
                             </p>
                         </div>
 

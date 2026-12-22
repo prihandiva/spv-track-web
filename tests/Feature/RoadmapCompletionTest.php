@@ -32,7 +32,7 @@ class RoadmapCompletionTest extends TestCase
     {
         $manager = User::factory()->create([
             'role' => 'manager',
-            'nama_warehouse' => 'MANAGER PENANDATANGAN',
+            'name' => 'MANAGER PENANDATANGAN',
             'posisi' => 'WAREHOUSE MANAGER',
             'departemen' => 'FINISH GOOD WAREHOUSE',
             'nomor_karyawan' => 'MGR-'.rand(10000, 99999),
@@ -70,7 +70,7 @@ class RoadmapCompletionTest extends TestCase
     {
         $operator = User::factory()->create([
             'role' => 'operator',
-            'nama_warehouse' => 'Operator Fiber Lokal',
+            'name' => 'Operator Fiber Lokal',
         ]);
         $karyawan = Karyawan::create([
             'nomor_induk' => 'KRY-TC01',
@@ -165,7 +165,7 @@ class RoadmapCompletionTest extends TestCase
 
         $admin = User::factory()->create([
             'role' => 'superadmin',
-            'nama_warehouse' => 'AGUNG SUTISNO',
+            'name' => 'AGUNG SUTISNO',
             'posisi' => 'Logistics SPV',
             'departemen' => 'Logistics',
             'nomor_karyawan' => '52009911',
@@ -310,7 +310,7 @@ class RoadmapCompletionTest extends TestCase
     {
         $signer = User::factory()->create([
             'role' => 'admin',
-            'nama_warehouse' => 'DENI PRASETYO',
+            'name' => 'DENI PRASETYO',
             'posisi' => 'Supervisor WH',
             'departemen' => 'Warehouse',
             'nomor_karyawan' => '52007788',
@@ -434,7 +434,7 @@ class RoadmapCompletionTest extends TestCase
 
         $admin = User::factory()->create([
             'role' => 'superadmin',
-            'nama_warehouse' => 'FITRIA RAMADHANI PRIHANDIVA',
+            'name' => 'FITRIA RAMADHANI PRIHANDIVA',
             'posisi' => 'WAREHOUSE MANAGER',
             'departemen' => 'FINISH GOOD WAREHOUSE',
             'nomor_karyawan' => '4400025',
@@ -596,7 +596,7 @@ class RoadmapCompletionTest extends TestCase
 
         $admin = User::factory()->create([
             'role' => 'superadmin',
-            'nama_warehouse' => 'Superadmin Pagi',
+            'name' => 'Superadmin Pagi',
         ]);
         $karyawan = Karyawan::create([
             'nomor_induk' => 'KRY-PAGI01',
@@ -744,7 +744,7 @@ class RoadmapCompletionTest extends TestCase
 
         $admin = User::factory()->create([
             'role' => 'superadmin',
-            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'name' => 'DADAN NURHIDAYAT',
             'posisi' => 'WAREHOUSE MANAGER',
             'departemen' => 'FINISH GOOD WAREHOUSE',
             'nomor_karyawan' => '4400025',

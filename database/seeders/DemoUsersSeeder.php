@@ -15,21 +15,21 @@ class DemoUsersSeeder extends Seeder
     {
         $accounts = [
             [
-                'nama_warehouse' => 'Super Administrator',
+                'name' => 'Super Administrator',
                 'username' => 'superadmin',
                 'email' => 'superadmin@spvtrack.com',
                 'password' => Hash::make('password'),
                 'role' => 'superadmin',
             ],
             [
-                'nama_warehouse' => 'Admin Warehouse',
+                'name' => 'Admin Warehouse',
                 'username' => 'admin',
                 'email' => 'admin@spvtrack.com',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
             ],
             [
-                'nama_warehouse' => 'Operator Lapangan',
+                'name' => 'Operator Lapangan',
                 'username' => 'operator',
                 'email' => 'operator@spvtrack.com',
                 'password' => Hash::make('password'),

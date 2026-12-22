@@ -38,7 +38,7 @@ class SignatureVerificationTest extends TestCase
         Storage::fake('public');
 
         $this->signer = User::create([
-            'nama_warehouse' => 'DADAN NURHIDAYAT',
+            'name' => 'DADAN NURHIDAYAT',
             'username' => 'dadan',
             'email' => 'dadan@spvtrack.test',
             'password' => bcrypt('password'),
@@ -49,7 +49,7 @@ class SignatureVerificationTest extends TestCase
         ]);
 
         $this->admin = User::create([
-            'nama_warehouse' => 'HENDRI PURNOMO',
+            'name' => 'HENDRI PURNOMO',
             'username' => 'hendri',
             'email' => 'hendri@spvtrack.test',
             'password' => bcrypt('password'),
@@ -203,7 +203,7 @@ class SignatureVerificationTest extends TestCase
         $docV1 = StampDocument::where('stamp_id', $stamp->id)->where('version', 1)->firstOrFail();
 
         $superadmin = User::create([
-            'nama_warehouse' => 'SUPERADMIN',
+            'name' => 'SUPERADMIN',
             'username' => 'sysadmin',
             'email' => 'sysadmin@spvtrack.test',
             'password' => bcrypt('password'),
@@ -278,7 +278,7 @@ class SignatureVerificationTest extends TestCase
 
         // Ubah nama, jabatan, dan ganti TTD aktif user
         $this->signer->update([
-            'nama_warehouse' => 'NAMA BARU BERUBAH',
+            'name' => 'NAMA BARU BERUBAH',
             'posisi' => 'Direktur Baru',
         ]);
         $this->seedApprovedSignature($this->signer, 200, 10, 10);
@@ -434,11 +434,11 @@ class SignatureVerificationTest extends TestCase
 
     public function test_superadmin_signature_approval_page_displays_pending_queue_and_full_history(): void
     {
-        $superadmin = User::factory()->create(['role' => 'superadmin', 'nama_warehouse' => 'SUPERADMIN TEST']);
+        $superadmin = User::factory()->create(['role' => 'superadmin', 'name' => 'SUPERADMIN TEST']);
 
-        $pendingUser = User::factory()->create(['role' => 'supervisor', 'nama_warehouse' => 'SPV PENDING']);
-        $approvedUser = User::factory()->create(['role' => 'manager', 'nama_warehouse' => 'MGR APPROVED']);
-        $rejectedUser = User::factory()->create(['role' => 'security', 'nama_warehouse' => 'SEC REJECTED']);
+        $pendingUser = User::factory()->create(['role' => 'supervisor', 'name' => 'SPV PENDING']);
+        $approvedUser = User::factory()->create(['role' => 'manager', 'name' => 'MGR APPROVED']);
+        $rejectedUser = User::factory()->create(['role' => 'security', 'name' => 'SEC REJECTED']);
 
         UserSignature::create([
             'user_id' => $pendingUser->id,

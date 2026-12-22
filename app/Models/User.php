@@ -16,7 +16,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'nama_warehouse',
+        'name',
         'username',
         'email',
         'password',
@@ -194,7 +194,7 @@ class User extends Authenticatable
      */
     public function hasCompleteSignerProfile(): bool
     {
-        return trim((string) $this->nama_warehouse) !== ''
+        return trim((string) $this->name) !== ''
             && trim((string) $this->posisi) !== ''
             && trim((string) $this->departemen) !== ''
             && trim((string) $this->nomor_karyawan) !== '';
