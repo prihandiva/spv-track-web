@@ -73,6 +73,12 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'password' => ['required', 'string', 'min:6'],
             'role' => ['required', 'in:superadmin,admin,supervisor,manager,security,operator'],
+            'logistics_scope' => [
+                Rule::requiredIf(fn () => in_array($request->input('role'), User::SCOPED_ROLES, true)),
+                'nullable',
+                'string',
+                'in:inbound,outbound',
+            ],
             'posisi' => ['nullable', 'string', 'max:150'],
             'departemen' => ['nullable', 'string', 'max:150'],
             'nomor_karyawan' => ['nullable', 'string', 'max:100'],
@@ -86,7 +92,13 @@ class UserController extends Controller
             'password.min' => 'Kata sandi minimal 6 karakter.',
             'role.required' => 'Role hak akses wajib dipilih.',
             'role.in' => 'Pilihan role tidak valid.',
+            'logistics_scope.required' => 'Area logistik (Inbound / Outbound) wajib dipilih untuk role Operator, Admin, dan Manager.',
+            'logistics_scope.in' => 'Pilihan area logistik harus Inbound atau Outbound.',
         ]);
+
+        if (! in_array($validated['role'], User::SCOPED_ROLES, true)) {
+            $validated['logistics_scope'] = null;
+        }
 
         if (empty($validated['username'])) {
             $validated['username'] = strtolower(preg_replace('/[^a-zA-Z0-9_]/', '', explode('@', $validated['email'])[0]));
@@ -111,6 +123,12 @@ class UserController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
             'role' => ['required', 'in:superadmin,admin,supervisor,manager,security,operator'],
+            'logistics_scope' => [
+                Rule::requiredIf(fn () => in_array($request->input('role'), User::SCOPED_ROLES, true)),
+                'nullable',
+                'string',
+                'in:inbound,outbound',
+            ],
             'posisi' => ['nullable', 'string', 'max:150'],
             'departemen' => ['nullable', 'string', 'max:150'],
             'nomor_karyawan' => ['nullable', 'string', 'max:100'],
@@ -123,6 +141,8 @@ class UserController extends Controller
             'password.min' => 'Kata sandi baru minimal 6 karakter.',
             'role.required' => 'Role hak akses wajib dipilih.',
             'role.in' => 'Pilihan role tidak valid.',
+            'logistics_scope.required' => 'Area logistik (Inbound / Outbound) wajib dipilih untuk role Operator, Admin, dan Manager.',
+            'logistics_scope.in' => 'Pilihan area logistik harus Inbound atau Outbound.',
         ]);
 
         // Safety: Do not demote the last superadmin
@@ -139,6 +159,9 @@ class UserController extends Controller
             'username' => !empty($validated['username']) ? $validated['username'] : $user->username,
             'email' => $validated['email'],
             'role' => $validated['role'],
+            'logistics_scope' => in_array($validated['role'], User::SCOPED_ROLES, true)
+                ? ($validated['logistics_scope'] ?? null)
+                : null,
             'posisi' => $validated['posisi'] ?? null,
             'departemen' => $validated['departemen'] ?? null,
             'nomor_karyawan' => $validated['nomor_karyawan'] ?? null,

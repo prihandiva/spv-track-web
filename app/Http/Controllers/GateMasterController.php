@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Helpers\FormatHelper;
+use App\Models\GateDriver;
+use App\Models\GateGoodsType;
+use App\Models\GateParty;
+use App\Models\GateTransporter;
+use App\Models\GateUserCategory;
+use App\Models\GateVehicle;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class GateMasterController extends Controller
+{
+    public const VALID_TYPES = [
+        'categories',
+        'drivers',
+        'vehicles',
+        'transporters',
+        'parties',
+        'goods',
+    ];
+
+    public function index(Request $request): View
+    {
+        $type = (string) $request->query('type', 'categories');
+        if (! in_array($type, self::VALID_TYPES, true)) {
+            $type = 'categories';
+        }
+
+        $search = trim((string) $request->query('search', ''));
+        $upperSearch = mb_strtoupper($search, 'UTF-8');
+
+        $counts = [
+            'categories' => GateUserCategory::count(),
+            'drivers' => GateDriver::count(),
+            'vehicles' => GateVehicle::count(),
+            'transporters' => GateTransporter::count(),
+            'parties' => GateParty::count(),
+            'goods' => GateGoodsType::count(),
+        ];
+
+        $items = match ($type) {
+            'categories' => GateUserCategory::query()
+                ->when($upperSearch !== '', fn ($q) => $q->where('name', 'like', "%{$upperSearch}%"))
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->paginate(25)
+                ->withQueryString(),
+            'drivers' => GateDriver::query()
+                ->when($upperSearch !== '', fn ($q) => $q->where(function ($sub) use ($upperSearch) {
+                    $sub->where('driver_name', 'like', "%{$upperSearch}%")
+                        ->orWhere('driver_ktp', 'like', "%{$upperSearch}%")
+                        ->orWhere('phone', 'like', "%{$upperSearch}%");
+                }))
+                ->orderBy('driver_name')
+                ->paginate(25)
+                ->withQueryString(),
+            'vehicles' => GateVehicle::query()
+                ->when($upperSearch !== '', fn ($q) => $q->where(function ($sub) use ($upperSearch) {
+                    $sub->where('plate_number', 'like', "%{$upperSearch}%")
+                        ->orWhere('default_transporter', 'like', "%{$upperSearch}%")
+                        ->orWhere('default_goods_type', 'like', "%{$upperSearch}%");
+                }))
+                ->orderBy('plate_number')
+                ->paginate(25)
+                ->withQueryString(),
+            'transporters' => GateTransporter::query()
+                ->when($upperSearch !== '', fn ($q) => $q->where('name', 'like', "%{$upperSearch}%"))
+                ->orderBy('name')
+                ->paginate(25)
+                ->withQueryString(),
+            'parties' => GateParty::query()
+                ->when($upperSearch !== '', fn ($q) => $q->where('name', 'like', "%{$upperSearch}%"))
+                ->orderBy('name')
+                ->paginate(25)
+                ->withQueryString(),
+            'goods' => GateGoodsType::query()
+                ->when($upperSearch !== '', fn ($q) => $q->where('name', 'like', "%{$upperSearch}%"))
+                ->orderBy('name')
+                ->paginate(25)
+                ->withQueryString(),
+        };
+
+        return view('settings.gate-masters.index', [
+            'type' => $type,
+            'search' => $search,
+            'items' => $items,
+            'counts' => $counts,
+            'categories' => GateUserCategory::orderBy('sort_order')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(Request $request, string $type): RedirectResponse
+    {
+        $this->ensureValidType($type);
+
+        match ($type) {
+            'categories' => $this->storeCategory($request),
+            'drivers' => $this->storeDriver($request),
+            'vehicles' => $this->storeVehicle($request),
+            'transporters' => $this->storeSimpleName($request, GateTransporter::class, 'gate_transporters'),
+            'parties' => $this->storeSimpleName($request, GateParty::class, 'gate_parties'),
+            'goods' => $this->storeGoods($request),
+        };
+
+        return redirect()
+            ->route('settings.gate-masters.index', ['type' => $type])
+            ->with('success', 'Data master Gate berhasil ditambahkan.');
+    }
+
+    public function update(Request $request, string $type, int $id): RedirectResponse
+    {
+        $this->ensureValidType($type);
+
+        match ($type) {
+            'categories' => $this->updateCategory($request, $id),
+            'drivers' => $this->updateDriver($request, $id),
+            'vehicles' => $this->updateVehicle($request, $id),
+            'transporters' => $this->updateSimpleName($request, GateTransporter::class, 'gate_transporters', $id),
+            'parties' => $this->updateSimpleName($request, GateParty::class, 'gate_parties', $id),
+            'goods' => $this->updateGoods($request, $id),
+        };
+
+        return redirect()
+            ->route('settings.gate-masters.index', ['type' => $type])
+            ->with('success', 'Data master Gate berhasil diperbarui.');
+    }
+
+    public function destroy(string $type, int $id): RedirectResponse
+    {
+        $this->ensureValidType($type);
+
+        $modelClass = match ($type) {
+            'categories' => GateUserCategory::class,
+            'drivers' => GateDriver::class,
+            'vehicles' => GateVehicle::class,
+            'transporters' => GateTransporter::class,
+            'parties' => GateParty::class,
+            'goods' => GateGoodsType::class,
+        };
+
+        $record = $modelClass::findOrFail($id);
+        $record->delete();
+
+        return redirect()
+            ->route('settings.gate-masters.index', ['type' => $type])
+            ->with('success', 'Data master Gate berhasil dihapus.');
+    }
+
+    public function inboundPlaceholder(): View
+    {
+        return view('settings.inbound-masters.index');
+    }
+
+    private function ensureValidType(string $type): void
+    {
+        abort_unless(in_array($type, self::VALID_TYPES, true), 404);
+    }
+
+    private function storeCategory(Request $request): void
+    {
+        $name = FormatHelper::toUpper((string) $request->input('name'));
+        $request->merge(['name' => $name]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50', 'unique:gate_user_categories,name'],
+            'flow_direction' => ['required', 'in:outbound,inbound,other'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        GateUserCategory::create([
+            'name' => $validated['name'],
+            'flow_direction' => $validated['flow_direction'],
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+    }
+
+    private function updateCategory(Request $request, int $id): void
+    {
+        $category = GateUserCategory::findOrFail($id);
+        $name = FormatHelper::toUpper((string) $request->input('name'));
+        $request->merge(['name' => $name]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:50', Rule::unique('gate_user_categories', 'name')->ignore($category->id)],
+            'flow_direction' => ['required', 'in:outbound,inbound,other'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        $category->update([
+            'name' => $validated['name'],
+            'flow_direction' => $validated['flow_direction'],
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => $request->boolean('is_active'),
+        ]);
+    }
+
+    private function storeDriver(Request $request): void
+    {
+        $validated = $request->validate([
+            'driver_name' => ['required', 'string', 'max:150'],
+            'driver_ktp' => ['nullable', 'string', 'max:50'],
+            'driver_id_card' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $key = $this->driverKey($validated['driver_name'], $validated['driver_ktp'] ?? null);
+        abort_if(GateDriver::where('normalized_key', $key)->exists(), 422, 'Driver dengan nama & KTP tersebut sudah ada.');
+
+        GateDriver::create([
+            'driver_name' => $validated['driver_name'],
+            'driver_ktp' => $validated['driver_ktp'] ?? null,
+            'driver_id_card' => $validated['driver_id_card'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'normalized_key' => $key,
+        ]);
+    }
+
+    private function updateDriver(Request $request, int $id): void
+    {
+        $driver = GateDriver::findOrFail($id);
+        $validated = $request->validate([
+            'driver_name' => ['required', 'string', 'max:150'],
+            'driver_ktp' => ['nullable', 'string', 'max:50'],
+            'driver_id_card' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30'],
+        ]);
+
+        $key = $this->driverKey($validated['driver_name'], $validated['driver_ktp'] ?? null);
+        abort_if(
+            GateDriver::where('normalized_key', $key)->where('id', '!=', $driver->id)->exists(),
+            422,
+            'Driver dengan nama & KTP tersebut sudah ada.'
+        );
+
+        $driver->update([
+            'driver_name' => $validated['driver_name'],
+            'driver_ktp' => $validated['driver_ktp'] ?? null,
+            'driver_id_card' => $validated['driver_id_card'] ?? null,
+            'phone' => $validated['phone'] ?? null,
+            'normalized_key' => $key,
+        ]);
+    }
+
+    private function storeVehicle(Request $request): void
+    {
+        $plate = FormatHelper::formatPlatNomor((string) $request->input('plate_number'));
+        $request->merge([
+            'plate_number' => $plate,
+            'default_transporter' => $request->filled('default_transporter') ? FormatHelper::toUpper((string) $request->input('default_transporter')) : null,
+            'default_goods_type' => $request->filled('default_goods_type') ? FormatHelper::toUpper((string) $request->input('default_goods_type')) : null,
+        ]);
+
+        $validated = $request->validate([
+            'plate_number' => ['required', 'string', 'max:30', 'unique:gate_vehicles,plate_number'],
+            'default_transporter' => ['nullable', 'string', 'max:150'],
+            'default_goods_type' => ['nullable', 'string', 'max:150'],
+        ]);
+
+        GateVehicle::create($validated);
+    }
+
+    private function updateVehicle(Request $request, int $id): void
+    {
+        $vehicle = GateVehicle::findOrFail($id);
+        $plate = FormatHelper::formatPlatNomor((string) $request->input('plate_number'));
+        $request->merge([
+            'plate_number' => $plate,
+            'default_transporter' => $request->filled('default_transporter') ? FormatHelper::toUpper((string) $request->input('default_transporter')) : null,
+            'default_goods_type' => $request->filled('default_goods_type') ? FormatHelper::toUpper((string) $request->input('default_goods_type')) : null,
+        ]);
+
+        $validated = $request->validate([
+            'plate_number' => ['required', 'string', 'max:30', Rule::unique('gate_vehicles', 'plate_number')->ignore($vehicle->id)],
+            'default_transporter' => ['nullable', 'string', 'max:150'],
+            'default_goods_type' => ['nullable', 'string', 'max:150'],
+        ]);
+
+        $vehicle->update($validated);
+    }
+
+    /**
+     * @param  class-string<GateTransporter|GateParty>  $modelClass
+     */
+    private function storeSimpleName(Request $request, string $modelClass, string $table): void
+    {
+        $name = FormatHelper::toUpper((string) preg_replace('/\s+/', ' ', (string) $request->input('name')));
+        $request->merge(['name' => $name]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150', "unique:{$table},name"],
+        ]);
+
+        $modelClass::create($validated);
+    }
+
+    /**
+     * @param  class-string<GateTransporter|GateParty>  $modelClass
+     */
+    private function updateSimpleName(Request $request, string $modelClass, string $table, int $id): void
+    {
+        $record = $modelClass::findOrFail($id);
+        $name = FormatHelper::toUpper((string) preg_replace('/\s+/', ' ', (string) $request->input('name')));
+        $request->merge(['name' => $name]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150', Rule::unique($table, 'name')->ignore($record->id)],
+        ]);
+
+        $record->update($validated);
+    }
+
+    private function storeGoods(Request $request): void
+    {
+        $name = FormatHelper::toUpper((string) preg_replace('/\s+/', ' ', (string) $request->input('name')));
+        $request->merge(['name' => $name]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150', 'unique:gate_goods_types,name'],
+            'default_user_category' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        GateGoodsType::create($validated);
+    }
+
+    private function updateGoods(Request $request, int $id): void
+    {
+        $goods = GateGoodsType::findOrFail($id);
+        $name = FormatHelper::toUpper((string) preg_replace('/\s+/', ' ', (string) $request->input('name')));
+        $request->merge(['name' => $name]);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150', Rule::unique('gate_goods_types', 'name')->ignore($goods->id)],
+            'default_user_category' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $goods->update($validated);
+    }
+
+    private function driverKey(string $name, ?string $ktp): string
+    {
+        $cleanName = FormatHelper::toUpper((string) preg_replace('/\s+/', ' ', $name));
+        $cleanKtp = FormatHelper::toUpper((string) preg_replace('/\s+/', '', (string) $ktp));
+
+        return $cleanName . '|' . $cleanKtp;
+    }
+}

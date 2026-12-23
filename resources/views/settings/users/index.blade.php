@@ -7,11 +7,14 @@
         importModalOpen: false,
         showCreatePassword: false,
         showEditPassword: false,
-        editUser: { id: '', name: '', username: '', email: '', role: 'operator', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
+        createRole: 'operator',
+        createScope: 'outbound',
+        scopedRoles: ['operator', 'admin', 'manager'],
+        editUser: { id: '', name: '', username: '', email: '', role: 'operator', logistics_scope: 'outbound', posisi: '', departemen: '', nomor_karyawan: '', updateUrl: '' },
         deleteUser: { id: '', name: '', email: '', role: '', deleteUrl: '' },
-        openEdit(id, name, username, email, role, posisi, departemen, nomor_karyawan, updateUrl) {
+        openEdit(id, name, username, email, role, logistics_scope, posisi, departemen, nomor_karyawan, updateUrl) {
             this.showEditPassword = false;
-            this.editUser = { id, name, username, email, role, posisi, departemen, nomor_karyawan, updateUrl };
+            this.editUser = { id, name, username, email, role, logistics_scope: logistics_scope || '', posisi, departemen, nomor_karyawan, updateUrl };
             this.editModalOpen = true;
         },
         openDelete(id, name, email, role, deleteUrl) {
@@ -210,6 +213,11 @@
                                         @endif
                                         {{ $user->role_display_name }}
                                     </span>
+                                    @if($user->logistics_scope)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ml-1 {{ $user->isInboundScope() ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200' }}">
+                                            {{ strtoupper($user->logistics_scope) }}
+                                        </span>
+                                    @endif
                                 </td>
 
                                 <!-- Staging Terkait -->
@@ -236,7 +244,7 @@
                                     @else
                                         <div class="flex items-center justify-end gap-1">
                                             <button type="button"
-                                                    @click="openEdit('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
+                                                    @click="openEdit('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->logistics_scope ?? '')) }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                                     class="p-1 rounded-lg text-gray-500 hover:text-spv-blue hover:bg-blue-50 transition-all"
                                                     title="Edit Pengguna">
                                                 <i class="ph-bold ph-pencil-simple text-sm"></i>
@@ -324,7 +332,7 @@
 
                             <div class="flex items-center gap-1.5 shrink-0">
                                 <button type="button"
-                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
+                                        @click="openEdit('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes((string) ($user->username ?? '')) }}', '{{ addslashes($user->email) }}', '{{ $user->role }}', '{{ addslashes((string) ($user->logistics_scope ?? '')) }}', '{{ addslashes((string) ($user->posisi ?? '')) }}', '{{ addslashes((string) ($user->departemen ?? '')) }}', '{{ addslashes((string) ($user->nomor_karyawan ?? '')) }}', '{{ route('settings.users.update', $user) }}')"
                                         class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-spv-blue bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-all flex items-center gap-1">
                                     <i class="ph-bold ph-pencil-simple text-xs"></i>
                                     <span>Edit</span>
@@ -427,7 +435,7 @@
 
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 mb-1.5">Role & Tingkat Akses <span class="text-red-500">*</span></label>
-                                    <select name="role" required
+                                    <select name="role" x-model="createRole" required
                                             class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
                                         <option value="operator">Operator Lapangan (Field App Staging &amp; Upload Foto)</option>
                                         <option value="admin">Admin Warehouse (+ Buat Draft Gate Pass &amp; Laporan)</option>
@@ -436,6 +444,17 @@
                                         <option value="security">Security (+ TTD Security Checked by)</option>
                                         <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP &amp; Sistem)</option>
                                     </select>
+                                </div>
+
+                                <div x-show="scopedRoles.includes(createRole)" x-transition>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Area Logistik <span class="text-red-500">*</span></label>
+                                    <select name="logistics_scope" x-model="createScope" :required="scopedRoles.includes(createRole)" :disabled="!scopedRoles.includes(createRole)"
+                                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        <option value="">-- Pilih Area Logistik --</option>
+                                        <option value="outbound">OUTBOUND (Muat / Dispatch)</option>
+                                        <option value="inbound">INBOUND (Bongkar / Raw Material)</option>
+                                    </select>
+                                    <p class="text-[10px] text-gray-500 mt-1">Wajib untuk Operator, Admin, dan Manager agar tampilan menu &amp; antrean sesuai area.</p>
                                 </div>
 
                                 <div class="pt-3 border-t border-gray-100">
@@ -556,6 +575,17 @@
                                         <option value="security">Security (+ TTD Security Checked by)</option>
                                         <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP &amp; Sistem)</option>
                                     </select>
+                                </div>
+
+                                <div x-show="scopedRoles.includes(editUser.role)" x-transition>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Area Logistik <span class="text-red-500">*</span></label>
+                                    <select name="logistics_scope" x-model="editUser.logistics_scope" :required="scopedRoles.includes(editUser.role)" :disabled="!scopedRoles.includes(editUser.role)"
+                                            class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                                        <option value="">-- Pilih Area Logistik --</option>
+                                        <option value="outbound">OUTBOUND (Muat / Dispatch)</option>
+                                        <option value="inbound">INBOUND (Bongkar / Raw Material)</option>
+                                    </select>
+                                    <p class="text-[10px] text-gray-500 mt-1">Wajib untuk Operator, Admin, dan Manager.</p>
                                 </div>
 
                                 <div class="pt-3 border-t border-gray-100">

@@ -6,6 +6,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmklController;
 use App\Http\Controllers\ExternalWarehouseController;
 use App\Http\Controllers\FieldAppController;
+use App\Http\Controllers\GateEntryController;
+use App\Http\Controllers\GateMasterController;
 use App\Http\Controllers\GatePassController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\KaryawanController;
@@ -71,12 +73,31 @@ Route::middleware('auth')->group(function () {
     Route::post('/tanda-tangan-saya/upload', [UserSignatureController::class, 'storeUploaded'])->name('signatures.store-uploaded');
     Route::get('/tanda-tangan-saya/{signature}/preview', [UserSignatureController::class, 'preview'])->name('signatures.preview')->whereNumber('signature');
 
-    // Monitoring Shipments & Staging Board
-    Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
-    Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show')->whereNumber('shipment');
-    Route::get('/shipments/{shipment}/evidence/{evidence}', [ShipmentController::class, 'serveEvidence'])->name('shipments.evidence.show')->whereNumber(['shipment', 'evidence']);
-    Route::get('/staging-board', [StagingBoardController::class, 'index'])->name('staging-board.index');
-    Route::get('/staging-board/data', [StagingBoardController::class, 'data'])->name('staging-board.data');
+    // Monitoring Shipments & Staging Board (bukan untuk role security)
+    Route::middleware('role:superadmin,admin,supervisor,manager,operator')->group(function () {
+        Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');
+        Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show')->whereNumber('shipment');
+        Route::get('/shipments/{shipment}/evidence/{evidence}', [ShipmentController::class, 'serveEvidence'])->name('shipments.evidence.show')->whereNumber(['shipment', 'evidence']);
+        Route::get('/staging-board', [StagingBoardController::class, 'index'])->name('staging-board.index');
+        Route::get('/staging-board/data', [StagingBoardController::class, 'data'])->name('staging-board.data');
+    });
+
+    // 1B. Gate Entry (Pos Security In/Out & Banned Entry)
+    Route::middleware('role:security,superadmin,admin,supervisor,manager')->group(function () {
+        Route::get('/gate-entry', [GateEntryController::class, 'index'])->name('gate-entry.index');
+        Route::get('/gate-entry/export', [GateEntryController::class, 'export'])->name('gate-entry.export');
+        Route::get('/gate-entry/check-banned', [GateEntryController::class, 'checkBannedAjax'])->name('gate-entry.check-banned');
+        Route::get('/gate-entry/{gateEntry}/wb-photo', [GateEntryController::class, 'serveWbPhoto'])->name('gate-entry.wb-photo')->whereNumber('gateEntry');
+    });
+    Route::middleware('role:security,superadmin')->group(function () {
+        Route::post('/gate-entry', [GateEntryController::class, 'store'])->name('gate-entry.store');
+        Route::put('/gate-entry/{gateEntry}', [GateEntryController::class, 'update'])->name('gate-entry.update')->whereNumber('gateEntry');
+        Route::post('/gate-entry/{gateEntry}/check-out', [GateEntryController::class, 'checkOut'])->name('gate-entry.check-out')->whereNumber('gateEntry');
+        Route::post('/gate-entry/{gateEntry}/cancel', [GateEntryController::class, 'cancel'])->name('gate-entry.cancel')->whereNumber('gateEntry');
+        Route::post('/gate-entry/{gateEntry}/ban', [GateEntryController::class, 'banFromEntry'])->name('gate-entry.ban')->whereNumber('gateEntry');
+        Route::post('/gate-entry/banned', [GateEntryController::class, 'storeBanned'])->name('gate-entry.banned.store');
+        Route::patch('/gate-entry/banned/{bannedEntry}/toggle', [GateEntryController::class, 'toggleBanned'])->name('gate-entry.banned.toggle')->whereNumber('bannedEntry');
+    });
 
     // 2. Field App — Pembuatan Shipment Baru, Autosave & OCR (operator, superadmin)
     Route::middleware('role:operator,superadmin')->group(function () {
@@ -239,6 +260,15 @@ Route::middleware('auth')->group(function () {
 
             // Redirect legacy role URL to user management
             Route::redirect('/role', '/pengaturan/pengguna');
+
+            // Master Umum (Gate / Pos Security)
+            Route::get('/master-gate', [GateMasterController::class, 'index'])->name('gate-masters.index');
+            Route::post('/master-gate/{type}', [GateMasterController::class, 'store'])->name('gate-masters.store');
+            Route::put('/master-gate/{type}/{id}', [GateMasterController::class, 'update'])->name('gate-masters.update')->whereNumber('id');
+            Route::delete('/master-gate/{type}/{id}', [GateMasterController::class, 'destroy'])->name('gate-masters.destroy')->whereNumber('id');
+
+            // Master Inbound (Persiapan Fase 3)
+            Route::get('/master-inbound', [GateMasterController::class, 'inboundPlaceholder'])->name('inbound-masters.index');
 
             // Master SOP 29 Titik
             Route::get('/sop', [SopSettingController::class, 'index'])->name('sop.index');

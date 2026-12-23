@@ -15,12 +15,17 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, SoftDeletes;
 
+    public const SCOPE_INBOUND = 'inbound';
+    public const SCOPE_OUTBOUND = 'outbound';
+    public const SCOPED_ROLES = ['operator', 'admin', 'manager'];
+
     protected $fillable = [
         'name',
         'username',
         'email',
         'password',
         'role',
+        'logistics_scope',
         'posisi',
         'departemen',
         'nomor_karyawan',
@@ -101,6 +106,30 @@ class User extends Authenticatable
     public function isOperator(): bool
     {
         return $this->role === 'operator';
+    }
+
+    public function requiresLogisticsScope(): bool
+    {
+        return in_array($this->role, self::SCOPED_ROLES, true);
+    }
+
+    public function isInboundScope(): bool
+    {
+        return $this->logistics_scope === self::SCOPE_INBOUND;
+    }
+
+    public function isOutboundScope(): bool
+    {
+        return $this->logistics_scope === self::SCOPE_OUTBOUND;
+    }
+
+    public function getLogisticsScopeLabelAttribute(): ?string
+    {
+        return match ($this->logistics_scope) {
+            self::SCOPE_INBOUND => 'Inbound',
+            self::SCOPE_OUTBOUND => 'Outbound',
+            default => null,
+        };
     }
 
     /**
@@ -187,6 +216,16 @@ class User extends Authenticatable
     public function canSignSecurity(): bool
     {
         return $this->isSecurity();
+    }
+
+    public function canAccessGateEntry(): bool
+    {
+        return in_array($this->role, ['superadmin', 'security', 'admin', 'supervisor', 'manager'], true);
+    }
+
+    public function canManageGateEntry(): bool
+    {
+        return in_array($this->role, ['superadmin', 'security'], true);
     }
 
     /**
