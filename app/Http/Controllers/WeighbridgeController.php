@@ -151,4 +151,20 @@ class WeighbridgeController extends Controller
 
         return back()->with('success', "Timbang Out tercatat untuk {$gateEntry->plate_number} pukul {$now->format('H:i')} WIB.");
     }
+
+    public function exportExcel(Request $request, \App\Services\LogisticsReportService $reportService): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $entries = $reportService->queryWeighbridge($request);
+
+        return $reportService->exportWeighbridgeExcel($entries);
+    }
+
+    public function exportPdf(Request $request, \App\Services\LogisticsReportService $reportService): \Illuminate\Http\Response
+    {
+        $entries = $reportService->queryWeighbridge($request);
+
+        return $reportService->downloadPdf('reports.weighbridge-pdf', [
+            'entries' => $entries,
+        ], 'Laporan_Weighbridge_SPV');
+    }
 }

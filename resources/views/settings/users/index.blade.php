@@ -48,8 +48,8 @@
         <!-- Navigation Tabs -->
         @include('settings.tabs', ['active' => 'users'])
 
-        <!-- Metric Stat Cards (Clickable Filter - Total + 6 Roles) -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 mb-5">
+        <!-- Metric Stat Cards (Clickable Filter - Total + 7 Roles) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3 mb-5">
             <x-stat-card
                 label="Total Pengguna"
                 :value="$totalUsers"
@@ -89,6 +89,14 @@
                 theme="amber"
                 :href="route('settings.users.index', array_filter(['role' => 'manager', 'search' => request('search')]))"
                 :active="empty($showingTrashed) && request('role') === 'manager'" />
+
+            <x-stat-card
+                label="BondedZone"
+                :value="$totalBondedZone ?? 0"
+                icon="ph-fill ph-stamp"
+                theme="purple"
+                :href="route('settings.users.index', array_filter(['role' => 'bondedzone', 'search' => request('search')]))"
+                :active="empty($showingTrashed) && request('role') === 'bondedzone'" />
 
             <x-stat-card
                 label="Security"
@@ -139,6 +147,10 @@
                        class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'manager' ? 'bg-amber-600 text-white shadow-sm' : 'text-amber-700 border border-amber-200 hover:bg-amber-50' }}">
                         Manager ({{ $totalManager }})
                     </a>
+                    <a href="{{ route('settings.users.index', array_filter(['role' => 'bondedzone', 'search' => request('search')])) }}"
+                       class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'bondedzone' ? 'bg-violet-600 text-white shadow-sm' : 'text-violet-700 border border-violet-200 hover:bg-violet-50' }}">
+                        BondedZone ({{ $totalBondedZone ?? 0 }})
+                    </a>
                     <a href="{{ route('settings.users.index', array_filter(['role' => 'security', 'search' => request('search')])) }}"
                        class="text-[11px] font-semibold px-3 py-1.5 rounded-full whitespace-nowrap {{ empty($showingTrashed) && request('role') === 'security' ? 'bg-rose-600 text-white shadow-sm' : 'text-rose-700 border border-rose-200 hover:bg-rose-50' }}">
                         Security ({{ $totalSecurity }})
@@ -161,6 +173,7 @@
                         <tr>
                             <th scope="col" class="py-2.5 px-3.5">Pengguna & Akun</th>
                             <th scope="col" class="py-2.5 px-3">Role Akses</th>
+                            <th scope="col" class="py-2.5 px-3">Area Logistik</th>
                             <th scope="col" class="py-2.5 px-2.5 text-center">Staging Terkait</th>
                             <th scope="col" class="py-2.5 px-3">Terdaftar Pada</th>
                             <th scope="col" class="py-2.5 px-3.5 text-right">Aksi</th>
@@ -173,6 +186,10 @@
                                 $roleBadgeColor = match($user->role) {
                                     'superadmin' => 'bg-purple-50 text-purple-700 border-purple-200',
                                     'admin' => 'bg-blue-50 text-spv-blue border-blue-200',
+                                    'supervisor' => 'bg-teal-50 text-teal-700 border-teal-200',
+                                    'manager' => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'bondedzone' => 'bg-violet-50 text-violet-700 border-violet-200',
+                                    'security' => 'bg-rose-50 text-rose-700 border-rose-200',
                                     'operator' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                     default => 'bg-gray-100 text-gray-700 border-gray-200',
                                 };
@@ -208,15 +225,29 @@
                                             <i class="ph-fill ph-crown text-xs"></i>
                                         @elseif($user->role === 'admin')
                                             <i class="ph-fill ph-shield-check text-xs"></i>
+                                        @elseif($user->role === 'supervisor')
+                                            <i class="ph-fill ph-user-check text-xs"></i>
+                                        @elseif($user->role === 'manager')
+                                            <i class="ph-fill ph-seal-check text-xs"></i>
+                                        @elseif($user->role === 'bondedzone')
+                                            <i class="ph-fill ph-stamp text-xs"></i>
+                                        @elseif($user->role === 'security')
+                                            <i class="ph-fill ph-shield text-xs"></i>
                                         @else
                                             <i class="ph-fill ph-hard-hat text-xs"></i>
                                         @endif
                                         {{ $user->role_display_name }}
                                     </span>
-                                    @if($user->logistics_scope)
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ml-1 {{ $user->isInboundScope() ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200' }}">
-                                            {{ strtoupper($user->logistics_scope) }}
-                                        </span>
+                                </td>
+
+                                <!-- Area Logistik (Kolom Terpisah, Teks Biasa) -->
+                                <td class="py-2.5 px-3 whitespace-nowrap text-xs">
+                                    @if($user->logistics_scope === 'inbound')
+                                        <span class="font-medium text-gray-700">Inbound (RM)</span>
+                                    @elseif($user->logistics_scope === 'outbound')
+                                        <span class="font-medium text-gray-700">Outbound (FGW)</span>
+                                    @else
+                                        <span class="text-gray-400">Umum / Semua Area</span>
                                     @endif
                                 </td>
 
@@ -262,7 +293,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="py-12 text-center text-gray-400">
+                                <td colspan="6" class="py-12 text-center text-gray-400">
                                     <div class="flex flex-col items-center justify-center">
                                         <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-400 flex items-center justify-center mb-3">
                                             <i class="ph-bold ph-user-circle text-2xl"></i>
@@ -285,6 +316,10 @@
                         $roleBadgeColor = match($user->role) {
                             'superadmin' => 'bg-purple-50 text-purple-700 border-purple-200',
                             'admin' => 'bg-blue-50 text-spv-blue border-blue-200',
+                            'supervisor' => 'bg-teal-50 text-teal-700 border-teal-200',
+                            'manager' => 'bg-amber-50 text-amber-700 border-amber-200',
+                            'bondedzone' => 'bg-violet-50 text-violet-700 border-violet-200',
+                            'security' => 'bg-rose-50 text-rose-700 border-rose-200',
                             'operator' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                             default => 'bg-gray-100 text-gray-700 border-gray-200',
                         };

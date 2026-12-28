@@ -41,6 +41,7 @@ class UserController extends Controller
         $totalAdmin = User::where('role', 'admin')->count();
         $totalSupervisor = User::where('role', 'supervisor')->count();
         $totalManager = User::where('role', 'manager')->count();
+        $totalBondedZone = User::where('role', 'bondedzone')->count();
         $totalSecurity = User::where('role', 'security')->count();
         $totalOperator = User::where('role', 'operator')->count();
         $totalTerhapus = User::onlyTrashed()->count();
@@ -54,6 +55,7 @@ class UserController extends Controller
             'totalAdmin',
             'totalSupervisor',
             'totalManager',
+            'totalBondedZone',
             'totalSecurity',
             'totalOperator',
             'totalTerhapus',

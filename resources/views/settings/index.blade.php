@@ -71,6 +71,10 @@
                         <span class="font-bold font-mono text-amber-600">{{ $totalManager ?? 0 }}</span>
                     </div>
                     <div class="flex items-center justify-between text-gray-600">
+                        <span>BondedZone:</span>
+                        <span class="font-bold font-mono text-violet-600">{{ $totalBondedZone ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
                         <span>Security:</span>
                         <span class="font-bold font-mono text-rose-600">{{ $totalSecurity ?? 0 }}</span>
                     </div>
@@ -84,6 +88,80 @@
             <a href="{{ route('settings.users.index') }}"
                class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-spv-blue hover:text-white text-gray-700 text-xs font-bold transition-all border border-gray-200 hover:border-spv-blue">
                 <span>Buka Pengguna</span>
+                <i class="ph-bold ph-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <!-- Card 2: Master Umum (Gate) -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-indigo-200 hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
+                        <i class="ph-fill ph-shield-check text-2xl group-hover:scale-105 transition-transform"></i>
+                    </div>
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        {{ $gateMastersStats['goods'] ?? 0 }} Barang
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-gray-800">Master Umum (Gate)</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Master dropdown Pos Security: Kategori User, Jenis Barang, Transporter, Supplier/Customer, dan Tujuan.</p>
+
+                <div class="mt-4 pt-3 border-t border-gray-100 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Kategori:</span>
+                        <span class="font-bold font-mono text-indigo-700">{{ $gateMastersStats['categories'] ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Transporter:</span>
+                        <span class="font-bold font-mono text-indigo-700">{{ $gateMastersStats['transporters'] ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Supp/Cust:</span>
+                        <span class="font-bold font-mono text-indigo-700">{{ $gateMastersStats['suppliers'] ?? 0 }}</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Driver:</span>
+                        <span class="font-bold font-mono text-indigo-700">{{ $gateMastersStats['drivers'] ?? 0 }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ route('settings.gate-masters.index') }}"
+               class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-indigo-600 hover:text-white text-gray-700 text-xs font-bold transition-all border border-gray-200 hover:border-indigo-600">
+                <span>Kelola Master Gate</span>
+                <i class="ph-bold ph-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <!-- Card 3: Master Inbound -->
+        <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-[0_2px_10px_rgba(15,23,42,0.04)] hover:border-cyan-200 hover:shadow-md transition-all flex flex-col justify-between group">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-700 border border-cyan-100 flex items-center justify-center">
+                        <i class="ph-fill ph-arrow-square-in text-2xl group-hover:scale-105 transition-transform"></i>
+                    </div>
+                    <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-100">
+                        Alur RM &amp; WB
+                    </span>
+                </div>
+                <h3 class="text-base font-bold text-gray-800">Master Inbound</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">Atur barang mana yang wajib approval BondedZone vs langsung bongkar area produksi, serta bebas timbang WB.</p>
+
+                <div class="mt-4 pt-3 border-t border-gray-100 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Wajib BondedZone:</span>
+                        <span class="font-bold text-purple-700">{{ $gateMastersStats['bonded_goods'] ?? 0 }} Jenis</span>
+                    </div>
+                    <div class="flex items-center justify-between text-gray-600">
+                        <span>Bebas Timbang WB:</span>
+                        <span class="font-bold text-emerald-700">{{ $gateMastersStats['wb_exempt_goods'] ?? 0 }} Jenis</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="{{ route('settings.inbound-masters.index') }}"
+               class="mt-5 w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-gray-50 hover:bg-cyan-700 hover:text-white text-gray-700 text-xs font-bold transition-all border border-gray-200 hover:border-cyan-700">
+                <span>Kelola Master Inbound</span>
                 <i class="ph-bold ph-arrow-right text-xs"></i>
             </a>
         </div>

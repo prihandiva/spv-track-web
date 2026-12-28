@@ -96,27 +96,27 @@
 
         {{-- Action Bar + Tabs --}}
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 space-y-4">
-            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
                 {{-- Tabs --}}
-                <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit max-w-full overflow-x-auto scrollbar-none">
                     <a href="{{ route('gate-entry.index', array_merge(request()->query(), ['tab' => 'active'])) }}"
-                       class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 {{ $tab === 'active' ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'active' ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
                         <i class="ph-bold ph-garage"></i>
                         Di Dalam SPV
                         <span class="px-1.5 py-0.5 rounded-full text-[10px] {{ $tab === 'active' ? 'bg-blue-50 text-spv-blue' : 'bg-slate-200 text-slate-600' }}">{{ $stats['in_plant_total'] }}</span>
                     </a>
                     <a href="{{ route('gate-entry.index', array_merge(request()->query(), ['tab' => 'history'])) }}"
-                       class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 {{ $tab === 'history' ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'history' ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
                         <i class="ph-bold ph-clock-counter-clockwise"></i>
                         Riwayat Keluar
                     </a>
                     <a href="{{ route('gate-entry.index', array_merge(request()->query(), ['tab' => 'all'])) }}"
-                       class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 {{ $tab === 'all' ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'all' ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
                         <i class="ph-bold ph-table"></i>
-                        Semua Data (Preview)
+                        Semua Data
                     </a>
                     <a href="{{ route('gate-entry.index', ['tab' => 'banned']) }}"
-                       class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 {{ $tab === 'banned' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-600 hover:text-red-600' }}">
+                       class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap {{ $tab === 'banned' ? 'bg-white text-red-600 shadow-sm' : 'text-slate-600 hover:text-red-600' }}">
                         <i class="ph-bold ph-prohibit"></i>
                         List Banned
                         @if($stats['banned_active_count'] > 0)
@@ -126,30 +126,35 @@
                 </div>
 
                 {{-- Primary CTA --}}
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
                     @if(auth()->user()?->canManageGateEntry())
                         <button type="button" @click="openImportModal = true"
-                                class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-semibold transition-all">
-                            <i class="ph-bold ph-upload-simple text-base"></i>
-                            Import Excel
+                                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-semibold whitespace-nowrap transition-all">
+                            <i class="ph-bold ph-upload-simple text-sm"></i>
+                            Import
                         </button>
                     @endif
                     <a href="{{ route('gate-entry.export', array_merge($filters, ['year' => $selectedYear, 'month' => $tab === 'all' ? $selectedMonth : 'all'])) }}"
-                       class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-all">
-                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
-                        Export Excel
+                       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap transition-all">
+                        <i class="ph-bold ph-microsoft-excel-logo text-sm"></i>
+                        Excel
+                    </a>
+                    <a href="{{ route('gate-entry.export-pdf', array_merge($filters, ['year' => $selectedYear, 'month' => $tab === 'all' ? $selectedMonth : 'all'])) }}"
+                       class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold whitespace-nowrap transition-all">
+                        <i class="ph-bold ph-file-pdf text-sm"></i>
+                        PDF
                     </a>
                     @if(auth()->user()?->canManageGateEntry())
                         @if($tab === 'banned')
                             <button type="button" @click="openBannedModal = true"
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm transition-all">
-                                <i class="ph-bold ph-plus-circle text-base"></i>
-                                Tambah Banned Entry
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap transition-all">
+                                <i class="ph-bold ph-plus-circle text-sm"></i>
+                                Tambah Banned
                             </button>
                         @else
                             <button type="button" @click="openCheckIn()"
-                                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-spv-green hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all">
-                                <i class="ph-bold ph-sign-in text-base"></i>
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-spv-green hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap transition-all">
+                                <i class="ph-bold ph-sign-in text-sm"></i>
                                 Check-In Kendaraan
                             </button>
                         @endif

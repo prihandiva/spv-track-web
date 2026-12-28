@@ -62,7 +62,18 @@
                 </a>
             </div>
 
-            <form method="GET" action="{{ route('weighbridge.index') }}" class="flex items-center gap-2" onsubmit="return false;">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('weighbridge.export-excel', ['tab' => $tab, 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-all">
+                    <i class="ph-bold ph-file-xls text-sm"></i>
+                    Excel
+                </a>
+                <a href="{{ route('weighbridge.export-pdf', ['tab' => $tab, 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition-all">
+                    <i class="ph-bold ph-file-pdf text-sm"></i>
+                    PDF
+                </a>
+                <form method="GET" action="{{ route('weighbridge.index') }}" class="flex items-center gap-2" onsubmit="return false;">
                 <div class="relative">
                     <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                     <input type="text" id="wb-search-input" name="search" value="{{ $search }}"
@@ -75,6 +86,7 @@
                     </button>
                 </div>
             </form>
+            </div>
         </div>
 
         {{-- Table --}}

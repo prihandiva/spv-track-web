@@ -66,9 +66,10 @@ Route::post('/v/{token}/check-pdf', [VerificationController::class, 'checkPdf'])
 // =========================================================================
 Route::middleware('auth')->group(function () {
 
-    // 1. Akses Umum Semua Role (superadmin, admin, manager, supervisor, operator, security)
+    // 1. Akses Umum Semua Role (superadmin, admin, manager, supervisor, operator, security, bondedzone)
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/kpi', [DashboardController::class, 'kpi'])->name('dashboard.kpi');
+    Route::get('/bantuan', [\App\Http\Controllers\GuideController::class, 'index'])->name('guide.index');
 
     Route::get('/tanda-tangan-saya', [UserSignatureController::class, 'index'])->name('signatures.index');
     Route::post('/tanda-tangan-saya/drawn', [UserSignatureController::class, 'storeDrawn'])->name('signatures.store-drawn');
@@ -88,6 +89,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:security,superadmin,admin,supervisor,manager')->group(function () {
         Route::get('/gate-entry', [GateEntryController::class, 'index'])->name('gate-entry.index');
         Route::get('/gate-entry/export', [GateEntryController::class, 'export'])->name('gate-entry.export');
+        Route::get('/gate-entry/export-pdf', [GateEntryController::class, 'exportPdf'])->name('gate-entry.export-pdf');
         Route::get('/gate-entry/check-banned', [GateEntryController::class, 'checkBannedAjax'])->name('gate-entry.check-banned');
         Route::get('/gate-entry/{gateEntry}/wb-photo', [GateEntryController::class, 'serveWbPhoto'])->name('gate-entry.wb-photo')->whereNumber('gateEntry');
     });
@@ -98,6 +100,8 @@ Route::middleware('auth')->group(function () {
     // 1C. Weighbridge (Admin WB Timbang In/Out)
     Route::middleware('role:superadmin,admin')->group(function () {
         Route::get('/weighbridge', [WeighbridgeController::class, 'index'])->name('weighbridge.index');
+        Route::get('/weighbridge/export-excel', [WeighbridgeController::class, 'exportExcel'])->name('weighbridge.export-excel');
+        Route::get('/weighbridge/export-pdf', [WeighbridgeController::class, 'exportPdf'])->name('weighbridge.export-pdf');
         Route::post('/weighbridge/{gateEntry}/weigh-in', [WeighbridgeController::class, 'weighIn'])->name('weighbridge.weigh-in')->whereNumber('gateEntry');
         Route::post('/weighbridge/{gateEntry}/weigh-out', [WeighbridgeController::class, 'weighOut'])->name('weighbridge.weigh-out')->whereNumber('gateEntry');
     });
@@ -105,11 +109,18 @@ Route::middleware('auth')->group(function () {
     // 1D. Inbound (Unloading RM & BondedZone Approval)
     Route::middleware('role:superadmin,admin,operator,bondedzone')->group(function () {
         Route::get('/inbound', [InboundController::class, 'index'])->name('inbound.index');
+        Route::get('/inbound/export-excel', [InboundController::class, 'exportExcel'])->name('inbound.export-excel');
+        Route::get('/inbound/export-pdf', [InboundController::class, 'exportPdf'])->name('inbound.export-pdf');
         Route::post('/inbound/{gateEntry}/weigh-in', [WeighbridgeController::class, 'weighIn'])->name('inbound.weigh-in')->whereNumber('gateEntry');
         Route::post('/inbound/{gateEntry}/weigh-out', [WeighbridgeController::class, 'weighOut'])->name('inbound.weigh-out')->whereNumber('gateEntry');
         Route::post('/inbound/{gateEntry}/unloading', [InboundController::class, 'storeUnloading'])->name('inbound.unloading')->whereNumber('gateEntry');
         Route::post('/inbound/{inboundEntry}/bonded-review', [InboundController::class, 'bondedReview'])->name('inbound.bonded-review')->whereNumber('inboundEntry');
         Route::get('/inbound/photo/{inboundEntry}/{type}', [InboundController::class, 'servePhoto'])->name('inbound.photo')->whereNumber('inboundEntry');
+    });
+
+    Route::middleware('role:superadmin,admin,operator,bondedzone,supervisor,manager')->group(function () {
+        Route::get('/inbound/{inboundEntry}/pdf', [InboundController::class, 'downloadEntryPdf'])->name('inbound.entry-pdf')->whereNumber('inboundEntry');
+        Route::get('/inbound/{inboundEntry}/zip', [InboundController::class, 'downloadEntryZip'])->name('inbound.entry-zip')->whereNumber('inboundEntry');
     });
     Route::middleware('role:security,superadmin')->group(function () {
         Route::post('/gate-entry', [GateEntryController::class, 'store'])->name('gate-entry.store');
@@ -194,6 +205,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/shipments/{shipment}/download-pdf', [ShipmentController::class, 'downloadPdf'])->name('shipments.download-pdf')->whereNumber('shipment');
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
+        Route::get('/laporan/inbound', [LaporanController::class, 'inboundReport'])->name('laporan.inbound');
+        Route::get('/laporan/weighbridge', [LaporanController::class, 'weighbridgeReport'])->name('laporan.weighbridge');
+        Route::get('/laporan/gate-entry', [LaporanController::class, 'gateEntryReport'])->name('laporan.gate-entry');
         Route::get('/laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
         Route::get('/laporan/print-rekap', [LaporanController::class, 'printRekap'])->name('laporan.print-rekap');
         Route::get('/laporan/download-rekap-pdf', [LaporanController::class, 'downloadRekapPdf'])->name('laporan.download-rekap-pdf');
@@ -292,7 +306,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/master-gate/{type}/{id}', [GateMasterController::class, 'destroy'])->name('gate-masters.destroy')->whereNumber('id');
 
             // Master Inbound (Persiapan Fase 3)
-            Route::get('/master-inbound', [GateMasterController::class, 'inboundPlaceholder'])->name('inbound-masters.index');
+            Route::get('/master-inbound', [GateMasterController::class, 'inboundIndex'])->name('inbound-masters.index');
 
             // Master SOP 29 Titik
             Route::get('/sop', [SopSettingController::class, 'index'])->name('sop.index');

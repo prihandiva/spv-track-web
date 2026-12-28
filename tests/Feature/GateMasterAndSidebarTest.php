@@ -78,7 +78,7 @@ class GateMasterAndSidebarTest extends TestCase
         $this->actingAs($superadmin)
             ->get(route('settings.inbound-masters.index'))
             ->assertOk()
-            ->assertSee('Rencana Master Inbound (Fase 3)');
+            ->assertSee('Master Inbound');
     }
 
     public function test_non_superadmin_cannot_access_gate_masters(): void

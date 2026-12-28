@@ -254,7 +254,7 @@ class MultiRoleGatePassWorkflowTest extends TestCase
         $this->get(route('verification.show', $spvStamp->token))
             ->assertStatus(200)
             ->assertSee('BUDI SUPERVISOR')
-            ->assertSee('Requested &amp; Issued by (Supervisor)', false);
+            ->assertSee('Issued by (Supervisor)', false);
 
         $this->get(route('verification.show', $mgrStamp->token))
             ->assertStatus(200)
@@ -410,14 +410,14 @@ class MultiRoleGatePassWorkflowTest extends TestCase
             ->assertSee('Alasan: Kesalahan nomor container pada dokumen')
             ->assertSee('Security TTD (Security checked by)')
             ->assertSee('Manager TTD (Authorized by)')
-            ->assertSee('Supervisor TTD (Requested &amp; Issued by)', false)
+            ->assertSee('Supervisor TTD (Issued by)', false)
             ->assertSee('Admin Membuat Draft Gate Pass')
             ->assertSee('Operator Submit Shipment')
             ->assertSeeInOrder([
                 'Pencabutan TTD',
                 'Security TTD (Security checked by)',
                 'Manager TTD (Authorized by)',
-                'Supervisor TTD (Requested &amp; Issued by)',
+                'Supervisor TTD (Issued by)',
                 'Admin Membuat Draft Gate Pass',
                 'Operator Submit Shipment',
             ], false);

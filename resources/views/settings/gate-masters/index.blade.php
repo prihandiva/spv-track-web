@@ -3,6 +3,9 @@
          x-data="{
             createModal: false,
             editModal: false,
+            detailModal: false,
+            detailTitle: '',
+            detailRows: [],
             editAction: '',
             formName: '',
             formFlowDirection: 'other',
@@ -54,6 +57,12 @@
                 this.formRequiresBondedApproval = Boolean(payload.requires_bonded_approval ?? false);
                 this.formRequiresWbWeighing = Boolean(payload.requires_wb_weighing ?? true);
                 this.editModal = true;
+            },
+
+            openDetail(title, rows) {
+                this.detailTitle = title;
+                this.detailRows = rows;
+                this.detailModal = true;
             }
          }">
 
@@ -225,6 +234,39 @@
                                 @endif
                                 <td class="px-4 py-3 text-right space-x-1 whitespace-nowrap">
                                     <button type="button"
+                                            @click="openDetail(
+                                                {{ Js::from($item->name ?? $item->driver_name ?? $item->plate_number ?? 'Detail Data') }},
+                                                [
+                                                    { label: 'ID Record', value: '#' + {{ Js::from($item->id) }} },
+                                                    @if($type === 'categories')
+                                                        { label: 'Kategori', value: {{ Js::from($item->name) }} },
+                                                        { label: 'Arah Alur', value: {{ Js::from(strtoupper($item->flow_direction)) }} },
+                                                        { label: 'Urutan', value: {{ Js::from((string) $item->sort_order) }} },
+                                                        { label: 'Status', value: {{ Js::from($item->is_active ? 'Aktif' : 'Nonaktif') }} },
+                                                    @elseif($type === 'drivers')
+                                                        { label: 'Nama Driver', value: {{ Js::from($item->driver_name) }} },
+                                                        { label: 'No. KTP', value: {{ Js::from($item->driver_ktp ?: '-') }} },
+                                                        { label: 'No. ID', value: {{ Js::from($item->driver_id_card ?: '-') }} },
+                                                        { label: 'No. Telepon', value: {{ Js::from($item->phone ?: '-') }} },
+                                                    @elseif($type === 'vehicles')
+                                                        { label: 'No. Polisi', value: {{ Js::from($item->plate_number) }} },
+                                                        { label: 'Default Transporter', value: {{ Js::from($item->default_transporter ?: '-') }} },
+                                                        { label: 'Default Barang', value: {{ Js::from($item->default_goods_type ?: '-') }} },
+                                                    @elseif($type === 'goods')
+                                                        { label: 'Jenis Barang', value: {{ Js::from($item->name) }} },
+                                                        { label: 'Default Kategori', value: {{ Js::from($item->default_user_category ?: '-') }} },
+                                                        { label: 'Approval BondedZone', value: {{ Js::from($item->requires_bonded_approval ? 'Wajib BondedZone (Gudang)' : 'Langsung Bongkar (Non-Bonded)') }} },
+                                                        { label: 'Timbang WB', value: {{ Js::from($item->requires_wb_weighing ? 'Wajib Timbang WB' : 'Bebas Timbang') }} },
+                                                    @else
+                                                        { label: 'Nama', value: {{ Js::from($item->name) }} },
+                                                    @endif
+                                                    { label: 'Diperbarui', value: {{ Js::from($item->updated_at?->timezone('Asia/Jakarta')->format('d/m/Y H:i') ?? '-') }} }
+                                                ]
+                                            )"
+                                            class="px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50/50 hover:bg-blue-100 text-spv-blue font-semibold">
+                                        Detail
+                                    </button>
+                                    <button type="button"
                                             @click="openEdit({
                                                 action: {{ Js::from(route('settings.gate-masters.update', ['type' => $type, 'id' => $item->id])) }},
                                                 name: {{ Js::from($item->name ?? null) }},
@@ -311,5 +353,27 @@
                 </form>
             </div>
         </div>
+        {{-- Detail Modal --}}
+        <template x-teleport="body">
+            <div x-show="detailModal" x-cloak @click.self="detailModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+                <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-sm font-bold text-slate-800" x-text="'Detail: ' + detailTitle"></h3>
+                        <button type="button" @click="detailModal = false" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-lg"></i></button>
+                    </div>
+                    <div class="space-y-2 text-xs">
+                        <template x-for="(row, idx) in detailRows" :key="idx">
+                            <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                                <span class="text-slate-500 font-medium" x-text="row.label"></span>
+                                <span class="font-bold text-slate-800 text-right" x-text="row.value"></span>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="flex justify-end pt-2">
+                        <button type="button" @click="detailModal = false" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-semibold">Tutup</button>
+                    </div>
+                </div>
+            </div>
+        </template>
     </div>
 </x-layout>

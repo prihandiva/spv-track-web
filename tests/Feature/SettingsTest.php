@@ -104,6 +104,7 @@ class SettingsTest extends TestCase
             'email' => 'operator.b@spvtrack.com',
             'password' => 'secret123',
             'role' => 'operator',
+            'logistics_scope' => 'outbound',
         ]);
 
         $response->assertRedirect(route('settings.users.index'));
@@ -130,6 +131,7 @@ class SettingsTest extends TestCase
             'name' => 'Staff Diperbarui',
             'email' => 'staff.baru@spvtrack.com',
             'role' => 'admin',
+            'logistics_scope' => 'outbound',
         ]);
 
         $response->assertRedirect(route('settings.users.index'));

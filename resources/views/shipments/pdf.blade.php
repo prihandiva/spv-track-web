@@ -360,20 +360,17 @@
 
         .photo-wrapper {
             width: 100%;
-            height: 215px;
+            padding: 6px;
             text-align: center;
-            background-color: #0f172a;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            background-color: #ffffff;
         }
 
         .photo-img {
             max-width: 100%;
-            max-height: 215px;
-            object-fit: contain;
-            display: block;
+            max-height: 260px;
+            width: auto;
+            height: auto;
+            display: inline-block;
             margin: 0 auto;
         }
 

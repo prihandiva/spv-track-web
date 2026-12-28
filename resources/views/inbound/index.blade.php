@@ -136,7 +136,18 @@
                 </a>
             </div>
 
-            <form method="GET" action="{{ route('inbound.index') }}" class="flex items-center gap-2" onsubmit="return false;">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('inbound.export-excel', ['tab' => $tab, 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-all">
+                    <i class="ph-bold ph-file-xls text-sm"></i>
+                    Excel
+                </a>
+                <a href="{{ route('inbound.export-pdf', ['tab' => $tab, 'search' => $search]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-semibold transition-all">
+                    <i class="ph-bold ph-file-pdf text-sm"></i>
+                    PDF
+                </a>
+                <form method="GET" action="{{ route('inbound.index') }}" class="flex items-center gap-2" onsubmit="return false;">
                 <input type="hidden" name="tab" value="{{ $tab }}">
                 <div class="relative">
                     <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
@@ -150,6 +161,7 @@
                     </button>
                 </div>
             </form>
+            </div>
         </div>
 
         {{-- Table --}}
@@ -269,6 +281,21 @@
                                                 class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold">
                                             Review BondedZone
                                         </button>
+                                    @endif
+
+                                    @if($inb)
+                                        <div class="inline-flex items-center gap-1">
+                                            <a href="{{ route('inbound.entry-pdf', $inb) }}"
+                                               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold"
+                                               title="Download PDF Unloading &amp; BondedZone">
+                                                <i class="ph-bold ph-file-pdf text-xs"></i> PDF
+                                            </a>
+                                            <a href="{{ route('inbound.entry-zip', $inb) }}"
+                                               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] font-bold"
+                                               title="Download ZIP 3 Foto Dokumentasi">
+                                                <i class="ph-bold ph-file-zip text-xs"></i> ZIP
+                                            </a>
+                                        </div>
                                     @endif
                                 </td>
                             </tr>

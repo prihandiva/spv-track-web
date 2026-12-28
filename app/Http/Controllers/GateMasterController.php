@@ -111,6 +111,10 @@ class GateMasterController extends Controller
             'goods' => $this->storeGoods($request),
         };
 
+        if ($request->boolean('redirect_back')) {
+            return back()->with('success', 'Data master berhasil ditambahkan.');
+        }
+
         return redirect()
             ->route('settings.gate-masters.index', ['type' => $type])
             ->with('success', 'Data master Gate berhasil ditambahkan.');
@@ -129,12 +133,16 @@ class GateMasterController extends Controller
             'goods' => $this->updateGoods($request, $id),
         };
 
+        if ($request->boolean('redirect_back')) {
+            return back()->with('success', 'Data master berhasil diperbarui.');
+        }
+
         return redirect()
             ->route('settings.gate-masters.index', ['type' => $type])
             ->with('success', 'Data master Gate berhasil diperbarui.');
     }
 
-    public function destroy(string $type, int $id): RedirectResponse
+    public function destroy(Request $request, string $type, int $id): RedirectResponse
     {
         $this->ensureValidType($type);
 
@@ -150,14 +158,53 @@ class GateMasterController extends Controller
         $record = $modelClass::findOrFail($id);
         $record->delete();
 
+        if ($request->boolean('redirect_back')) {
+            return back()->with('success', 'Data master berhasil dihapus.');
+        }
+
         return redirect()
             ->route('settings.gate-masters.index', ['type' => $type])
             ->with('success', 'Data master Gate berhasil dihapus.');
     }
 
-    public function inboundPlaceholder(): View
+    public function inboundIndex(Request $request): View
     {
-        return view('settings.inbound-masters.index');
+        $search = trim((string) $request->query('search', ''));
+        $filter = (string) $request->query('filter', 'all');
+
+        $query = GateGoodsType::query()->orderBy('name');
+        if ($search !== '') {
+            $upper = mb_strtoupper($search, 'UTF-8');
+            $query->where(function ($q) use ($upper) {
+                $q->where('name', 'like', "%{$upper}%")
+                    ->orWhere('default_user_category', 'like', "%{$upper}%");
+            });
+        }
+
+        if ($filter === 'bonded') {
+            $query->where('requires_bonded_approval', true);
+        } elseif ($filter === 'direct') {
+            $query->where('requires_bonded_approval', false);
+        } elseif ($filter === 'wb_exempt') {
+            $query->where('requires_wb_weighing', false);
+        }
+
+        $items = $query->paginate(25)->withQueryString();
+        $stats = [
+            'total' => GateGoodsType::count(),
+            'bonded' => GateGoodsType::where('requires_bonded_approval', true)->count(),
+            'direct' => GateGoodsType::where('requires_bonded_approval', false)->count(),
+            'wb_exempt' => GateGoodsType::where('requires_wb_weighing', false)->count(),
+        ];
+
+        return view('settings.inbound-masters.index', [
+            'items' => $items,
+            'stats' => $stats,
+            'search' => $search,
+            'filter' => $filter,
+            'type' => 'goods',
+            'categories' => GateUserCategory::orderBy('sort_order')->orderBy('name')->get(),
+        ]);
     }
 
     public function toggleGoodsFlag(Request $request, GateGoodsType $goodsType): RedirectResponse

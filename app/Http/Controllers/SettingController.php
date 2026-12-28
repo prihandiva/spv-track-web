@@ -5,6 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Customer;
 use App\Models\Emkl;
 use App\Models\ExternalWarehouse;
+use App\Models\GateDriver;
+use App\Models\GateGoodsType;
+use App\Models\GateParty;
+use App\Models\GateTransporter;
+use App\Models\GateUserCategory;
 use App\Models\ProductVariant;
 use App\Models\Role;
 use App\Models\SopPhotoPoint;
@@ -24,8 +29,19 @@ class SettingController extends Controller
         $totalAdmin = User::where('role', 'admin')->count();
         $totalSupervisor = User::where('role', 'supervisor')->count();
         $totalManager = User::where('role', 'manager')->count();
+        $totalBondedZone = User::where('role', 'bondedzone')->count();
         $totalSecurity = User::where('role', 'security')->count();
         $totalOperator = User::where('role', 'operator')->count();
+
+        $gateMastersStats = [
+            'categories' => GateUserCategory::count(),
+            'goods' => GateGoodsType::count(),
+            'transporters' => GateTransporter::count(),
+            'suppliers' => GateParty::count(),
+            'drivers' => GateDriver::count(),
+            'bonded_goods' => GateGoodsType::where('requires_bonded_approval', true)->count(),
+            'wb_exempt_goods' => GateGoodsType::where('requires_wb_weighing', false)->count(),
+        ];
 
         $totalSop = SopPhotoPoint::count();
         $totalSopWajib = SopPhotoPoint::where('wajib', true)->count();
@@ -65,8 +81,10 @@ class SettingController extends Controller
             'totalAdmin',
             'totalSupervisor',
             'totalManager',
+            'totalBondedZone',
             'totalSecurity',
             'totalOperator',
+            'gateMastersStats',
             'totalSop',
             'totalSopWajib',
             'totalSopFoto',

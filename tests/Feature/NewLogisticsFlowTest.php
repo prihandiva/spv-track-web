@@ -285,6 +285,17 @@ class NewLogisticsFlowTest extends TestCase
             ->assertRedirect();
         $this->assertSame(InboundEntry::BONDED_APPROVED, $inbound->fresh()->bonded_status);
 
+        // Per-entry PDF & ZIP photo downloads work cleanly
+        $this->actingAs($bondedZone)
+            ->get(route('inbound.entry-pdf', $inbound))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $zipResp = $this->actingAs($bondedZone)
+            ->get(route('inbound.entry-zip', $inbound))
+            ->assertOk();
+        $this->assertStringContainsString('zip', (string) $zipResp->headers->get('content-type'));
+
         // Admin WB Timbang Out -> marks GateEntry ready_out
         $this->actingAs($adminIn)->post(route('inbound.weigh-out', $causticEntry))->assertRedirect();
         $this->assertNotNull($causticEntry->fresh()->wb_out_at);
@@ -372,5 +383,77 @@ class NewLogisticsFlowTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertViewHas('allowedTabs', ['outbound', 'inbound']);
+    }
+
+    public function test_pdf_and_excel_reports_for_gate_inbound_and_weighbridge_download_cleanly(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+
+        GateEntry::create([
+            'no_antri_timbang' => 1,
+            'driver_name' => 'BUDI',
+            'driver_ktp' => '3214010711910011',
+            'plate_number' => 'B 7777 RPT',
+            'shipment_group' => '47000999',
+            'user_category' => 'RAW MATERIAL',
+            'goods_type' => 'CAUSTIC',
+            'transporter_name' => 'PT TRANS',
+            'supplier_customer' => 'PT SUPP',
+            'purpose' => 'BONGKAR',
+            'shift' => 'DAY',
+            'checked_in_at' => now('Asia/Jakarta')->subHour(),
+            'wb_in_at' => now('Asia/Jakarta')->subMinutes(40),
+            'wb_out_at' => now('Asia/Jakarta')->subMinutes(10),
+            'status' => GateEntry::STATUS_READY_OUT,
+        ]);
+
+        $this->actingAs($superadmin)->get(route('gate-entry.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($superadmin)->get(route('inbound.export-excel'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->actingAs($superadmin)->get(route('inbound.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($superadmin)->get(route('weighbridge.export-excel'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+        $this->actingAs($superadmin)->get(route('weighbridge.export-pdf'))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->actingAs($superadmin)->get(route('laporan.inbound', ['mode' => 'bulanan', 'month' => now('Asia/Jakarta')->month, 'year' => now('Asia/Jakarta')->year]))
+            ->assertOk()
+            ->assertSee('Laporan Inbound')
+            ->assertSee('B 7777 RPT');
+
+        $this->actingAs($superadmin)->get(route('laporan.weighbridge', ['mode' => 'harian', 'date' => now('Asia/Jakarta')->toDateString()]))
+            ->assertOk()
+            ->assertSee('Laporan Weighbridge')
+            ->assertSee('B 7777 RPT');
+
+        $this->actingAs($superadmin)->get(route('laporan.gate-entry', ['mode' => 'range', 'start_date' => now('Asia/Jakarta')->subDay()->toDateString(), 'end_date' => now('Asia/Jakarta')->toDateString()]))
+            ->assertOk()
+            ->assertSee('Laporan Gate Entry')
+            ->assertSee('B 7777 RPT');
+    }
+
+    public function test_tata_cara_penggunaan_page_is_accessible_to_all_roles_with_uniform_statuses(): void
+    {
+        foreach (['security', 'operator', 'admin', 'supervisor', 'manager', 'bondedzone', 'superadmin'] as $role) {
+            $u = User::factory()->create(['role' => $role]);
+            $this->actingAs($u)
+                ->get(route('guide.index'))
+                ->assertOk()
+                ->assertSee('Tata Cara Penggunaan')
+                ->assertSee('Masuk / Menunggu Approval')
+                ->assertSee('Approve (Hijau)')
+                ->assertSee('TTD BondedZone');
+        }
     }
 }

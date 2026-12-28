@@ -90,59 +90,6 @@ class InboundController extends Controller
         ]);
     }
 
-    public function weighIn(Request $request, GateEntry $gateEntry): RedirectResponse
-    {
-        $user = $request->user();
-        if (! $user || (! $user->isSuperadmin() && ! ($user->isAdmin() && $user->isInboundScope()))) {
-            abort(403, 'Hanya Admin Inbound (Weighbridge) atau Superadmin yang berwenang mencatat Timbang In.');
-        }
-
-        if ($gateEntry->wb_in_at) {
-            return back()->with('error', 'Timbang In sudah tercatat sebelumnya.');
-        }
-
-        $now = now('Asia/Jakarta');
-        $gateEntry->update([
-            'wb_in_at' => $now,
-            'wb_in_by' => $user->id,
-            'status' => $gateEntry->status === GateEntry::STATUS_CHECKED_IN ? GateEntry::STATUS_IN_PROCESS : $gateEntry->status,
-            'loading_started_at' => $gateEntry->loading_started_at ?? $now,
-        ]);
-
-        return back()->with('success', "Timbang In tercatat untuk {$gateEntry->plate_number} pukul {$now->format('H:i')} WIB.");
-    }
-
-    public function weighOut(Request $request, GateEntry $gateEntry): RedirectResponse
-    {
-        $user = $request->user();
-        if (! $user || (! $user->isSuperadmin() && ! ($user->isAdmin() && $user->isInboundScope()))) {
-            abort(403, 'Hanya Admin Inbound (Weighbridge) atau Superadmin yang berwenang mencatat Timbang Out.');
-        }
-
-        if ($gateEntry->wb_out_at) {
-            return back()->with('error', 'Timbang Out sudah tercatat sebelumnya.');
-        }
-
-        $now = now('Asia/Jakarta');
-        $updates = [
-            'wb_in_at' => $gateEntry->wb_in_at ?? $now,
-            'wb_in_by' => $gateEntry->wb_in_by ?? $user->id,
-            'wb_out_at' => $now,
-            'wb_out_by' => $user->id,
-            'process_finished_at' => $gateEntry->process_finished_at ?? $now,
-        ];
-
-        $bondedApproved = $gateEntry->inboundEntry?->bonded_status === InboundEntry::BONDED_APPROVED;
-        if (! $gateEntry->requiresBondedApproval() || $bondedApproved) {
-            $updates['status'] = GateEntry::STATUS_READY_OUT;
-            $updates['ready_out_at'] = $gateEntry->ready_out_at ?? $now;
-        }
-
-        $gateEntry->update($updates);
-
-        return back()->with('success', "Timbang Out tercatat untuk {$gateEntry->plate_number} pukul {$now->format('H:i')} WIB.");
-    }
-
     public function storeUnloading(Request $request, GateEntry $gateEntry): RedirectResponse
     {
         $user = $request->user();
@@ -262,5 +209,101 @@ class InboundController extends Controller
         }
 
         return response()->file(Storage::disk('local')->path($path));
+    }
+
+    public function exportExcel(Request $request, \App\Services\LogisticsReportService $reportService): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        $entries = $reportService->queryInbound($request);
+
+        return $reportService->exportInboundExcel($entries);
+    }
+
+    public function exportPdf(Request $request, \App\Services\LogisticsReportService $reportService): \Illuminate\Http\Response
+    {
+        $entries = $reportService->queryInbound($request);
+
+        return $reportService->downloadPdf('reports.inbound-pdf', [
+            'entries' => $entries,
+        ], 'Laporan_Inbound_SPV');
+    }
+
+    public function downloadEntryPdf(InboundEntry $inboundEntry): \Illuminate\Http\Response
+    {
+        $inboundEntry->load(['gateEntry', 'operator', 'bondedUser']);
+        $entry = $inboundEntry->gateEntry;
+
+        $slots = [
+            ['label' => '1. Foto Segel Truk', 'path' => $inboundEntry->seal_photo_path],
+            ['label' => '2. Foto Surat Jalan', 'path' => $inboundEntry->surat_jalan_photo_path],
+            ['label' => '3. Foto Body / Segel Bea Cukai', 'path' => $inboundEntry->truck_body_photo_path],
+        ];
+
+        $photoData = array_map(function (array $slot) {
+            $dataUri = null;
+            if ($slot['path'] && Storage::disk('local')->exists($slot['path'])) {
+                $bytes = Storage::disk('local')->get($slot['path']);
+                $ext = strtolower(pathinfo($slot['path'], PATHINFO_EXTENSION) ?: 'jpeg');
+                $mime = $ext === 'png' ? 'image/png' : 'image/jpeg';
+                $dataUri = 'data:'.$mime.';base64,'.base64_encode($bytes);
+            }
+
+            return ['label' => $slot['label'], 'data_uri' => $dataUri];
+        }, $slots);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('reports.inbound-entry-pdf', [
+            'inbound' => $inboundEntry,
+            'entry' => $entry,
+            'photoData' => $photoData,
+        ])->setPaper('a4', 'portrait');
+
+        $rawPo = trim((string) ($inboundEntry->po_number ?: $entry?->shipment_group ?: ''));
+        $safePo = $rawPo !== ''
+            ? preg_replace('/[^A-Za-z0-9_-]/', '_', $rawPo)
+            : 'Inbound_'.$inboundEntry->id;
+
+        return $pdf->download("{$safePo}.pdf");
+    }
+
+    public function downloadEntryZip(InboundEntry $inboundEntry): BinaryFileResponse
+    {
+        $inboundEntry->load('gateEntry');
+        $entry = $inboundEntry->gateEntry;
+
+        $files = [
+            '01_Foto_Segel_Truk' => $inboundEntry->seal_photo_path,
+            '02_Foto_Surat_Jalan' => $inboundEntry->surat_jalan_photo_path,
+            '03_Foto_Body_Truk_Segel_BC' => $inboundEntry->truck_body_photo_path,
+        ];
+
+        $tempDir = storage_path('app/temp');
+        if (! is_dir($tempDir)) {
+            mkdir($tempDir, 0755, true);
+        }
+
+        $safePlate = preg_replace('/[^A-Za-z0-9_-]/', '_', $entry->plate_number ?? 'TRUCK');
+        $safeSj = preg_replace('/[^A-Za-z0-9_-]/', '_', $inboundEntry->surat_jalan_no ?? 'SJ');
+        $zipPath = $tempDir."/Foto_Inbound_{$safePlate}_{$safeSj}_".uniqid().'.zip';
+
+        $zip = new \ZipArchive;
+        if ($zip->open($zipPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            abort(500, 'Gagal membuat arsip ZIP.');
+        }
+
+        $added = 0;
+        foreach ($files as $baseName => $storagePath) {
+            if ($storagePath && Storage::disk('local')->exists($storagePath)) {
+                $ext = pathinfo($storagePath, PATHINFO_EXTENSION) ?: 'jpg';
+                $zip->addFile(Storage::disk('local')->path($storagePath), "{$baseName}.{$ext}");
+                $added++;
+            }
+        }
+
+        if ($added === 0) {
+            $zip->addFromString('INFO.txt', 'Tidak ada foto yang tersimpan untuk data Inbound ini.');
+        }
+
+        $zip->close();
+
+        return response()->download($zipPath, "Foto_Inbound_{$safePlate}_{$safeSj}.zip")->deleteFileAfterSend(true);
     }
 }

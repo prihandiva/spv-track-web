@@ -166,14 +166,59 @@
         @endif
 
         @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin() || auth()->user()?->isSupervisor() || auth()->user()?->isManager())
-        <a href="{{ route('laporan.index') }}"
-           @click="sidebarOpen = false"
-           class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('laporan.*') ? 'active-glow' : 'inactive' }}"
-           style="{{ request()->routeIs('laporan.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
-            <i class="ph-fill ph-file-text nav-icon text-xl shrink-0"></i>
-            <span class="text-sm font-medium">Laporan</span>
-        </a>
+        <div x-data="{ open: {{ request()->routeIs('laporan.*') ? 'true' : 'false' }} }" class="mb-0.5">
+            <button type="button"
+                    @click="open = !open"
+                    class="w-full nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ request()->routeIs('laporan.*') ? 'active-glow' : 'inactive' }}"
+                    style="{{ request()->routeIs('laporan.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+                <i class="ph-fill ph-file-text nav-icon text-xl shrink-0"></i>
+                <span class="text-sm font-medium">Laporan</span>
+                <i class="ph-bold ph-caret-down ml-auto text-xs transition-transform duration-200" :class="open ? 'rotate-180' : ''"></i>
+            </button>
+
+            <div x-cloak x-show="open" x-transition class="mt-1 ml-4 pl-3 space-y-0.5" style="border-left: 1px solid rgba(255,255,255,0.16);">
+                <a href="{{ route('laporan.index') }}"
+                   @click="sidebarOpen = false"
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all"
+                   style="{{ request()->routeIs('laporan.index') ? 'background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 700;' : 'color: rgba(255,255,255,0.65);' }}">
+                    <i class="ph-bold ph-export text-sm shrink-0"></i>
+                    <span>Outbound (Staging)</span>
+                </a>
+                <a href="{{ route('laporan.inbound') }}"
+                   @click="sidebarOpen = false"
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all"
+                   style="{{ request()->routeIs('laporan.inbound') ? 'background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 700;' : 'color: rgba(255,255,255,0.65);' }}">
+                    <i class="ph-bold ph-arrow-square-in text-sm shrink-0"></i>
+                    <span>Inbound &amp; BondedZone</span>
+                </a>
+                <a href="{{ route('laporan.weighbridge') }}"
+                   @click="sidebarOpen = false"
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all"
+                   style="{{ request()->routeIs('laporan.weighbridge') ? 'background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 700;' : 'color: rgba(255,255,255,0.65);' }}">
+                    <i class="ph-bold ph-scales text-sm shrink-0"></i>
+                    <span>Weighbridge (WB)</span>
+                </a>
+                <a href="{{ route('laporan.gate-entry') }}"
+                   @click="sidebarOpen = false"
+                   class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all"
+                   style="{{ request()->routeIs('laporan.gate-entry') ? 'background: rgba(255,255,255,0.16); color: #ffffff; font-weight: 700;' : 'color: rgba(255,255,255,0.65);' }}">
+                    <i class="ph-bold ph-truck text-sm shrink-0"></i>
+                    <span>Gate Entry (Security)</span>
+                </a>
+            </div>
+        </div>
         @endif
+
+        <a href="{{ route('guide.index') }}"
+           @click="sidebarOpen = false"
+           class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('guide.*') ? 'active-glow' : 'inactive' }}"
+           style="{{ request()->routeIs('guide.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+            <i class="ph-fill ph-book-open-text nav-icon text-xl shrink-0"></i>
+            <span class="text-sm font-medium">Tata Cara Penggunaan</span>
+            @if(request()->routeIs('guide.*'))
+                <div class="ml-auto w-1.5 h-1.5 rounded-full bg-white/80"></div>
+            @endif
+        </a>
 
         <div class="my-3 mx-1" style="border-top: 1px solid rgba(255,255,255,0.07);"></div>
         <p class="px-3 pb-2 text-[9px] font-bold uppercase tracking-[0.15em]" style="color: rgba(255,255,255,0.35);">Otorisasi &amp; Kontrol</p>

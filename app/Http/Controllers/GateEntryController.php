@@ -121,6 +121,15 @@ class GateEntryController extends Controller
         ]);
     }
 
+    public function exportPdf(Request $request, \App\Services\LogisticsReportService $reportService): \Illuminate\Http\Response
+    {
+        $entries = $reportService->queryGateEntries($request);
+
+        return $reportService->downloadPdf('reports.gate-entry-pdf', [
+            'entries' => $entries,
+        ], 'Laporan_Gate_Entry_SPV');
+    }
+
     public function export(Request $request): StreamedResponse
     {
         $today = Carbon::today('Asia/Jakarta');

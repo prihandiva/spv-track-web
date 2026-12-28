@@ -635,4 +635,59 @@ class LaporanController extends Controller
 
         return 'Semua Data Tersedia';
     }
+
+    public function inboundReport(Request $request, \App\Services\LogisticsReportService $reportService): View
+    {
+        $entries = $reportService->queryInbound($request);
+        $tab = (string) $request->input('tab', 'all');
+        $search = trim((string) $request->input('search', ''));
+        $periodLabel = $reportService->generatePeriodLabel($request);
+
+        $stats = [
+            'total' => $entries->count(),
+            'approved' => $entries->filter(fn ($e) => $e->inboundEntry?->bonded_status === \App\Models\InboundEntry::BONDED_APPROVED)->count(),
+            'pending_review' => $entries->filter(fn ($e) => in_array($e->inboundEntry?->bonded_status, [\App\Models\InboundEntry::BONDED_PENDING_REVIEW, \App\Models\InboundEntry::BONDED_PENDING], true))->count(),
+            'checked_out' => $entries->where('status', \App\Models\GateEntry::STATUS_CHECKED_OUT)->count(),
+        ];
+
+        return view('laporan.inbound', compact('entries', 'tab', 'search', 'stats', 'periodLabel'));
+    }
+
+    public function weighbridgeReport(Request $request, \App\Services\LogisticsReportService $reportService): View
+    {
+        $entries = $reportService->queryWeighbridge($request);
+        $tab = (string) $request->input('tab', 'all');
+        $search = trim((string) $request->input('search', ''));
+        $periodLabel = $reportService->generatePeriodLabel($request);
+
+        $stats = [
+            'total' => $entries->count(),
+            'waiting_in' => $entries->whereNull('wb_in_at')->count(),
+            'waiting_out' => $entries->whereNotNull('wb_in_at')->whereNull('wb_out_at')->count(),
+            'done' => $entries->whereNotNull('wb_out_at')->count(),
+        ];
+
+        return view('laporan.weighbridge', compact('entries', 'tab', 'search', 'stats', 'periodLabel'));
+    }
+
+    public function gateEntryReport(Request $request, \App\Services\LogisticsReportService $reportService): View
+    {
+        $entries = $reportService->queryGateEntries($request);
+        $search = trim((string) $request->input('search', ''));
+        $periodLabel = $reportService->generatePeriodLabel($request);
+
+        $stats = [
+            'total' => $entries->count(),
+            'in_plant' => $entries->whereIn('status', [
+                \App\Models\GateEntry::STATUS_CHECKED_IN,
+                \App\Models\GateEntry::STATUS_APPROVED,
+                \App\Models\GateEntry::STATUS_IN_PROCESS,
+                \App\Models\GateEntry::STATUS_READY_OUT,
+            ])->count(),
+            'checked_out' => $entries->where('status', \App\Models\GateEntry::STATUS_CHECKED_OUT)->count(),
+            'cancelled' => $entries->where('status', \App\Models\GateEntry::STATUS_CANCELLED)->count(),
+        ];
+
+        return view('laporan.gate-entry', compact('entries', 'search', 'stats', 'periodLabel'));
+    }
 }
