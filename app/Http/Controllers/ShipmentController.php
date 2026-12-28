@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\EvidenceItem;
+use App\Models\GateEntry;
 use App\Models\Shipment;
 use App\Models\SopPhotoPoint;
 use App\Services\GatePassApprovalService;
@@ -62,7 +63,17 @@ class ShipmentController extends Controller
 
         $trashedCount = $isSuperadmin ? Shipment::onlyTrashed()->count() : 0;
 
-        return view('shipments.index', compact('shipments', 'activeStagingShipments', 'showingTrashed', 'trashedCount'));
+        $readyGateEntries = GateEntry::query()
+            ->with('approvedByUser')
+            ->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED, GateEntry::STATUS_IN_PROCESS])
+            ->where(function ($q) {
+                $q->where('purpose', GateEntry::PURPOSE_MUAT)
+                    ->orWhereIn('user_category', ['DISPATH', 'DISPATCH']);
+            })
+            ->orderBy('checked_in_at')
+            ->get();
+
+        return view('shipments.index', compact('shipments', 'activeStagingShipments', 'showingTrashed', 'trashedCount', 'readyGateEntries'));
     }
 
     public function show(Shipment $shipment)

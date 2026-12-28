@@ -25,11 +25,11 @@
                 @endif
 
                 @if(auth()->user()?->canCreateShipment())
-                <a href="{{ route('field-app.create') }}" target="_blank"
-                   class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
+                <button type="button" @click="$dispatch('open-pick-gate-modal')"
+                        class="flex items-center justify-center gap-2 bg-spv-blue hover:bg-blue-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_4px_12px_rgba(40,84,145,0.25)] hover:-translate-y-0.5 transition-all w-full sm:w-auto">
                     <i class="ph-bold ph-plus text-sm"></i>
                     <span>Buat Shipment</span>
-                </a>
+                </button>
                 @else
                 <button type="button" disabled
                         class="flex items-center justify-center gap-2 bg-gray-200 text-gray-400 border border-gray-300 text-xs font-bold px-4 py-2.5 rounded-xl cursor-not-allowed opacity-60 w-full sm:w-auto select-none"
@@ -41,6 +41,233 @@
             </div>
         </div>
     </div>
+
+    <!-- Truk Masuk dari Pos Security (DISPATCH) -->
+    @php
+        $canApproveDispatch = auth()->user()?->isSuperadmin() || (auth()->user()?->isAdmin() && ! auth()->user()?->isInboundScope());
+        $gateCount = isset($readyGateEntries) ? $readyGateEntries->count() : 0;
+    @endphp
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-emerald-200/80 shadow-[0_4px_20px_rgba(5,158,61,0.06)] p-4 sm:p-5 mb-4 sm:mb-6"
+         @open-pick-gate-modal.window="pickGateModal = true"
+         x-data="{
+            showGateTrucks: {{ $gateCount > 0 ? 'true' : 'false' }},
+            pickGateModal: false,
+            approveModal: false,
+            approveUrl: '',
+            approvePlate: '',
+            approveDriver: '',
+            approveNotes: '',
+            openApprove(url, plate, driver) {
+                this.approveUrl = url;
+                this.approvePlate = plate;
+                this.approveDriver = driver;
+                this.approveNotes = '';
+                this.approveModal = true;
+            }
+         }">
+        <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-spv-green flex items-center justify-center shrink-0">
+                    <i class="ph-fill ph-truck text-xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                        Truk Masuk di SPV (DISPATCH)
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold {{ $gateCount > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">{{ $gateCount }} Truk</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-500">Admin Outbound melakukan <strong>Approve &amp; Arahkan</strong> lokasi staging, lalu Operator klik <strong>Mulai Staging</strong>.</p>
+                </div>
+            </div>
+            @if($gateCount > 0)
+                <button type="button" @click="showGateTrucks = !showGateTrucks"
+                        class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+                    <span x-text="showGateTrucks ? 'Sembunyikan' : 'Tampilkan'"></span>
+                </button>
+            @endif
+        </div>
+
+        @if($gateCount === 0)
+            <div class="mt-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-500 flex items-center gap-2">
+                <i class="ph ph-info text-base text-slate-400"></i>
+                <span>Belum ada truk <strong>DISPATCH</strong> yang sedang Check-In di Pos Security saat ini.</span>
+            </div>
+        @else
+            <div x-show="showGateTrucks" x-transition class="mt-3 overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-y border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="px-3 py-2.5">Antri</th>
+                            <th class="px-3 py-2.5">No. Polisi &amp; Driver</th>
+                            <th class="px-3 py-2.5">Shipment Group</th>
+                            <th class="px-3 py-2.5">Barang &amp; Tujuan/Cust</th>
+                            <th class="px-3 py-2.5">Arahan Admin</th>
+                            <th class="px-3 py-2.5">Status Gate</th>
+                            <th class="px-3 py-2.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach($readyGateEntries as $gEntry)
+                            @php $gMeta = $gEntry->status_meta; @endphp
+                            <tr class="hover:bg-emerald-50/30">
+                                <td class="px-3 py-2.5 font-mono font-bold text-slate-700">{{ $gEntry->no_antri_timbang ?: '-' }}</td>
+                                <td class="px-3 py-2.5">
+                                    <p class="font-mono font-bold text-slate-800">{{ $gEntry->plate_number }}</p>
+                                    <p class="text-[11px] text-slate-500">{{ $gEntry->driver_name }} &bull; {{ $gEntry->checked_in_at?->timezone('Asia/Jakarta')->format('d/m H:i') ?? '-' }}</p>
+                                </td>
+                                <td class="px-3 py-2.5 font-mono font-semibold text-spv-blue">{{ $gEntry->shipment_group ?: '-' }}</td>
+                                <td class="px-3 py-2.5">
+                                    <p class="font-semibold text-slate-700">{{ $gEntry->goods_type }}</p>
+                                    <p class="text-[11px] text-slate-500">{{ $gEntry->supplier_customer ?: ($gEntry->transporter_name ?: '-') }}</p>
+                                </td>
+                                <td class="px-3 py-2.5 max-w-xs">
+                                    @if($gEntry->approval_notes)
+                                        <p class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-lg px-2 py-1">{{ $gEntry->approval_notes }}</p>
+                                        <p class="text-[10px] text-slate-400 mt-0.5">Oleh {{ $gEntry->approvedByUser?->name ?? 'Admin' }} ({{ $gEntry->approved_at?->timezone('Asia/Jakarta')->format('H:i') }})</p>
+                                    @else
+                                        <span class="text-[11px] text-amber-600 font-medium">Menunggu arahan Admin</span>
+                                    @endif
+                                </td>
+                                <td class="px-3 py-2.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $gMeta['badge_class'] }}">
+                                        {{ $gMeta['label'] }}
+                                    </span>
+                                </td>
+                                <td class="px-3 py-2.5 text-right space-x-1 whitespace-nowrap">
+                                    @if($gEntry->status === \App\Models\GateEntry::STATUS_CHECKED_IN)
+                                        @if($canApproveDispatch)
+                                            <button type="button"
+                                                    @click="openApprove({{ Js::from(route('gate-entry.approve-dispatch', $gEntry)) }}, {{ Js::from($gEntry->plate_number) }}, {{ Js::from($gEntry->driver_name) }})"
+                                                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-spv-blue hover:bg-blue-700 text-white text-[11px] font-bold shadow-xs transition-all">
+                                                <i class="ph-bold ph-check-circle"></i>
+                                                Approve &amp; Arahkan
+                                            </button>
+                                        @else
+                                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-semibold">
+                                                <i class="ph-bold ph-hourglass"></i> Menunggu Admin
+                                            </span>
+                                        @endif
+                                    @elseif(auth()->user()?->canCreateShipment())
+                                        <a href="{{ route('field-app.create', ['gate_entry_id' => $gEntry->id]) }}" target="_blank"
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-spv-green hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition-all">
+                                            <i class="ph-bold ph-play"></i>
+                                            Mulai Staging
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+
+        {{-- Modal Pilih Truk dari Pos Security saat klik + Buat Shipment --}}
+        <template x-teleport="body">
+            <div x-show="pickGateModal" x-cloak @click.self="pickGateModal = false" class="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+                    <div class="px-5 py-4 bg-spv-blue text-white flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold flex items-center gap-2">
+                                <i class="ph-bold ph-truck text-lg"></i>
+                                Pilih Truk DISPATCH dari Pos Security
+                            </h3>
+                            <p class="text-[11px] text-blue-100 mt-0.5">Klik truk yang sudah di-approve Admin untuk otomatis mengisi Nopol, Driver, &amp; Shipment Group.</p>
+                        </div>
+                        <button type="button" @click="pickGateModal = false" class="text-white/80 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                    </div>
+                    <div class="p-5 space-y-3 max-h-[65vh] overflow-y-auto text-xs">
+                        @if($gateCount === 0)
+                            <div class="p-6 text-center rounded-xl bg-slate-50 border border-slate-200 text-slate-500 space-y-2">
+                                <i class="ph ph-truck text-3xl text-slate-300"></i>
+                                <p class="font-semibold text-slate-700">Belum ada truk DISPATCH yang Check-In di Pos Security.</p>
+                                <p class="text-[11px]">Pastikan Security sudah melakukan Check-In dan Admin Outbound sudah melakukan Approve &amp; Arahkan.</p>
+                            </div>
+                        @else
+                            @foreach($readyGateEntries as $gEntry)
+                                <div class="p-3.5 rounded-xl border border-slate-200 hover:border-spv-blue/40 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                    <div class="space-y-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="font-mono font-bold text-slate-800 text-sm">{{ $gEntry->plate_number }}</span>
+                                            @if($gEntry->shipment_group)
+                                                <span class="px-2 py-0.5 rounded bg-blue-50 text-spv-blue font-mono font-bold text-[10px]">SG: {{ $gEntry->shipment_group }}</span>
+                                            @endif
+                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border {{ $gEntry->status_meta['badge_class'] }}">{{ $gEntry->status_meta['label'] }}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-600">
+                                            Driver: <strong>{{ $gEntry->driver_name }}</strong> &bull; Barang: <strong>{{ $gEntry->goods_type }}</strong>
+                                        </p>
+                                        @if($gEntry->approval_notes)
+                                            <p class="text-[11px] text-indigo-700 font-semibold">Arahan Admin: {{ $gEntry->approval_notes }}</p>
+                                        @endif
+                                    </div>
+                                    <div class="shrink-0">
+                                        @if($gEntry->status === \App\Models\GateEntry::STATUS_CHECKED_IN)
+                                            <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold">
+                                                <i class="ph-bold ph-hourglass"></i> Menunggu Approval Admin
+                                            </span>
+                                        @else
+                                            <a href="{{ route('field-app.create', ['gate_entry_id' => $gEntry->id]) }}" target="_blank" @click="pickGateModal = false"
+                                               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-spv-green hover:bg-emerald-700 text-white text-xs font-bold shadow-xs">
+                                                <i class="ph-bold ph-play"></i> Pilih &amp; Mulai Staging
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs">
+                        <span class="text-[11px] text-slate-400">Khusus kondisi darurat jika data belum ada di Pos Security:</span>
+                        <a href="{{ route('field-app.create') }}" target="_blank" @click="pickGateModal = false"
+                           class="font-semibold text-spv-blue hover:underline inline-flex items-center gap-1">
+                            Buat Manual (Tanpa Gate Entry) <i class="ph-bold ph-arrow-square-out"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </template>
+
+            {{-- Modal Approve & Arahkan Admin Outbound --}}
+            <div x-show="approveModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+                <div @click.away="approveModal = false" class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+                    <div class="px-5 py-4 bg-spv-blue text-white flex items-center justify-between">
+                        <h3 class="text-sm font-bold flex items-center gap-2">
+                            <i class="ph-bold ph-map-pin-line text-lg"></i>
+                            Approve &amp; Arahkan Lokasi Staging
+                        </h3>
+                        <button type="button" @click="approveModal = false" class="text-white/80 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                    </div>
+                    <form method="POST" :action="approveUrl" class="p-5 space-y-4">
+                        @csrf
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+                            <p class="font-mono font-bold text-slate-800" x-text="approvePlate"></p>
+                            <p class="text-[11px] text-slate-500" x-text="'Driver: ' + approveDriver"></p>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1.5">Pilih Cepat Lokasi:</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach(['STAGING GUDANG ATAS', 'STAGING GUDANG TENGAH', 'STAGING GUDANG BAWAH', 'WAREHOUSE EKSTERNAL'] as $quickLoc)
+                                    <button type="button" @click="approveNotes = {{ Js::from($quickLoc) }}"
+                                            class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-[10px] font-bold">
+                                        {{ $quickLoc }}
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan Arahan Admin <span class="text-red-500">*</span></label>
+                            <textarea name="approval_notes" x-model="approveNotes" rows="3" required
+                                      placeholder="Contoh: STAGING GUDANG ATAS - DOOR 2, MUAT FIBER EXPORT"
+                                      class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20"></textarea>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" @click="approveModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-spv-blue hover:bg-blue-700 text-white text-xs font-bold">Approve &amp; Kirim ke Operator</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
     <!-- Live Staging Monitoring Section (Real-time Ongoing Staging) -->
     @if(isset($activeStagingShipments) && $activeStagingShipments->isNotEmpty())

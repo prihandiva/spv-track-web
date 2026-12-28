@@ -26,8 +26,10 @@ class Shipment extends Model
         'user_id',
         'karyawan_id',
         'company_profile_id',
+        'gate_entry_id',
         'shipment_group',
         'shipment_no',
+        'additional_shipment_nos',
         'plat_nomor',
         'nama_sopir',
         'nomor_seal',
@@ -96,6 +98,11 @@ class Shipment extends Model
         $key = strtolower(trim((string) $this->waktu));
 
         return self::WAKTU_OPTIONS[$key] ?? ($this->waktu ? ucfirst((string) $this->waktu) : '-');
+    }
+
+    public function gateEntry(): BelongsTo
+    {
+        return $this->belongsTo(GateEntry::class, 'gate_entry_id');
     }
 
     protected function platNomor(): Attribute

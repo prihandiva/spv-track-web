@@ -72,6 +72,7 @@ class User extends Authenticatable
             'admin' => 'Admin Warehouse',
             'supervisor' => 'Supervisor Warehouse',
             'manager' => 'Manager',
+            'bondedzone' => 'Bonded Zone',
             'security' => 'Security',
             'operator' => 'Operator Lapangan',
             default => ucfirst((string) $this->role),
@@ -96,6 +97,11 @@ class User extends Authenticatable
     public function isManager(): bool
     {
         return $this->role === 'manager';
+    }
+
+    public function isBondedZone(): bool
+    {
+        return $this->role === 'bondedzone';
     }
 
     public function isSecurity(): bool
@@ -192,7 +198,7 @@ class User extends Authenticatable
      */
     public function canAccessGatePass(): bool
     {
-        return in_array($this->role, ['superadmin', 'admin', 'supervisor', 'manager', 'security'], true);
+        return in_array($this->role, ['superadmin', 'admin', 'supervisor', 'manager', 'bondedzone', 'security'], true);
     }
 
     public function canCreateGatePassDraft(): bool
@@ -211,6 +217,11 @@ class User extends Authenticatable
     public function canSignGatePass(): bool
     {
         return $this->isManager();
+    }
+
+    public function canSignBondedZone(): bool
+    {
+        return $this->isBondedZone();
     }
 
     public function canSignSecurity(): bool

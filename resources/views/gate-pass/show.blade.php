@@ -242,7 +242,7 @@
                                         @if(! $hasSignerProfile) disabled @endif
                                         class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-white transition-all shadow-sm {{ $hasSignerProfile ? 'bg-blue-600 hover:bg-blue-700 cursor-pointer' : 'bg-gray-300 cursor-not-allowed' }}">
                                     <i class="ph-bold ph-pen-nib text-base"></i>
-                                    <span>TTD Supervisor (Requested &amp; Issued by)</span>
+                                    <span>TTD Supervisor (Issued by)</span>
                                 </button>
                             @endif
                         </div>
@@ -274,24 +274,46 @@
                             Gate Pass masih menunggu tanda tangan <strong>Supervisor</strong> terlebih dahulu sebelum dapat diotorisasi oleh Manager.
                         </div>
                     </div>
-                @elseif($isApproved && ! $gatePass->isSecurityChecked())
+                @elseif($isApproved && ! $gatePass->isBondedZoneSigned() && ! $gatePass->isSecurityChecked())
+                    <div class="pt-3 border-t border-gray-100">
+                        <div class="p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-800 font-semibold">
+                            <i class="ph-bold ph-check-circle mr-1"></i>
+                            Authorized by Manager selesai. Menunggu tanda tangan <strong>BondedZone (Acknowledge by)</strong>.
+                        </div>
+                    </div>
+                @elseif($gatePass && $gatePass->isBondedZoneSigned() && ! $gatePass->isSecurityChecked())
                     <div class="pt-3 border-t border-gray-100">
                         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
                             <i class="ph-bold ph-check-circle mr-1"></i>
-                            Authorized by Manager selesai. Menunggu tanda tangan Security (pos keluar) sebelum PDF resmi dapat diunduh.
+                            Acknowledge by BondedZone selesai. Menunggu tanda tangan <strong>Security (pos keluar)</strong> sebelum PDF resmi dapat diunduh.
                         </div>
                     </div>
                 @elseif($gatePass && $gatePass->isSecurityChecked())
                     <div class="pt-3 border-t border-gray-100">
                         <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">
                             <i class="ph-bold ph-lock-simple mr-1"></i>
-                            Seluruh tahap tanda tangan (Supervisor, Manager, Security) selesai &amp; snapshot terkunci.
+                            Seluruh tahap tanda tangan (Supervisor, Manager, BondedZone, Security) selesai &amp; snapshot terkunci.
                         </div>
                     </div>
                 @endif
             </form>
 
-            @if($gatePass && $gatePass->isApproved() && ! $gatePass->isSecurityChecked() && $user?->canSignSecurity())
+            @if($gatePass && $gatePass->isApproved() && ! $gatePass->isBondedZoneSigned() && ! $gatePass->isSecurityChecked() && $user?->canSignBondedZone())
+                <form action="{{ route('gate-pass.sign-stage', [$gatePass->id, \App\Models\SignatureStamp::ROLE_ACKNOWLEDGE_BY]) }}" method="POST" class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
+                    @csrf
+                    <div class="text-[11px] text-gray-500">
+                        BondedZone: <strong class="text-gray-800">{{ $user->name }}</strong>
+                        ({{ $user->posisi ?: 'Bonded Zone' }} &bull; NIK: {{ $user->nomor_karyawan ?: '-' }})
+                    </div>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-xs font-extrabold text-white bg-purple-600 hover:bg-purple-700 cursor-pointer shadow-sm">
+                        <i class="ph-bold ph-stamp text-base"></i>
+                        <span>TTD BondedZone (Acknowledge by)</span>
+                    </button>
+                </form>
+            @endif
+
+            @if($gatePass && ($gatePass->isBondedZoneSigned() || $gatePass->isApproved()) && ! $gatePass->isSecurityChecked() && $user?->canSignSecurity())
                 <form action="{{ route('gate-pass.sign-stage', [$gatePass->id, \App\Models\SignatureStamp::ROLE_SECURITY_CHECKED]) }}" method="POST" class="mt-4 pt-4 border-t border-gray-100 flex items-center justify-between gap-3">
                     @csrf
                     <div class="text-[11px] text-gray-500">
@@ -395,7 +417,7 @@
                 @else
                     <div class="p-5 rounded-xl border border-dashed border-gray-300 bg-gray-50 text-center text-xs text-gray-500">
                         <i class="ph-bold ph-stamp text-3xl text-gray-300 mb-2 block"></i>
-                        Semua tahap approval (<strong>Supervisor, Manager, dan Security</strong>) menggunakan TTD digital &amp; QR Code masing-masing. Pratinjau stempel <em>Authorized by</em> akan tampil di sini setelah <strong>Manager</strong> menandatangani.
+                        Semua tahap approval (<strong>Supervisor, Manager, BondedZone, dan Security</strong>) menggunakan TTD digital &amp; QR Code masing-masing. Pratinjau stempel <em>Authorized by</em> akan tampil di sini setelah <strong>Manager</strong> menandatangani.
                     </div>
                 @endif
             </div>

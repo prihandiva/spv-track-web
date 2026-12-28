@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BannedEntry;
+use App\Models\GateEntry;
+use App\Models\InboundEntry;
 use App\Models\Karyawan;
 use App\Models\Shipment;
 use App\Models\User;
@@ -23,6 +26,10 @@ class DashboardController extends Controller
         if (! $currentUser) {
             abort(401, 'Silakan login terlebih dahulu untuk mengakses dashboard.');
         }
+
+        $allowedTabs = $this->resolveAllowedTabs($currentUser);
+        $requestedTab = (string) $request->query('tab', $allowedTabs[0]);
+        $activeTab = in_array($requestedTab, $allowedTabs, true) ? $requestedTab : $allowedTabs[0];
 
         // Overall stats
         $totalShipments = Shipment::count();
@@ -236,8 +243,15 @@ class DashboardController extends Controller
             ->take(6)
             ->get();
 
+        $inboundDashboard = $this->buildInboundDashboardData($todayDate);
+        $gateDashboard = $this->buildGateDashboardData($todayDate);
+
         return view('dashboard', [
             'currentUser' => $currentUser,
+            'allowedTabs' => $allowedTabs,
+            'activeTab' => $activeTab,
+            'inboundDashboard' => $inboundDashboard,
+            'gateDashboard' => $gateDashboard,
             'totalShipments' => $totalShipments,
             'totalSubmitted' => $totalSubmitted,
             'totalDraft' => $totalDraft,
@@ -601,5 +615,348 @@ class DashboardController extends Controller
                 'incomplete_sop' => $enriched->where('kpi_is_complete_sop', false)->count(),
             ],
         ]);
+    }
+
+    /**
+     * Determine which Dashboard tabs are accessible for the given user.
+     *
+     * @return list<string>
+     */
+    private function resolveAllowedTabs(User $user): array
+    {
+        if ($user->isSuperadmin() || $user->isSupervisor()) {
+            return ['outbound', 'inbound', 'gate'];
+        }
+
+        if ($user->isBondedZone()) {
+            return ['outbound', 'inbound'];
+        }
+
+        if ($user->isSecurity()) {
+            return ['gate'];
+        }
+
+        if ($user->isAdmin() && $user->isInboundScope()) {
+            return ['inbound', 'gate'];
+        }
+
+        if ($user->isInboundScope()) {
+            return ['inbound'];
+        }
+
+        return ['outbound'];
+    }
+
+    private function buildInboundDashboardData(Carbon $todayDate): array
+    {
+        $activeStatuses = [
+            GateEntry::STATUS_CHECKED_IN,
+            GateEntry::STATUS_APPROVED,
+            GateEntry::STATUS_IN_PROCESS,
+            GateEntry::STATUS_READY_OUT,
+        ];
+
+        $inboundBase = GateEntry::query()
+            ->where(fn ($q) => $q->where('purpose', GateEntry::PURPOSE_BONGKAR)->orWhereIn('user_category', ['RAW MATERIAL', 'RM']));
+
+        $allInboundRows = (clone $inboundBase)
+            ->with(['inboundEntry'])
+            ->get(['id', 'status', 'goods_type', 'supplier_customer', 'checked_in_at', 'checked_out_at', 'wb_in_at', 'wb_out_at']);
+
+        $completedDwells = $allInboundRows
+            ->where('status', GateEntry::STATUS_CHECKED_OUT)
+            ->filter(fn ($e) => $e->checked_in_at && $e->checked_out_at)
+            ->map(fn ($e) => $e->checked_in_at->diffInMinutes($e->checked_out_at));
+
+        $wbDurations = $allInboundRows
+            ->filter(fn ($e) => $e->wb_in_at && $e->wb_out_at)
+            ->map(fn ($e) => $e->wb_in_at->diffInMinutes($e->wb_out_at));
+
+        $avgMinutes = $completedDwells->isNotEmpty() ? (int) round($completedDwells->avg()) : null;
+        $avgWbMinutes = $wbDurations->isNotEmpty() ? (int) round($wbDurations->avg()) : null;
+
+        $bondedApproved = InboundEntry::where('bonded_status', InboundEntry::BONDED_APPROVED)->count();
+        $bondedPendingMerah = InboundEntry::where('bonded_status', InboundEntry::BONDED_PENDING)->count();
+        $bondedRejected = InboundEntry::where('bonded_status', InboundEntry::BONDED_REJECTED)->count();
+        $bondedPendingReview = InboundEntry::where('bonded_status', InboundEntry::BONDED_PENDING_REVIEW)->count();
+        $totalReviewed = $bondedApproved + $bondedPendingMerah + $bondedRejected;
+
+        $topGoods = $allInboundRows
+            ->groupBy(fn ($r) => $r->goods_type ?: 'LAINNYA')
+            ->map(fn ($grp) => $grp->count())
+            ->sortDesc()
+            ->take(6);
+
+        $topSuppliers = $allInboundRows
+            ->filter(fn ($r) => filled($r->supplier_customer))
+            ->groupBy(fn ($r) => $r->supplier_customer)
+            ->map(fn ($grp) => $grp->count())
+            ->sortDesc()
+            ->take(6);
+
+        return [
+            'active_count' => $allInboundRows->whereIn('status', $activeStatuses)->count(),
+            'today_count' => $allInboundRows->filter(fn ($r) => $r->checked_in_at && $r->checked_in_at->isSameDay($todayDate))->count(),
+            'waiting_wb_out' => $allInboundRows->whereIn('status', $activeStatuses)->filter(fn ($r) => is_null($r->wb_out_at) && strtoupper((string) $r->goods_type) !== 'PULP')->count(),
+            'pending_bonded' => $bondedPendingReview + $bondedPendingMerah,
+            'bonded_approved' => $bondedApproved,
+            'bonded_flagged' => $bondedPendingMerah + $bondedRejected,
+            'bonded_approval_rate' => $totalReviewed > 0 ? round(($bondedApproved / $totalReviewed) * 100, 1) : 0,
+            'completed_count' => $allInboundRows->where('status', GateEntry::STATUS_CHECKED_OUT)->count(),
+            'total_count' => $allInboundRows->count(),
+            'pulp_free_wb_count' => $allInboundRows->filter(fn ($r) => strtoupper((string) $r->goods_type) === 'PULP')->count(),
+            'avg_wb_formatted' => $avgWbMinutes !== null ? Shipment::formatDurationMinutes($avgWbMinutes) : '-',
+            'avg_dwell_formatted' => $avgMinutes !== null ? Shipment::formatDurationMinutes($avgMinutes) : '-',
+            'recent' => (clone $inboundBase)->with(['inboundEntry'])->orderByDesc('checked_in_at')->take(8)->get(),
+            'kpi_periods' => $this->buildMultiPeriodGateData(clone $inboundBase, $todayDate),
+            'status_breakdown' => [
+                'waiting_unloading' => $allInboundRows->whereIn('status', $activeStatuses)->filter(fn ($r) => is_null($r->inboundEntry))->count(),
+                'pending_review' => $bondedPendingReview,
+                'bonded_approved' => $bondedApproved,
+                'bonded_pending' => $bondedPendingMerah,
+                'bonded_rejected' => $bondedRejected,
+            ],
+            'top_goods' => [
+                'labels' => $topGoods->keys()->values()->all(),
+                'counts' => $topGoods->values()->all(),
+            ],
+            'top_suppliers' => [
+                'labels' => $topSuppliers->keys()->values()->all(),
+                'counts' => $topSuppliers->values()->all(),
+            ],
+            'charts' => $this->buildGateChartsData(clone $inboundBase, 'goods_type'),
+        ];
+    }
+
+    private function buildGateDashboardData(Carbon $todayDate): array
+    {
+        $activeStatuses = [
+            GateEntry::STATUS_CHECKED_IN,
+            GateEntry::STATUS_APPROVED,
+            GateEntry::STATUS_IN_PROCESS,
+            GateEntry::STATUS_READY_OUT,
+        ];
+
+        $allRows = GateEntry::get(['id', 'status', 'user_category', 'purpose', 'goods_type', 'transporter_name', 'checked_in_at', 'checked_out_at', 'wb_in_at', 'wb_out_at']);
+
+        $completedDwells = $allRows
+            ->where('status', GateEntry::STATUS_CHECKED_OUT)
+            ->filter(fn ($e) => $e->checked_in_at && $e->checked_out_at)
+            ->map(fn ($e) => $e->checked_in_at->diffInMinutes($e->checked_out_at));
+
+        $avgMinutes = $completedDwells->isNotEmpty() ? (int) round($completedDwells->avg()) : null;
+
+        $outboundCount = $allRows->filter(fn ($r) => $r->purpose === GateEntry::PURPOSE_MUAT || strtoupper((string) $r->user_category) === 'DISPATH')->count();
+        $inboundCount = $allRows->filter(fn ($r) => $r->purpose === GateEntry::PURPOSE_BONGKAR || in_array(strtoupper((string) $r->user_category), ['RAW MATERIAL', 'RM'], true))->count();
+        $otherDeptCount = max(0, $allRows->count() - $outboundCount - $inboundCount);
+
+        $waitingWbIn = $allRows->whereIn('status', $activeStatuses)
+            ->filter(fn ($r) => is_null($r->wb_in_at) && strtoupper((string) $r->goods_type) !== 'PULP' && ($r->purpose === GateEntry::PURPOSE_BONGKAR || in_array(strtoupper((string) $r->user_category), ['RAW MATERIAL', 'RM'], true)))
+            ->count();
+        $waitingWbOut = $allRows->whereIn('status', $activeStatuses)
+            ->filter(fn ($r) => ! is_null($r->wb_in_at) && is_null($r->wb_out_at) && strtoupper((string) $r->goods_type) !== 'PULP')
+            ->count();
+
+        $statusBreakdown = [
+            'checked_in' => $allRows->where('status', GateEntry::STATUS_CHECKED_IN)->count(),
+            'approved' => $allRows->where('status', GateEntry::STATUS_APPROVED)->count(),
+            'in_process' => $allRows->where('status', GateEntry::STATUS_IN_PROCESS)->count(),
+            'ready_out' => $allRows->where('status', GateEntry::STATUS_READY_OUT)->count(),
+            'checked_out' => $allRows->where('status', GateEntry::STATUS_CHECKED_OUT)->count(),
+            'cancelled' => $allRows->where('status', GateEntry::STATUS_CANCELLED)->count(),
+        ];
+
+        $categoryGroups = $allRows
+            ->groupBy(fn ($r) => $r->user_category ?: 'LAINNYA')
+            ->map(fn ($grp) => $grp->count())
+            ->sortDesc()
+            ->take(6);
+
+        $purposeGroups = $allRows
+            ->groupBy(fn ($r) => $r->purpose ?: 'LAINNYA')
+            ->map(fn ($grp) => $grp->count())
+            ->sortDesc();
+
+        $topTransporters = $allRows
+            ->filter(fn ($r) => filled($r->transporter_name))
+            ->groupBy(fn ($r) => $r->transporter_name)
+            ->map(fn ($grp) => $grp->count())
+            ->sortDesc()
+            ->take(6);
+
+        return [
+            'in_plant_total' => $allRows->whereIn('status', $activeStatuses)->count(),
+            'waiting_count' => $allRows->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED])->count(),
+            'ready_out_count' => $allRows->where('status', GateEntry::STATUS_READY_OUT)->count(),
+            'checked_in_today' => $allRows->filter(fn ($r) => $r->checked_in_at && $r->checked_in_at->isSameDay($todayDate))->count(),
+            'checked_out_today' => $allRows->where('status', GateEntry::STATUS_CHECKED_OUT)->filter(fn ($r) => $r->checked_out_at && $r->checked_out_at->isSameDay($todayDate))->count(),
+            'banned_active_count' => BannedEntry::where('is_active', true)->count(),
+            'total_all' => $allRows->count(),
+            'outbound_count' => $outboundCount,
+            'inbound_count' => $inboundCount,
+            'other_dept_count' => $otherDeptCount,
+            'waiting_wb_in' => $waitingWbIn,
+            'waiting_wb_out' => $waitingWbOut,
+            'avg_dwell_formatted' => $avgMinutes !== null ? Shipment::formatDurationMinutes($avgMinutes) : '-',
+            'recent' => GateEntry::orderByDesc('checked_in_at')->take(8)->get(),
+            'kpi_periods' => $this->buildMultiPeriodGateData(GateEntry::query(), $todayDate),
+            'status_breakdown' => $statusBreakdown,
+            'category_breakdown' => [
+                'labels' => $categoryGroups->keys()->values()->all(),
+                'counts' => $categoryGroups->values()->all(),
+            ],
+            'purpose_breakdown' => [
+                'labels' => $purposeGroups->keys()->values()->all(),
+                'counts' => $purposeGroups->values()->all(),
+            ],
+            'top_transporters' => [
+                'labels' => $topTransporters->keys()->values()->all(),
+                'counts' => $topTransporters->values()->all(),
+            ],
+            'charts' => $this->buildGateChartsData(GateEntry::query(), 'user_category'),
+        ];
+    }
+
+    private function buildMultiPeriodGateData(\Illuminate\Database\Eloquent\Builder $query, Carbon $now): array
+    {
+        $currentYear = $now->year;
+        $rows = $query->get(['status', 'checked_in_at', 'checked_out_at'])
+            ->map(function ($r) {
+                $date = $r->checked_in_at ? $r->checked_in_at->copy()->timezone('Asia/Jakarta') : null;
+                $dwell = ($r->status === GateEntry::STATUS_CHECKED_OUT && $r->checked_in_at && $r->checked_out_at)
+                    ? $r->checked_in_at->diffInMinutes($r->checked_out_at)
+                    : null;
+
+                return [
+                    'status' => $r->status,
+                    'date' => $date,
+                    'year' => $date?->year,
+                    'month' => $date?->month,
+                    'date_str' => $date?->format('Y-m-d'),
+                    'dwell' => $dwell,
+                ];
+            })
+            ->filter(fn ($item) => ! is_null($item['date']));
+
+        $summarize = function (array $labels, array $totals, array $completed, $dwellCollection, string $title, string $badge): array {
+            $sumTotal = array_sum($totals);
+            $sumCompleted = array_sum($completed);
+            $sumActive = max(0, $sumTotal - $sumCompleted);
+            $rate = $sumTotal > 0 ? round(($sumCompleted / $sumTotal) * 100, 1) : 0;
+            $avgDwell = $dwellCollection->isNotEmpty() ? (int) round($dwellCollection->avg()) : null;
+
+            return [
+                'title' => $title,
+                'badge' => $badge,
+                'labels' => $labels,
+                'totals' => $totals,
+                'submitted' => $completed,
+                'drafts' => array_map(fn ($t, $c) => max(0, $t - $c), $totals, $completed),
+                'summary' => [
+                    'total' => $sumTotal,
+                    'submitted' => $sumCompleted,
+                    'draft' => $sumActive,
+                    'rate' => $rate,
+                    'lead_time' => $avgDwell !== null ? Shipment::formatDurationMinutes($avgDwell) : '-',
+                ],
+            ];
+        };
+
+        // 1. Harian (14 hari terakhir)
+        $dailyLabels = $dailyTotals = $dailyCompleted = [];
+        $cutoff = $now->copy()->subDays(13)->format('Y-m-d');
+        for ($i = 13; $i >= 0; $i--) {
+            $day = $now->copy()->subDays($i);
+            $dayStr = $day->format('Y-m-d');
+            $dailyLabels[] = $day->translatedFormat('d M');
+            $matched = $rows->where('date_str', $dayStr);
+            $dailyTotals[] = $matched->count();
+            $dailyCompleted[] = $matched->where('status', GateEntry::STATUS_CHECKED_OUT)->count();
+        }
+        $dailyDwells = $rows->filter(fn ($r) => $r['date_str'] >= $cutoff && ! is_null($r['dwell']))->pluck('dwell');
+
+        // 2. Bulanan (12 bulan tahun berjalan)
+        $monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        $monthlyTotals = $monthlyCompleted = [];
+        for ($m = 1; $m <= 12; $m++) {
+            $matched = $rows->where('year', $currentYear)->where('month', $m);
+            $monthlyTotals[] = $matched->count();
+            $monthlyCompleted[] = $matched->where('status', GateEntry::STATUS_CHECKED_OUT)->count();
+        }
+        $monthlyDwells = $rows->filter(fn ($r) => $r['year'] == $currentYear && ! is_null($r['dwell']))->pluck('dwell');
+
+        // 3. Kuartalan (Q1 - Q4)
+        $quarterLabels = ['Q1 (Jan - Mar)', 'Q2 (Apr - Jun)', 'Q3 (Jul - Sep)', 'Q4 (Okt - Des)'];
+        $quarterlyTotals = $quarterlyCompleted = [];
+        for ($q = 1; $q <= 4; $q++) {
+            $startM = ($q - 1) * 3 + 1;
+            $endM = $q * 3;
+            $matched = $rows->where('year', $currentYear)->filter(fn ($r) => $r['month'] >= $startM && $r['month'] <= $endM);
+            $quarterlyTotals[] = $matched->count();
+            $quarterlyCompleted[] = $matched->where('status', GateEntry::STATUS_CHECKED_OUT)->count();
+        }
+
+        // 4. Tahunan (5 tahun terakhir)
+        $yearLabels = $yearlyTotals = $yearlyCompleted = [];
+        $startYear = $currentYear - 4;
+        for ($y = $startYear; $y <= $currentYear; $y++) {
+            $yearLabels[] = (string) $y;
+            $matched = $rows->where('year', $y);
+            $yearlyTotals[] = $matched->count();
+            $yearlyCompleted[] = $matched->where('status', GateEntry::STATUS_CHECKED_OUT)->count();
+        }
+        $yearlyDwells = $rows->filter(fn ($r) => $r['year'] >= $startYear && $r['year'] <= $currentYear && ! is_null($r['dwell']))->pluck('dwell');
+
+        return [
+            'harian' => $summarize($dailyLabels, $dailyTotals, $dailyCompleted, $dailyDwells, 'Tren Harian (14 Hari Terakhir)', '14 Hari Terakhir'),
+            'bulanan' => $summarize($monthNames, $monthlyTotals, $monthlyCompleted, $monthlyDwells, 'Tren Bulanan (Tahun '.$currentYear.')', '12 Bulan Tahun '.$currentYear),
+            'kuartalan' => $summarize($quarterLabels, $quarterlyTotals, $quarterlyCompleted, $monthlyDwells, 'Tren Kuartalan (Tahun '.$currentYear.')', 'Q1 - Q4 Tahun '.$currentYear),
+            'tahunan' => $summarize($yearLabels, $yearlyTotals, $yearlyCompleted, $yearlyDwells, 'Tren Tahunan (5 Tahun Terakhir)', $startYear.' - '.$currentYear),
+        ];
+    }
+
+    private function buildGateChartsData(\Illuminate\Database\Eloquent\Builder $query, string $groupField): array
+    {
+        $rows = $query->get(['checked_in_at', 'checked_out_at', 'status', 'shift', 'user_category', 'goods_type']);
+
+        // 1. Distribusi Jam Kedatangan (00..23 WIB)
+        $hourlyCounts = array_fill(0, 24, 0);
+        foreach ($rows as $r) {
+            if ($r->checked_in_at) {
+                $hr = (int) $r->checked_in_at->copy()->timezone('Asia/Jakarta')->format('G');
+                $hourlyCounts[$hr]++;
+            }
+        }
+
+        // 2. Rata-rata Waktu di Dalam SPV (menit) per Kategori / Jenis Barang
+        $dwellGroups = $rows
+            ->filter(fn ($r) => $r->status === GateEntry::STATUS_CHECKED_OUT && $r->checked_in_at && $r->checked_out_at)
+            ->groupBy(fn ($r) => $r->{$groupField} ?: 'LAINNYA')
+            ->map(fn ($grp) => (int) round($grp->avg(fn ($r) => $r->checked_in_at->diffInMinutes($r->checked_out_at))))
+            ->sortDesc()
+            ->take(8);
+
+        // 3. Kedatangan per Shift (DAY vs NIGHT) per Kategori / Jenis Barang
+        $shiftGroups = $rows
+            ->groupBy(fn ($r) => $r->{$groupField} ?: 'LAINNYA')
+            ->map(fn ($grp) => [
+                'total' => $grp->count(),
+                'day' => $grp->where('shift', GateEntry::SHIFT_DAY)->count(),
+                'night' => $grp->where('shift', GateEntry::SHIFT_NIGHT)->count(),
+            ])
+            ->sortByDesc('total')
+            ->take(7);
+
+        return [
+            'hourly_labels' => array_map(fn ($h) => sprintf('%02d:00', $h), range(0, 23)),
+            'hourly_counts' => array_values($hourlyCounts),
+            'dwell_labels' => $dwellGroups->keys()->values()->all(),
+            'dwell_minutes' => $dwellGroups->values()->all(),
+            'shift_labels' => $shiftGroups->keys()->values()->all(),
+            'shift_day' => $shiftGroups->pluck('day')->values()->all(),
+            'shift_night' => $shiftGroups->pluck('night')->values()->all(),
+            'total_day' => $rows->where('shift', GateEntry::SHIFT_DAY)->count(),
+            'total_night' => $rows->where('shift', GateEntry::SHIFT_NIGHT)->count(),
+        ];
     }
 }

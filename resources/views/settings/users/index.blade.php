@@ -441,6 +441,7 @@
                                         <option value="admin">Admin Warehouse (+ Buat Draft Gate Pass &amp; Laporan)</option>
                                         <option value="supervisor">Supervisor Warehouse (+ TTD Requested &amp; Issued by)</option>
                                         <option value="manager">Manager (+ TTD Authorized by)</option>
+                                        <option value="bondedzone">Bonded Zone (+ Approval Inbound &amp; TTD Acknowledge by)</option>
                                         <option value="security">Security (+ TTD Security Checked by)</option>
                                         <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP &amp; Sistem)</option>
                                     </select>
@@ -572,6 +573,7 @@
                                         <option value="admin">Admin Warehouse (+ Buat Draft Gate Pass &amp; Laporan)</option>
                                         <option value="supervisor">Supervisor Warehouse (+ TTD Requested &amp; Issued by)</option>
                                         <option value="manager">Manager (+ TTD Authorized by)</option>
+                                        <option value="bondedzone">Bonded Zone (+ Approval Inbound &amp; TTD Acknowledge by)</option>
                                         <option value="security">Security (+ TTD Security Checked by)</option>
                                         <option value="superadmin">Super Administrator (+ Kelola Akun, Master SOP &amp; Sistem)</option>
                                     </select>

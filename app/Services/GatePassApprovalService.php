@@ -645,15 +645,22 @@ class GatePassApprovalService
                 'allowed' => $signer->canSignGatePass(),
                 'required_status' => [GatePass::STATUS_SUPERVISOR_SIGNED],
                 'next_status' => GatePass::STATUS_AUTHORIZED,
-                'error_role' => 'Hanya Manager atau Superadmin yang berwenang menandatangani Authorized by.',
-                'error_stage' => 'Gate Pass harus sudah ditandatangani Supervisor (Requested & Issued by) terlebih dahulu.',
+                'error_role' => 'Hanya Manager yang berwenang menandatangani Authorized by.',
+                'error_stage' => 'Gate Pass harus sudah ditandatangani Supervisor (Issued by) terlebih dahulu.',
+            ],
+            SignatureStamp::ROLE_ACKNOWLEDGE_BY => [
+                'allowed' => $signer->canSignBondedZone(),
+                'required_status' => [GatePass::STATUS_AUTHORIZED, 'approved'],
+                'next_status' => GatePass::STATUS_BONDED_ZONE_SIGNED,
+                'error_role' => 'Hanya role Bonded Zone yang berwenang menandatangani Acknowledge by.',
+                'error_stage' => 'Gate Pass harus sudah di-Authorized oleh Manager terlebih dahulu.',
             ],
             SignatureStamp::ROLE_SECURITY_CHECKED => [
                 'allowed' => $signer->canSignSecurity(),
-                'required_status' => [GatePass::STATUS_AUTHORIZED, 'approved'],
+                'required_status' => [GatePass::STATUS_BONDED_ZONE_SIGNED, GatePass::STATUS_AUTHORIZED, 'approved'],
                 'next_status' => GatePass::STATUS_SECURITY_CHECKED,
                 'error_role' => 'Hanya Security atau Superadmin yang berwenang menandatangani Security checked by.',
-                'error_stage' => 'Gate Pass harus sudah di-Authorized oleh Manager sebelum diperiksa Security.',
+                'error_stage' => 'Gate Pass harus sudah disetujui Manager dan Bonded Zone sebelum diperiksa Security.',
             ],
             default => throw new DomainException('Slot tanda tangan tidak dikenali.'),
         };
@@ -781,6 +788,9 @@ class GatePassApprovalService
                     $updates['stamp_image_path'] = $copiedTtdPath;
                     $updates['stamp_sha256'] = $ttdHash;
                     $updates['verification_token'] = $token;
+                } elseif ($roleSlot === SignatureStamp::ROLE_ACKNOWLEDGE_BY) {
+                    $updates['bonded_zone_signed_by'] = $signer->id;
+                    $updates['bonded_zone_signed_at'] = $signedAt;
                 } elseif ($roleSlot === SignatureStamp::ROLE_SECURITY_CHECKED) {
                     $updates['security_signed_by'] = $signer->id;
                     $updates['security_signed_at'] = $signedAt;
@@ -841,6 +851,23 @@ class GatePassApprovalService
         } catch (Throwable $e) {
             Storage::disk($disk)->delete($copiedTtdPath);
             throw $e;
+        }
+
+        // Sinkronkan GateEntry terkait menjadi ready_out setelah BondedZone menandatangani
+        if ($roleSlot === SignatureStamp::ROLE_ACKNOWLEDGE_BY) {
+            $nowJkt = now('Asia/Jakarta');
+            foreach ($gatePass->allShipments() as $linkedShipment) {
+                if ($linkedShipment->gate_entry_id) {
+                    $gateEntry = \App\Models\GateEntry::find($linkedShipment->gate_entry_id);
+                    if ($gateEntry && ! in_array($gateEntry->status, [\App\Models\GateEntry::STATUS_CHECKED_OUT, \App\Models\GateEntry::STATUS_CANCELLED], true)) {
+                        $gateEntry->update([
+                            'status' => \App\Models\GateEntry::STATUS_READY_OUT,
+                            'process_finished_at' => $gateEntry->process_finished_at ?? $nowJkt,
+                            'ready_out_at' => $gateEntry->ready_out_at ?? $nowJkt,
+                        ]);
+                    }
+                }
+            }
         }
 
         // PDF resmi diterbitkan SETELAH Security menandatangani (gate pass siap cetak)

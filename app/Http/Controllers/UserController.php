@@ -72,7 +72,7 @@ class UserController extends Controller
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->whereNull('deleted_at')],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')],
             'password' => ['required', 'string', 'min:6'],
-            'role' => ['required', 'in:superadmin,admin,supervisor,manager,security,operator'],
+            'role' => ['required', 'in:superadmin,admin,supervisor,manager,bondedzone,security,operator'],
             'logistics_scope' => [
                 Rule::requiredIf(fn () => in_array($request->input('role'), User::SCOPED_ROLES, true)),
                 'nullable',
@@ -122,7 +122,7 @@ class UserController extends Controller
             'username' => ['nullable', 'string', 'max:50', Rule::unique('users', 'username')->whereNull('deleted_at')->ignore($user->id)],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->whereNull('deleted_at')->ignore($user->id)],
             'password' => ['nullable', 'string', 'min:6'],
-            'role' => ['required', 'in:superadmin,admin,supervisor,manager,security,operator'],
+            'role' => ['required', 'in:superadmin,admin,supervisor,manager,bondedzone,security,operator'],
             'logistics_scope' => [
                 Rule::requiredIf(fn () => in_array($request->input('role'), User::SCOPED_ROLES, true)),
                 'nullable',
@@ -269,7 +269,7 @@ class UserController extends Controller
         }
 
         $updateExisting = $request->boolean('update_existing', true);
-        $allowedRoles = ['operator', 'admin', 'supervisor', 'manager', 'security', 'superadmin'];
+        $allowedRoles = ['operator', 'admin', 'supervisor', 'manager', 'bondedzone', 'security', 'superadmin'];
         $created = 0;
         $updated = 0;
         $skipped = 0;

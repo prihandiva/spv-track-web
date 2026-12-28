@@ -7,6 +7,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class GateEntry extends Model
@@ -14,6 +16,7 @@ class GateEntry extends Model
     use SoftDeletes;
 
     public const STATUS_CHECKED_IN = 'checked_in';
+    public const STATUS_APPROVED = 'approved';
     public const STATUS_IN_PROCESS = 'in_process';
     public const STATUS_READY_OUT = 'ready_out';
     public const STATUS_CHECKED_OUT = 'checked_out';
@@ -27,9 +30,14 @@ class GateEntry extends Model
 
     public const STATUS_META = [
         self::STATUS_CHECKED_IN => [
-            'label' => 'Masuk / Antre',
+            'label' => 'Masuk / Menunggu Approval',
             'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200',
             'dot_class' => 'bg-blue-500',
+        ],
+        self::STATUS_APPROVED => [
+            'label' => 'Siap Staging / Diarahkan',
+            'badge_class' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'dot_class' => 'bg-indigo-500',
         ],
         self::STATUS_IN_PROCESS => [
             'label' => 'Sedang Diproses',
@@ -78,6 +86,13 @@ class GateEntry extends Model
         'purpose',
         'shift',
         'notes',
+        'approved_by',
+        'approved_at',
+        'approval_notes',
+        'wb_in_at',
+        'wb_in_by',
+        'wb_out_at',
+        'wb_out_by',
         'status',
         'wb_ticket_photo_path',
         'staging_started_at',
@@ -93,6 +108,9 @@ class GateEntry extends Model
             'checked_in_at' => 'datetime',
             'checked_out_at' => 'datetime',
             'staging_started_at' => 'datetime',
+            'approved_at' => 'datetime',
+            'wb_in_at' => 'datetime',
+            'wb_out_at' => 'datetime',
             'loading_started_at' => 'datetime',
             'process_finished_at' => 'datetime',
             'ready_out_at' => 'datetime',
@@ -110,7 +128,22 @@ class GateEntry extends Model
 
     public function requiresWeighBridgeTicket(): bool
     {
-        return FormatHelper::toUpper((string) $this->goods_type) !== 'PULP';
+        $goods = FormatHelper::toUpper((string) $this->goods_type);
+        if ($goods === 'PULP') {
+            return false;
+        }
+
+        $master = GateGoodsType::where('name', $goods)->first();
+
+        return $master ? (bool) $master->requires_wb_weighing : true;
+    }
+
+    public function requiresBondedApproval(): bool
+    {
+        $goods = FormatHelper::toUpper((string) $this->goods_type);
+        $master = GateGoodsType::where('name', $goods)->first();
+
+        return $master ? (bool) $master->requires_bonded_approval : false;
     }
 
     public function getStatusMetaAttribute(): array
@@ -267,5 +300,117 @@ class GateEntry extends Model
     public function checkedOutUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'checked_out_by')->withTrashed();
+    }
+
+    public function approvedByUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'approved_by')->withTrashed();
+    }
+
+    public function wbInUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'wb_in_by')->withTrashed();
+    }
+
+    public function wbOutUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'wb_out_by')->withTrashed();
+    }
+
+    public function shipments(): HasMany
+    {
+        return $this->hasMany(Shipment::class, 'gate_entry_id');
+    }
+
+    public function inboundEntry(): HasOne
+    {
+        return $this->hasOne(InboundEntry::class, 'gate_entry_id');
+    }
+
+    public function isOutboundDispatch(): bool
+    {
+        return $this->purpose === self::PURPOSE_MUAT
+            || in_array(strtoupper((string) $this->user_category), ['DISPATH', 'DISPATCH'], true);
+    }
+
+    /**
+     * Evaluates linked Outbound Shipments & Gate Passes for Check-Out guard.
+     *
+     * @return array{blocked: bool, reason: ?string, ready_gate_passes: \Illuminate\Support\Collection<int, GatePass>}
+     */
+    public function outboundGatePassState(): array
+    {
+        $shipments = $this->relationLoaded('shipments')
+            ? $this->shipments
+            : $this->shipments()->with(['gatePass', 'gatePasses'])->get();
+
+        if ($shipments->isEmpty()) {
+            return [
+                'blocked' => false,
+                'reason' => null,
+                'ready_gate_passes' => collect(),
+            ];
+        }
+
+        $readyGatePasses = collect();
+
+        foreach ($shipments as $shipment) {
+            $gatePass = $shipment->gatePasses->first() ?? $shipment->gatePass;
+            if (! $gatePass) {
+                return [
+                    'blocked' => true,
+                    'reason' => "Shipment {$shipment->packing_list_no} ({$shipment->plat_nomor}) belum memiliki Gate Pass yang siap keluar. Pastikan proses staging selesai serta Gate Pass sudah ditandatangani Supervisor dan Manager.",
+                    'ready_gate_passes' => collect(),
+                ];
+            }
+
+            if ($gatePass->status === GatePass::STATUS_BONDED_ZONE_SIGNED) {
+                $readyGatePasses->push($gatePass);
+                continue;
+            }
+
+            if ($gatePass->status === GatePass::STATUS_SECURITY_CHECKED) {
+                continue;
+            }
+
+            return [
+                'blocked' => true,
+                'reason' => "Gate Pass {$gatePass->gate_pass_no} belum selesai ditandatangani Supervisor, Manager, dan BondedZone (status saat ini: {$gatePass->status}).",
+                'ready_gate_passes' => collect(),
+            ];
+        }
+
+        return [
+            'blocked' => false,
+            'reason' => null,
+            'ready_gate_passes' => $readyGatePasses->unique('id')->values(),
+        ];
+    }
+
+    /**
+     * Returns UI & guard block info before Check-Out, or null if ready to Check-Out.
+     *
+     * @return ?array{short: string, reason: string}
+     */
+    public function checkOutBlockInfo(): ?array
+    {
+        if ($this->purpose === self::PURPOSE_BONGKAR && $this->requiresWeighBridgeTicket() && $this->wb_out_at === null) {
+            return [
+                'short' => 'Tunggu WB Out',
+                'reason' => "Belum dilakukan Timbang Out oleh Admin WB (Inbound).",
+            ];
+        }
+
+        if ($this->isOutboundDispatch()) {
+            $guard = $this->outboundGatePassState();
+            if ($guard['blocked']) {
+                return [
+                    'short' => 'Tunggu Gate Pass',
+                    'reason' => (string) $guard['reason'],
+                ];
+            }
+        }
+
+        return null;
     }
 }

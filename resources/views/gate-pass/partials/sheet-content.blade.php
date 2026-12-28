@@ -189,23 +189,9 @@
             </table>
         </div>
 
-        <!-- Signature Grid (2x3) -->
+        <!-- Signature Grid (2x3: Issued by -> Authorized by -> Carrier | Acknowledge by -> Security checked by -> Vendor recipient) -->
         <table class="gp-sig-table">
             <tr>
-                <td style="padding: 4px 6px;">
-                    <table class="gp-sig-header">
-                        <tr>
-                            <td style="font-weight: bold;">Requested by</td>
-                            <td style="text-align:right; padding-right:12px;">Date</td>
-                        </tr>
-                    </table>
-                    @if(! empty($gpAllStamps['requested_issued']))
-                        @include('gate-pass.partials.stamp-box', ['stampData' => $gpAllStamps['requested_issued']])
-                    @else
-                        <div style="margin-top: 14px; font-size: 7pt; color: #9ca3af; font-style: italic;">(Menunggu TTD Supervisor)</div>
-                        <div class="gp-sig-name-footer" style="margin-top: 8px;">Name</div>
-                    @endif
-                </td>
                 <td style="padding: 4px 6px;">
                     <table class="gp-sig-header">
                         <tr>
@@ -217,6 +203,25 @@
                         @include('gate-pass.partials.stamp-box', ['stampData' => $gpAllStamps['requested_issued']])
                     @else
                         <div style="margin-top: 14px; font-size: 7pt; color: #9ca3af; font-style: italic;">(Menunggu TTD Supervisor)</div>
+                        <div class="gp-sig-name-footer" style="margin-top: 8px;">Name</div>
+                    @endif
+                </td>
+                <!-- Authorized by: Manager Barcode Approval Stamp -->
+                <td style="padding: 4px 6px;">
+                    <table class="gp-sig-header">
+                        <tr>
+                            <td style="font-weight: bold;">Authorized by</td>
+                            <td style="text-align:right; font-size:7pt;">Date<br>Time</td>
+                        </tr>
+                    </table>
+                    @if(! empty($gpAllStamps['authorized_by']))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => $gpAllStamps['authorized_by']])
+                    @elseif($gp && $gp->isApproved() && $gpFallbackStampUri)
+                        <div class="gp-stamp-wrap">
+                            <img src="{{ $gpFallbackStampUri }}" class="gp-stamp-img" alt="QR Approval Stamp">
+                        </div>
+                    @else
+                        <div style="margin-top: 14px; font-size: 7pt; color: #9ca3af; font-style: italic;">(Menunggu QR Approval Manager)</div>
                         <div class="gp-sig-name-footer" style="margin-top: 8px;">Name</div>
                     @endif
                 </td>
@@ -233,23 +238,19 @@
                 </td>
             </tr>
             <tr>
-                <!-- Authorized by: Manager Barcode Approval Stamp -->
+                <!-- Acknowledge by: BondedZone -->
                 <td style="padding: 4px 6px;">
                     <table class="gp-sig-header">
                         <tr>
-                            <td style="font-weight: bold;">Authorized by</td>
+                            <td style="font-weight: bold;">Acknowledge by</td>
                             <td style="text-align:right; font-size:7pt;">Date<br>Time</td>
                         </tr>
                     </table>
-                    @if(! empty($gpAllStamps['authorized_by']))
-                        @include('gate-pass.partials.stamp-box', ['stampData' => $gpAllStamps['authorized_by']])
-                    @elseif($gp && $gp->isApproved() && $gpFallbackStampUri)
-                        <div class="gp-stamp-wrap">
-                            <img src="{{ $gpFallbackStampUri }}" class="gp-stamp-img" alt="QR Approval Stamp">
-                        </div>
+                    @if(! empty($gpAllStamps['acknowledge_by']))
+                        @include('gate-pass.partials.stamp-box', ['stampData' => $gpAllStamps['acknowledge_by']])
                     @else
-                        <div style="margin-top: 24px; font-size: 7.5pt; color: #9ca3af; font-style: italic;">(Menunggu QR Approval Manager)</div>
-                        <div class="gp-sig-name-footer" style="margin-top: 12px;">Name</div>
+                        <div style="margin-top: 24px; font-size: 7.2pt; color: #9ca3af; font-style: italic;">(Menunggu TTD BondedZone)</div>
+                        <div class="gp-sig-name-footer" style="margin-top: 10px;">Name</div>
                     @endif
                 </td>
                 <td style="padding: 4px 6px;">

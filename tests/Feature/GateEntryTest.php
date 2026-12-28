@@ -112,6 +112,8 @@ class GateEntryTest extends TestCase
             'plate_number' => 'b1234ban',
             'user_category' => 'RAW MATERIAL',
             'goods_type' => 'PULP',
+            'transporter_name' => 'PT BANNED TRANS',
+            'supplier_customer' => 'PT SUPPLIER',
             'purpose' => 'BONGKAR',
             'shift' => 'DAY',
         ]);
@@ -133,6 +135,7 @@ class GateEntryTest extends TestCase
             'purpose' => 'BONGKAR',
             'shift' => 'DAY',
             'checked_in_at' => now('Asia/Jakarta')->subHours(2),
+            'wb_out_at' => now('Asia/Jakarta')->subMinutes(5),
             'checked_in_by' => $security->id,
             'checked_in_security_name' => 'WAWAN',
             'status' => GateEntry::STATUS_CHECKED_IN,
@@ -206,9 +209,12 @@ class GateEntryTest extends TestCase
         $this->actingAs($security)
             ->put(route('gate-entry.update', $entry), [
                 'driver_name' => '  baru   dikoreksi ',
+                'driver_ktp' => '3214010711910004',
                 'plate_number' => 'b2222bb',
                 'user_category' => 'DISPATH',
                 'goods_type' => 'FIBER LOKAL',
+                'transporter_name' => 'PT RAPI TRANS',
+                'supplier_customer' => 'PT SHINWA',
                 'purpose' => 'MUAT',
                 'shift' => 'DAY',
                 'shipment_group' => '12345678',
@@ -252,9 +258,12 @@ class GateEntryTest extends TestCase
         $this->actingAs($security)
             ->put(route('gate-entry.update', $entry), [
                 'driver_name' => 'YATA',
+                'driver_ktp' => '3214010711910005',
                 'plate_number' => 'H 9027 OH',
                 'user_category' => 'DISPATH',
                 'goods_type' => 'SODIUM LOKAL',
+                'transporter_name' => 'PT TRANS',
+                'supplier_customer' => 'PT CUST',
                 'purpose' => 'MUAT',
                 'shift' => 'NIGHT',
             ])
@@ -302,6 +311,8 @@ class GateEntryTest extends TestCase
                 'plate_number' => 'B 8888 NEW',
                 'user_category' => 'RAW MATERIAL',
                 'goods_type' => 'CAUSTIC',
+                'transporter_name' => 'RUDY SALEH JAYA',
+                'supplier_customer' => 'ASAHIMAS CHEMICAL',
                 'purpose' => 'BONGKAR',
                 'shift' => 'DAY',
             ])
@@ -426,6 +437,75 @@ class GateEntryTest extends TestCase
             $this->assertSame('Status Banned', $sheet2->getCell('X1')->getValue());
             $lastBannedRow = $sheet2->getHighestRow();
             $this->assertSame('BANNED TEST', $sheet2->getCell("H{$lastBannedRow}")->getValue());
+        } finally {
+            @unlink($tmpFile);
+        }
+    }
+
+    public function test_security_can_import_excel_and_skip_duplicates(): void
+    {
+        $security = User::factory()->create(['role' => 'security', 'name' => 'WAWAN']);
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet1 = $spreadsheet->getActiveSheet();
+        $sheet1->setTitle('In Out Transporters');
+        $sheet1->setCellValue('A3', 12);
+        $sheet1->setCellValue('B3', '2026-12-20');
+        $sheet1->setCellValue('C3', '08:30');
+        $sheet1->setCellValue('D3', 'WAWAN');
+        $sheet1->setCellValue('E3', '2026-12-20');
+        $sheet1->setCellValue('F3', '11:45');
+        $sheet1->setCellValue('G3', 'ERLIN');
+        $sheet1->setCellValue('H3', 'IMPORT DRIVER');
+        $sheet1->setCellValue('I3', '3214010101900001');
+        $sheet1->setCellValue('Q3', 'B9999IMP');
+        $sheet1->setCellValue('R3', 'DISPATH');
+        $sheet1->setCellValue('S3', 'FIBER LOKAL');
+        $sheet1->setCellValue('T3', 'PT IMPORT TRANS');
+        $sheet1->setCellValue('U3', 'PT CUSTOMER IMPORT');
+        $sheet1->setCellValue('V3', 'MUAT');
+        $sheet1->setCellValue('W3', 'DAY');
+
+        $sheet2 = $spreadsheet->createSheet();
+        $sheet2->setTitle('List Banned Entry');
+        $sheet2->setCellValue('H3', 'DRIVER BANNED IMPORT');
+        $sheet2->setCellValue('Q3', 'B1111BAN');
+        $sheet2->setCellValue('X3', 'MELANGGAR SOP');
+
+        $tmpFile = tempnam(sys_get_temp_dir(), 'gate_import_') . '.xlsx';
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $writer->save($tmpFile);
+
+        try {
+            $upload = new UploadedFile($tmpFile, 'import.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
+
+            $this->actingAs($security)
+                ->post(route('gate-entry.import'), ['file' => $upload])
+                ->assertRedirect(route('gate-entry.index', ['tab' => 'all']))
+                ->assertSessionHas('success');
+
+            $this->assertDatabaseHas('gate_entries', [
+                'no_antri_timbang' => 12,
+                'driver_name' => 'IMPORT DRIVER',
+                'plate_number' => 'B 9999 IMP',
+                'status' => GateEntry::STATUS_CHECKED_OUT,
+            ]);
+
+            $this->assertDatabaseHas('banned_entries', [
+                'driver_name' => 'DRIVER BANNED IMPORT',
+                'plate_number' => 'B 1111 BAN',
+                'is_active' => true,
+            ]);
+
+            // Re-importing the same file should skip duplicates
+            $upload2 = new UploadedFile($tmpFile, 'import.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
+            $this->actingAs($security)
+                ->post(route('gate-entry.import'), ['file' => $upload2])
+                ->assertRedirect(route('gate-entry.index', ['tab' => 'all']))
+                ->assertSessionHas('success');
+
+            $this->assertSame(1, GateEntry::where('plate_number', 'B 9999 IMP')->count());
+            $this->assertSame(1, BannedEntry::where('plate_number', 'B 1111 BAN')->count());
         } finally {
             @unlink($tmpFile);
         }

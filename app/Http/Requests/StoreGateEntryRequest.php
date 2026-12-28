@@ -18,7 +18,7 @@ class StoreGateEntryRequest extends FormRequest
             'checked_in_at' => ['nullable', 'date'],
             'checked_in_by' => ['nullable', 'integer', 'exists:users,id'],
             'driver_name' => ['required', 'string', 'max:150'],
-            'driver_ktp' => ['nullable', 'string', 'max:50'],
+            'driver_ktp' => ['required', 'string', 'max:50'],
             'driver_id_card' => ['nullable', 'string', 'max:30'],
             'co_driver_name' => ['nullable', 'string', 'max:150'],
             'co_driver_ktp' => ['nullable', 'string', 'max:50'],
@@ -29,8 +29,8 @@ class StoreGateEntryRequest extends FormRequest
             'plate_number' => ['required', 'string', 'max:30'],
             'user_category' => ['required', 'string', 'max:50'],
             'goods_type' => ['required', 'string', 'max:150'],
-            'transporter_name' => ['nullable', 'string', 'max:150'],
-            'supplier_customer' => ['nullable', 'string', 'max:150'],
+            'transporter_name' => ['required', 'string', 'max:150'],
+            'supplier_customer' => ['required', 'string', 'max:150'],
             'purpose' => ['required', 'string', 'in:MUAT,BONGKAR,muat,bongkar'],
             'shift' => ['required', 'string', 'in:DAY,NIGHT,day,night'],
             'notes' => ['nullable', 'string', 'max:1000'],
@@ -41,9 +41,12 @@ class StoreGateEntryRequest extends FormRequest
     {
         return [
             'driver_name.required' => 'Nama Driver wajib diisi.',
+            'driver_ktp.required' => 'No. KTP Driver wajib diisi.',
             'plate_number.required' => 'No. Polisi wajib diisi.',
             'user_category.required' => 'Kategori User wajib dipilih/diisi.',
             'goods_type.required' => 'Jenis Barang wajib diisi.',
+            'transporter_name.required' => 'Nama Transporter wajib diisi.',
+            'supplier_customer.required' => 'Supplier / Customer wajib diisi.',
             'purpose.required' => 'Tujuan (MUAT / BONGKAR) wajib dipilih.',
             'shift.required' => 'Shift (DAY / NIGHT) wajib dipilih.',
         ];

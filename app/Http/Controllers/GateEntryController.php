@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreGateEntryRequest;
 use App\Models\BannedEntry;
 use App\Models\GateEntry;
+use App\Models\SignatureStamp;
 use App\Models\User;
 use App\Services\GateEntryExportService;
+use App\Services\GateEntryImportService;
 use App\Services\GateMasterService;
+use App\Services\GatePassApprovalService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +27,7 @@ class GateEntryController extends Controller
     public function __construct(
         private readonly GateMasterService $masterService,
         private readonly GateEntryExportService $exportService,
+        private readonly GateEntryImportService $importService,
     ) {}
 
     public function index(Request $request): View
@@ -59,6 +63,7 @@ class GateEntryController extends Controller
             $entries = (clone $baseQuery)
                 ->whereIn('status', [
                     GateEntry::STATUS_CHECKED_IN,
+                    GateEntry::STATUS_APPROVED,
                     GateEntry::STATUS_IN_PROCESS,
                     GateEntry::STATUS_READY_OUT,
                 ])
@@ -70,9 +75,9 @@ class GateEntryController extends Controller
 
         $stats = [
             'in_plant_total' => GateEntry::query()
-                ->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_IN_PROCESS, GateEntry::STATUS_READY_OUT])
+                ->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED, GateEntry::STATUS_IN_PROCESS, GateEntry::STATUS_READY_OUT])
                 ->count(),
-            'waiting_count' => GateEntry::query()->where('status', GateEntry::STATUS_CHECKED_IN)->count(),
+            'waiting_count' => GateEntry::query()->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED])->count(),
             'in_process_count' => GateEntry::query()->where('status', GateEntry::STATUS_IN_PROCESS)->count(),
             'ready_out_count' => GateEntry::query()->where('status', GateEntry::STATUS_READY_OUT)->count(),
             'checked_out_today' => GateEntry::query()
@@ -154,6 +159,31 @@ class GateEntryController extends Controller
         ]);
     }
 
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls', 'max:20480'],
+        ], [
+            'file.required' => 'File Excel wajib dipilih.',
+            'file.mimes' => 'Format file harus .xlsx atau .xls.',
+        ]);
+
+        $summary = $this->importService->import(
+            $request->file('file')->getRealPath(),
+            $request->user()?->id
+        );
+
+        return redirect()
+            ->route('gate-entry.index', ['tab' => 'all'])
+            ->with(
+                'success',
+                "Import Excel selesai: {$summary['imported_entries']} transaksi masuk ditambahkan"
+                . ($summary['skipped_entries'] > 0 ? " ({$summary['skipped_entries']} duplikat dilewati)" : '')
+                . ($summary['imported_banned'] > 0 ? ", {$summary['imported_banned']} data banned ditambahkan" : '')
+                . '.'
+            );
+    }
+
     /**
      * @return array{search: string, user_category: string, purpose: string, shift: string}
      */
@@ -172,7 +202,7 @@ class GateEntryController extends Controller
      */
     private function buildFilteredQuery(array $filters): Builder
     {
-        $query = GateEntry::query()->with(['checkedInUser', 'checkedOutUser']);
+        $query = GateEntry::query()->with(['checkedInUser', 'checkedOutUser', 'shipments.gatePass', 'shipments.gatePasses', 'inboundEntry']);
 
         if ($filters['search'] !== '') {
             $upperSearch = mb_strtoupper($filters['search'], 'UTF-8');
@@ -329,10 +359,27 @@ class GateEntryController extends Controller
             ->with('success', "Data Gate Entry {$gateEntry->plate_number} ({$gateEntry->driver_name}) berhasil diperbarui.");
     }
 
-    public function checkOut(Request $request, GateEntry $gateEntry): RedirectResponse
+    public function checkOut(Request $request, GateEntry $gateEntry, GatePassApprovalService $gpService): RedirectResponse
     {
         if ($gateEntry->status === GateEntry::STATUS_CHECKED_OUT) {
             return back()->with('error', 'Kendaraan ini sudah Check-Out sebelumnya.');
+        }
+
+        // Guard Inbound: wajib sudah Timbang Out oleh Admin WB (kecuali PULP)
+        if ($gateEntry->purpose === GateEntry::PURPOSE_BONGKAR
+            && $gateEntry->requiresWeighBridgeTicket()
+            && $gateEntry->wb_out_at === null) {
+            return back()->with('error', "Check-Out ditolak: Truk {$gateEntry->plate_number} belum dilakukan Timbang Out oleh Admin WB (Inbound).");
+        }
+
+        // Guard Outbound: jika ada Shipment terkait, Gate Pass wajib sudah sampai BondedZone
+        $readyGatePasses = collect();
+        if ($gateEntry->isOutboundDispatch()) {
+            $guard = $gateEntry->outboundGatePassState();
+            if ($guard['blocked']) {
+                return back()->with('error', $guard['reason']);
+            }
+            $readyGatePasses = $guard['ready_gate_passes'];
         }
 
         $validated = $request->validate([
@@ -366,9 +413,50 @@ class GateEntryController extends Controller
                 : $gateEntry->notes,
         ]);
 
+        // TTD otomatis Security checked by pada Gate Pass yang siap keluar
+        $gpSigner = $request->user();
+        if ($readyGatePasses->isNotEmpty() && $gpSigner && $gpSigner->canSignSecurity()) {
+            foreach ($readyGatePasses as $gp) {
+                if (! $gp->isSecurityChecked()) {
+                    try {
+                        $gpService->signStage($gp, $gpSigner, SignatureStamp::ROLE_SECURITY_CHECKED, [], (string) $request->ip());
+                    } catch (\Throwable) {
+                        // Tetap izinkan Check-Out jika profil/TTD Security belum dilengkapi; dapat TTD manual di Gate Pass
+                    }
+                }
+            }
+        }
+
         return redirect()
             ->route('gate-entry.index')
             ->with('success', "Check-Out berhasil: {$gateEntry->plate_number} keluar pukul {$checkedOutAt->format('H:i')} WIB (Durasi: {$gateEntry->dwelling_formatted}).");
+    }
+
+    public function approveDispatch(Request $request, GateEntry $gateEntry): RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user || (! $user->isSuperadmin() && ! ($user->isAdmin() && ! $user->isInboundScope()))) {
+            abort(403, 'Hanya Admin Outbound atau Superadmin yang berwenang melakukan approval Dispatch.');
+        }
+
+        if ($gateEntry->status !== GateEntry::STATUS_CHECKED_IN) {
+            return back()->with('error', 'Kendaraan ini sudah di-approve atau sudah keluar.');
+        }
+
+        $validated = $request->validate([
+            'approval_notes' => ['required', 'string', 'max:500'],
+        ], [
+            'approval_notes.required' => 'Catatan arahan lokasi staging wajib diisi.',
+        ]);
+
+        $gateEntry->update([
+            'approved_by' => $user->id,
+            'approved_at' => now('Asia/Jakarta'),
+            'approval_notes' => \App\Helpers\FormatHelper::toUpper($validated['approval_notes']),
+            'status' => GateEntry::STATUS_APPROVED,
+        ]);
+
+        return back()->with('success', "Approval berhasil: {$gateEntry->plate_number} diarahkan ({$gateEntry->approval_notes}).");
     }
 
     public function cancel(Request $request, GateEntry $gateEntry): RedirectResponse

@@ -13,6 +13,7 @@ class SignatureStamp extends Model
 
     public const ROLE_REQUESTED_ISSUED = 'requested_issued';
     public const ROLE_AUTHORIZED_BY = 'authorized_by';
+    public const ROLE_ACKNOWLEDGE_BY = 'acknowledge_by';
     public const ROLE_SECURITY_CHECKED = 'security_checked';
 
     protected $fillable = [
@@ -94,8 +95,9 @@ class SignatureStamp extends Model
     public function roleLabel(): string
     {
         return match ($this->signature_role) {
-            self::ROLE_REQUESTED_ISSUED => 'Requested & Issued by (Supervisor)',
+            self::ROLE_REQUESTED_ISSUED => 'Issued by (Supervisor)',
             self::ROLE_AUTHORIZED_BY => 'Authorized by (Manager)',
+            self::ROLE_ACKNOWLEDGE_BY => 'Acknowledge by (BondedZone)',
             self::ROLE_SECURITY_CHECKED => 'Security checked by (Security)',
             default => ucfirst(str_replace('_', ' ', (string) $this->signature_role)),
         };

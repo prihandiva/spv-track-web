@@ -14,13 +14,22 @@ class GateMasterSeeder extends Seeder
 {
     public function run(): void
     {
-        // Ensure security role exists
+        // Ensure security & bondedzone roles exist
         Role::firstOrCreate(
             ['name' => 'security'],
             [
                 'display_name' => 'Security',
                 'description' => 'Petugas Pos Security untuk pencatatan Gate Entry (In/Out) & tanda tangan Gate Pass.',
                 'permissions' => ['gate_entry.manage', 'gate_pass.sign_security'],
+                'is_system' => true,
+            ]
+        );
+        Role::firstOrCreate(
+            ['name' => 'bondedzone'],
+            [
+                'display_name' => 'Bonded Zone',
+                'description' => 'Petugas Bea Cukai / Bonded Zone untuk approval Inbound & TTD Acknowledge by Gate Pass.',
+                'permissions' => ['inbound.bonded_review', 'gate_pass.sign_bondedzone'],
                 'is_system' => true,
             ]
         );
@@ -46,40 +55,20 @@ class GateMasterSeeder extends Seeder
             );
         }
 
-        // Common Goods Types from Excel
-        $goodsTypes = [
-            ['name' => 'FIBER EXPORT', 'default_user_category' => 'DISPATH'],
-            ['name' => 'FIBER LOKAL', 'default_user_category' => 'DISPATH'],
-            ['name' => 'SODIUM EXPORT', 'default_user_category' => 'DISPATH'],
-            ['name' => 'SODIUM LOKAL', 'default_user_category' => 'DISPATH'],
-            ['name' => 'YARN', 'default_user_category' => 'DISPATH'],
-            ['name' => 'SLIVER', 'default_user_category' => 'DISPATH'],
-            ['name' => 'ACID', 'default_user_category' => 'DISPATH'],
-            ['name' => 'C GRADE', 'default_user_category' => 'DISPATH'],
-            ['name' => 'PULP', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'BATU BARA', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'CAUSTIC', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'MOLTEN SULPHUR', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'HYPO', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'SALT PACKED', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'LIME STONE', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'KAPUR', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'BALE COVER', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'JUMBO BAG', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'TITANIUM DIOXIDE', 'default_user_category' => 'RAW MATERIAL'],
-            ['name' => 'SLUDGE GAGAL BAKAR', 'default_user_category' => 'B3'],
-            ['name' => 'FLY ASH', 'default_user_category' => 'B3'],
-            ['name' => 'BOTTOM ASH', 'default_user_category' => 'B3'],
-            ['name' => 'CELULLOSE WASTE', 'default_user_category' => 'B3'],
-            ['name' => 'SPARE PART', 'default_user_category' => 'STORE'],
-            ['name' => 'GALON VIT', 'default_user_category' => 'STORE'],
-            ['name' => 'PAKET', 'default_user_category' => 'STORE'],
-        ];
+        // All Goods Types from Excel (677 items)
+        $jsonPath = database_path('seeders/data/excel_goods_types.json');
+        $goodsTypes = file_exists($jsonPath)
+            ? (json_decode((string) file_get_contents($jsonPath), true) ?: [])
+            : [];
 
         foreach ($goodsTypes as $gt) {
             GateGoodsType::firstOrCreate(
                 ['name' => $gt['name']],
-                ['default_user_category' => $gt['default_user_category']]
+                [
+                    'default_user_category' => $gt['default_user_category'] ?? null,
+                    'requires_bonded_approval' => (bool) ($gt['requires_bonded_approval'] ?? false),
+                    'requires_wb_weighing' => (bool) ($gt['requires_wb_weighing'] ?? true),
+                ]
             );
         }
 

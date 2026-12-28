@@ -64,10 +64,12 @@ abstract class ShipmentFormRequest extends FormRequest
         return [
             'jenis_produk' => 'required|string|max:100',
             'product_variant_id' => [$hasActiveVariants ? 'required' : 'nullable', 'integer', 'exists:product_variants,id'],
+            'gate_entry_id' => 'nullable|integer|exists:gate_entries,id',
             'jenis_pengiriman' => 'required|in:export,lokal',
             'packing_list_no' => 'required|numeric|digits:9',
             'shipment_group' => $this->input('jenis_pengiriman') === 'lokal' ? 'nullable|numeric|digits:9' : 'required|numeric|digits:9',
             'shipment_no' => 'required|numeric|digits:9',
+            'additional_shipment_nos' => 'nullable|string|max:1000',
             'agen_forwarding' => 'nullable|string',
             'tujuan_pengiriman' => 'required|string|max:1000',
             'plat_nomor' => 'required|string|max:255',

@@ -67,6 +67,16 @@
             @endforeach
         </select>
     </div>
+    <div class="space-y-2 pt-1">
+        <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" name="requires_bonded_approval" value="1" x-model="formRequiresBondedApproval" class="rounded border-slate-300 text-spv-blue">
+            <span>Wajib Approval BondedZone (Inbound Gudang Chemical / Packaging)</span>
+        </label>
+        <label class="flex items-center gap-2 text-xs text-slate-700">
+            <input type="checkbox" name="requires_wb_weighing" value="1" x-model="formRequiresWbWeighing" class="rounded border-slate-300 text-spv-blue">
+            <span>Wajib Timbang In / Out di Weighbridge (hilangkan centang untuk PULP)</span>
+        </label>
+    </div>
 @else
     <div>
         <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama *</label>

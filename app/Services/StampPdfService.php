@@ -87,6 +87,7 @@ class StampPdfService
             return [
                 'requested_issued' => null,
                 'authorized_by' => null,
+                'acknowledge_by' => null,
                 'security_checked' => null,
             ];
         }
@@ -94,6 +95,7 @@ class StampPdfService
         return [
             'requested_issued' => $this->buildStampViewData($gatePass->stampForRole(SignatureStamp::ROLE_REQUESTED_ISSUED)),
             'authorized_by' => $this->buildStampViewData($gatePass->stampForRole(SignatureStamp::ROLE_AUTHORIZED_BY)),
+            'acknowledge_by' => $this->buildStampViewData($gatePass->stampForRole(SignatureStamp::ROLE_ACKNOWLEDGE_BY)),
             'security_checked' => $this->buildStampViewData($gatePass->stampForRole(SignatureStamp::ROLE_SECURITY_CHECKED)),
         ];
     }

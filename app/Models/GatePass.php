@@ -12,6 +12,7 @@ class GatePass extends Model
     public const STATUS_DRAFT = 'draft';
     public const STATUS_SUPERVISOR_SIGNED = 'supervisor_signed';
     public const STATUS_AUTHORIZED = 'authorized';
+    public const STATUS_BONDED_ZONE_SIGNED = 'bonded_zone_signed';
     public const STATUS_SECURITY_CHECKED = 'security_checked';
     public const CHECKLIST_OPTIONS = [
         'spv_material' => 'SPV Material',
@@ -47,6 +48,8 @@ class GatePass extends Model
         'status',
         'approved_by',
         'approved_at',
+        'bonded_zone_signed_by',
+        'bonded_zone_signed_at',
         'supervisor_signed_by',
         'supervisor_signed_at',
         'security_signed_by',
@@ -69,6 +72,7 @@ class GatePass extends Model
             'checklist_items' => 'array',
             'description_lines' => 'array',
             'approved_at' => 'datetime',
+            'bonded_zone_signed_at' => 'datetime',
             'supervisor_signed_at' => 'datetime',
             'security_signed_at' => 'datetime',
             'qty' => 'integer',
@@ -189,26 +193,36 @@ class GatePass extends Model
     // TUJUAN : Mengecek apakah Gate Pass sudah melewati tahap TTD Supervisor.
     // ALUR   : Membandingkan kolom status terhadap konstanta resmi tahap >= supervisor.
     // =========================================================================
+    public function bondedZoneSigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'bonded_zone_signed_by');
+    }
+
     public function isSupervisorSigned(): bool
     {
         return in_array($this->status, [
             self::STATUS_SUPERVISOR_SIGNED,
             self::STATUS_AUTHORIZED,
+            self::STATUS_BONDED_ZONE_SIGNED,
             self::STATUS_SECURITY_CHECKED,
         ], true);
     }
 
-    // =========================================================================
-    // FUNGSI : isApproved
-    // TUJUAN : Mengecek apakah Gate Pass sudah melewati tahap TTD Manager.
-    // ALUR   : Memastikan status authorized/security_checked & approved_at terisi.
-    // =========================================================================
     public function isApproved(): bool
     {
         return in_array($this->status, [
             self::STATUS_AUTHORIZED,
+            self::STATUS_BONDED_ZONE_SIGNED,
             self::STATUS_SECURITY_CHECKED,
         ], true) && $this->approved_at !== null;
+    }
+
+    public function isBondedZoneSigned(): bool
+    {
+        return in_array($this->status, [
+            self::STATUS_BONDED_ZONE_SIGNED,
+            self::STATUS_SECURITY_CHECKED,
+        ], true) && $this->bonded_zone_signed_at !== null;
     }
 
     // =========================================================================

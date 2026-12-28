@@ -146,16 +146,23 @@
         }
     @endphp
 
+    @php
+        $preGate = $selectedGateEntry ?? null;
+    @endphp
     <script>
     function stagingFormData() {
         return {
-            nomorContainer: {{ Js::from((string) old('nomor_container_atau_plat', $shipment->nomor_container_atau_plat ?? '')) }},
-            shipmentGroup: {{ Js::from((string) old('shipment_group', $shipment->shipment_group ?? '')) }},
+            gateEntryId: {{ Js::from((string) old('gate_entry_id', $shipment->gate_entry_id ?? ($preGate?->id ?? ''))) }},
+            adminApprovalNotes: {{ Js::from((string) ($preGate?->approval_notes ?? ($shipment?->gateEntry?->approval_notes ?? ''))) }},
+            dispatchGateEntries: {{ Js::from($dispatchGateEntries ?? []) }},
+            nomorContainer: {{ Js::from((string) old('nomor_container_atau_plat', $shipment->nomor_container_atau_plat ?? ($preGate?->document_no ?? ''))) }},
+            shipmentGroup: {{ Js::from((string) old('shipment_group', $shipment->shipment_group ?? ($preGate?->shipment_group ?? ''))) }},
             shipmentNo: {{ Js::from((string) old('shipment_no', $shipment->shipment_no ?? '')) }},
-            agenForwarding: {{ Js::from($initAgenForwarding) }},
-            tujuanPengiriman: {{ Js::from($initTujuanPengiriman) }},
-            platNomor: {{ Js::from((string) old('plat_nomor', $shipment->plat_nomor ?? '')) }},
-            namaSopir: {{ Js::from((string) old('nama_sopir', $shipment->nama_sopir ?? '')) }},
+            additionalShipmentNos: {{ Js::from((string) old('additional_shipment_nos', $shipment->additional_shipment_nos ?? '')) }},
+            agenForwarding: {{ Js::from($initAgenForwarding ?: ($preGate?->transporter_name ?? '')) }},
+            tujuanPengiriman: {{ Js::from($initTujuanPengiriman ?: ($preGate?->supplier_customer ?? '')) }},
+            platNomor: {{ Js::from((string) old('plat_nomor', $shipment->plat_nomor ?? ($preGate?->plate_number ?? ''))) }},
+            namaSopir: {{ Js::from((string) old('nama_sopir', $shipment->nama_sopir ?? ($preGate?->driver_name ?? ''))) }},
             nomorSeal: {{ Js::from((string) old('nomor_seal', $shipment->nomor_seal ?? '')) }},
             selectedKaryawanIds: {{ Js::from(array_map('strval', (array) old('karyawan_ids', isset($shipment) ? ($shipment->karyawans->pluck('id')->map('strval')->all() ?: ($shipment->karyawan_id ? [(string) $shipment->karyawan_id] : [])) : (old('karyawan_id') ? [(string) old('karyawan_id')] : [])))) }},
             packingListNo: {{ Js::from((string) old('packing_list_no', $shipment->packing_list_no ?? '')) }},
@@ -386,11 +393,13 @@
                         },
                         body: JSON.stringify({
                             draft_shipment_id: this.draftShipmentId,
+                            gate_entry_id: this.gateEntryId || null,
                             jenis_produk: produk,
                             jenis_pengiriman: this.jenisPengiriman,
                             packing_list_no: this.packingListNo,
                             shipment_group: this.shipmentGroup,
                             shipment_no: this.shipmentNo,
+                            additional_shipment_nos: this.additionalShipmentNos,
                             agen_forwarding: this.agenForwarding,
                             tujuan_pengiriman: this.tujuanPengiriman,
                             plat_nomor: this.platNomor,
@@ -1336,6 +1345,57 @@
         @endif
 
         <input type="hidden" name="ocr_raw_text" :value="ocrRawText">
+        <input type="hidden" name="gate_entry_id" :value="gateEntryId">
+
+        @if(!isset($shipment))
+            <!-- Quick Pick Truk DISPATCH dari Pos Security -->
+            <template x-if="dispatchGateEntries.length > 0">
+                <div style="background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+                        <span style="font-size: 11px; font-weight: 800; color: #166534; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="ph-fill ph-truck" style="font-size: 15px;"></i>
+                            Pilih Truk DISPATCH dari Pos Security (Sudah Di-Approve Admin):
+                        </span>
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <template x-for="g in dispatchGateEntries" :key="g.id">
+                            <button type="button"
+                                    @click="
+                                        gateEntryId = String(g.id);
+                                        platNomor = g.plate_number || platNomor;
+                                        namaSopir = g.driver_name || namaSopir;
+                                        if (g.shipment_group) shipmentGroup = String(g.shipment_group).replace(/\D/g, '').slice(0, 9);
+                                        if (g.supplier_customer) tujuanPengiriman = g.supplier_customer;
+                                        if (g.transporter_name) agenForwarding = g.transporter_name;
+                                        if (g.document_no && !nomorContainer) nomorContainer = g.document_no;
+                                        adminApprovalNotes = g.approval_notes || '';
+                                        scheduleAutosave();
+                                    "
+                                    :style="String(gateEntryId) === String(g.id)
+                                        ? 'background:#059e3d; color:#fff; border-color:#059e3d;'
+                                        : 'background:#fff; color:#1e293b; border-color:#cbd5e1;'"
+                                    style="border: 1.5px solid; border-radius: 10px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <span x-text="g.plate_number"></span>
+                                <template x-if="g.shipment_group">
+                                    <span style="opacity:0.85; font-family:monospace;" x-text="'• SG:' + g.shipment_group"></span>
+                                </template>
+                                <span style="opacity:0.75; font-weight:500;" x-text="'(' + g.driver_name + ')'"></span>
+                            </button>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        @endif
+
+        <!-- Banner Arahan Lokasi Staging dari Admin -->
+        <div x-cloak x-show="adminApprovalNotes && adminApprovalNotes.length > 0"
+             style="background: #eef2ff; border: 1.5px solid #c7d2fe; border-radius: 14px; padding: 10px 14px; display: flex; align-items: flex-start; gap: 8px; font-size: 11px; color: #3730a3;">
+            <i class="ph-fill ph-map-pin-line" style="font-size: 16px; margin-top: 1px; shrink: 0;"></i>
+            <div>
+                <p style="font-weight: 800; margin: 0;">Arahan Admin Outbound:</p>
+                <p style="font-weight: 600; margin: 2px 0 0 0;" x-text="adminApprovalNotes"></p>
+            </div>
+        </div>
 
         <!-- ═══════════════════════════════════════════════════════════ -->
         <!-- GOOGLE FORM STYLE REALTIME AUTO-SAVE STATUS & RECOVERY BAR   -->
@@ -2057,6 +2117,16 @@
                                 @endforeach
                             </div>
                         @endif
+
+                        <!-- Nomor Shipment Tambahan (Opsional untuk 1 truk >1 shipment) -->
+                        <div style="margin-top:8px;">
+                            <label class="field-label" style="font-size:10px; color:#64748b;">
+                                Nomor Shipment Tambahan <span style="font-weight:500;">(Opsional jika 1 truk &gt; 1 shipment)</span>
+                            </label>
+                            <textarea name="additional_shipment_nos" x-model="additionalShipmentNos" rows="2"
+                                      placeholder="Pisahkan dengan koma atau baris baru..."
+                                      class="field-input" style="font-size:11px; font-family:monospace; text-transform:uppercase;"></textarea>
+                        </div>
                     </div>
 
                     <!-- Nama Sopir -->

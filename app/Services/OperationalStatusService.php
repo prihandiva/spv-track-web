@@ -13,6 +13,7 @@ class OperationalStatusService
     public const KEY_DRAFT_GP = 'draft_gp';
     public const KEY_SUPERVISOR = 'supervisor';
     public const KEY_AUTHORIZED = 'authorized';
+    public const KEY_BONDED_ZONE = 'bonded_zone';
     public const KEY_READY = 'ready';
 
     /**
@@ -73,7 +74,7 @@ class OperationalStatusService
             'db_table' => 'gate_passes',
             'db_status' => GatePass::STATUS_SUPERVISOR_SIGNED,
             'label' => 'TTD Supervisor',
-            'short_title' => 'Requested & Issued',
+            'short_title' => 'Issued by Supervisor',
             'description' => 'Draft GP sudah ditandatangani Supervisor, menunggu otorisasi Manager.',
             'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200',
             'dot_class' => 'bg-blue-500',
@@ -85,9 +86,20 @@ class OperationalStatusService
             'db_status' => GatePass::STATUS_AUTHORIZED,
             'label' => 'TTD Manager',
             'short_title' => 'Authorized by Manager',
-            'description' => 'Sudah ditandatangani Manager (QR aktif), hanya bisa Preview sampai Security tanda tangan.',
+            'description' => 'Sudah ditandatangani Manager, menunggu persetujuan Acknowledge by BondedZone.',
             'badge_class' => 'bg-purple-50 text-purple-700 border-purple-200',
             'dot_class' => 'bg-purple-500 animate-pulse',
+            'default_sublabel' => 'Menunggu BondedZone',
+        ],
+        self::KEY_BONDED_ZONE => [
+            'key' => self::KEY_BONDED_ZONE,
+            'db_table' => 'gate_passes',
+            'db_status' => GatePass::STATUS_BONDED_ZONE_SIGNED,
+            'label' => 'TTD BondedZone',
+            'short_title' => 'Acknowledge by BondedZone',
+            'description' => 'Sudah ditandatangani BondedZone, siap diperiksa & Check-Out Security.',
+            'badge_class' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
+            'dot_class' => 'bg-indigo-500 animate-pulse',
             'default_sublabel' => 'Menunggu Security',
         ],
         self::KEY_READY => [
@@ -96,7 +108,7 @@ class OperationalStatusService
             'db_status' => GatePass::STATUS_SECURITY_CHECKED,
             'label' => 'TTD Security',
             'short_title' => 'Siap Keluar',
-            'description' => 'Seluruh 3 QR TTD lengkap, PDF resmi terbit untuk dicetak/unduh, dan armada diizinkan keluar.',
+            'description' => 'Seluruh 4 QR TTD lengkap, PDF resmi terbit untuk dicetak/unduh, dan armada diizinkan keluar.',
             'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             'dot_class' => 'bg-emerald-500',
             'default_sublabel' => 'Siap Keluar',
@@ -111,7 +123,8 @@ class OperationalStatusService
     private const GATE_PASS_TRANSITIONS = [
         GatePass::STATUS_DRAFT => [GatePass::STATUS_SUPERVISOR_SIGNED],
         GatePass::STATUS_SUPERVISOR_SIGNED => [GatePass::STATUS_AUTHORIZED],
-        GatePass::STATUS_AUTHORIZED => [GatePass::STATUS_SECURITY_CHECKED],
+        GatePass::STATUS_AUTHORIZED => [GatePass::STATUS_BONDED_ZONE_SIGNED, GatePass::STATUS_SECURITY_CHECKED],
+        GatePass::STATUS_BONDED_ZONE_SIGNED => [GatePass::STATUS_SECURITY_CHECKED],
         GatePass::STATUS_SECURITY_CHECKED => [],
     ];
 
@@ -189,6 +202,7 @@ class OperationalStatusService
     {
         $key = match ($gatePass->status) {
             GatePass::STATUS_SECURITY_CHECKED => self::KEY_READY,
+            GatePass::STATUS_BONDED_ZONE_SIGNED => self::KEY_BONDED_ZONE,
             GatePass::STATUS_AUTHORIZED => self::KEY_AUTHORIZED,
             GatePass::STATUS_SUPERVISOR_SIGNED => self::KEY_SUPERVISOR,
             default => self::KEY_DRAFT_GP,

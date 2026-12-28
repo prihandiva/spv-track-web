@@ -28,10 +28,11 @@ class GatePassController extends Controller
         $user = auth()->user();
         $isSupervisorQueue = $user && $user->isSupervisor();
         $isManagerQueue = $user && $user->isManager();
+        $isBondedZoneQueue = $user && $user->isBondedZone();
         $isSecurityQueue = $user && $user->isSecurity();
         $queueMode = $isSupervisorQueue
             ? 'supervisor'
-            : ($isManagerQueue ? 'manager' : ($isSecurityQueue ? 'security' : null));
+            : ($isManagerQueue ? 'manager' : ($isBondedZoneQueue ? 'bondedzone' : ($isSecurityQueue ? 'security' : null)));
 
         $statusFilter = (string) $request->input('status', 'all');
         $commodityFilter = strtolower((string) $request->input('commodity', 'all'));
@@ -97,14 +98,22 @@ class GatePassController extends Controller
 
         $signedShipments = null;
 
-        if ($isSupervisorQueue || $isManagerQueue || $isSecurityQueue) {
+        if ($isSupervisorQueue || $isManagerQueue || $isBondedZoneQueue || $isSecurityQueue) {
             $pendingStatuses = $isSupervisorQueue
                 ? [GatePass::STATUS_DRAFT, 'pending']
-                : ($isManagerQueue ? [GatePass::STATUS_SUPERVISOR_SIGNED] : [GatePass::STATUS_AUTHORIZED, 'approved']);
+                : ($isManagerQueue
+                    ? [GatePass::STATUS_SUPERVISOR_SIGNED]
+                    : ($isBondedZoneQueue
+                        ? [GatePass::STATUS_AUTHORIZED, 'approved']
+                        : [GatePass::STATUS_BONDED_ZONE_SIGNED, GatePass::STATUS_AUTHORIZED, 'approved']));
 
             $signedStatuses = $isSupervisorQueue
-                ? [GatePass::STATUS_SUPERVISOR_SIGNED, GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved']
-                : ($isManagerQueue ? [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_SECURITY_CHECKED, 'approved'] : [GatePass::STATUS_SECURITY_CHECKED]);
+                ? [GatePass::STATUS_SUPERVISOR_SIGNED, GatePass::STATUS_AUTHORIZED, GatePass::STATUS_BONDED_ZONE_SIGNED, GatePass::STATUS_SECURITY_CHECKED, 'approved']
+                : ($isManagerQueue
+                    ? [GatePass::STATUS_AUTHORIZED, GatePass::STATUS_BONDED_ZONE_SIGNED, GatePass::STATUS_SECURITY_CHECKED, 'approved']
+                    : ($isBondedZoneQueue
+                        ? [GatePass::STATUS_BONDED_ZONE_SIGNED, GatePass::STATUS_SECURITY_CHECKED]
+                        : [GatePass::STATUS_SECURITY_CHECKED]));
 
             $filterByGatePassStatuses($baseQuery, $pendingStatuses);
             $applyCommonFilters($baseQuery);
@@ -153,7 +162,7 @@ class GatePassController extends Controller
             ->paginate(10, ['*'], 'gp_page')
             ->withQueryString();
 
-        if ($isSupervisorQueue || $isManagerQueue || $isSecurityQueue) {
+        if ($isSupervisorQueue || $isManagerQueue || $isBondedZoneQueue || $isSecurityQueue) {
             $queuePendingQuery = Shipment::where('status', 'submitted');
             $filterByGatePassStatuses($queuePendingQuery, $pendingStatuses);
             $pendingCount = $queuePendingQuery->count();
@@ -355,7 +364,7 @@ class GatePassController extends Controller
                 $events[] = [
                     'priority' => 30,
                     'timestamp' => $gatePass->supervisor_signed_at,
-                    'title' => 'Supervisor TTD (Requested & Issued by)',
+                    'title' => 'Supervisor TTD (Issued by)',
                     'subtitle' => $spvStamp ? "ID Stamp: {$spvStamp->shortToken()}" : null,
                     'actor' => $gatePass->supervisorSigner?->name ?: ($spvStamp?->signer_name ?: 'Supervisor'),
                     'note' => null,
@@ -375,6 +384,20 @@ class GatePassController extends Controller
                     'note' => null,
                     'tone' => 'emerald',
                     'icon' => 'ph-seal-check',
+                ];
+            }
+
+            if ($gatePass->bonded_zone_signed_at) {
+                $bzStamp = $stampsByRole->get(SignatureStamp::ROLE_ACKNOWLEDGE_BY);
+                $events[] = [
+                    'priority' => 45,
+                    'timestamp' => $gatePass->bonded_zone_signed_at,
+                    'title' => 'BondedZone TTD (Acknowledge by)',
+                    'subtitle' => $bzStamp ? "ID Stamp: {$bzStamp->shortToken()}" : null,
+                    'actor' => $gatePass->bondedZoneSigner?->name ?: ($bzStamp?->signer_name ?: 'BondedZone'),
+                    'note' => null,
+                    'tone' => 'purple',
+                    'icon' => 'ph-stamp',
                 ];
             }
 

@@ -34,6 +34,7 @@ class GateMasterController extends Controller
 
         $search = trim((string) $request->query('search', ''));
         $upperSearch = mb_strtoupper($search, 'UTF-8');
+        $categoryFilter = trim((string) $request->query('category', ''));
 
         $counts = [
             'categories' => GateUserCategory::count(),
@@ -81,6 +82,7 @@ class GateMasterController extends Controller
                 ->withQueryString(),
             'goods' => GateGoodsType::query()
                 ->when($upperSearch !== '', fn ($q) => $q->where('name', 'like', "%{$upperSearch}%"))
+                ->when($categoryFilter !== '', fn ($q) => $q->where('default_user_category', mb_strtoupper($categoryFilter, 'UTF-8')))
                 ->orderBy('name')
                 ->paginate(25)
                 ->withQueryString(),
@@ -89,6 +91,7 @@ class GateMasterController extends Controller
         return view('settings.gate-masters.index', [
             'type' => $type,
             'search' => $search,
+            'categoryFilter' => $categoryFilter,
             'items' => $items,
             'counts' => $counts,
             'categories' => GateUserCategory::orderBy('sort_order')->orderBy('name')->get(),
@@ -155,6 +158,20 @@ class GateMasterController extends Controller
     public function inboundPlaceholder(): View
     {
         return view('settings.inbound-masters.index');
+    }
+
+    public function toggleGoodsFlag(Request $request, GateGoodsType $goodsType): RedirectResponse
+    {
+        $field = (string) $request->input('field', 'requires_bonded_approval');
+        if (! in_array($field, ['requires_bonded_approval', 'requires_wb_weighing'], true)) {
+            abort(422, 'Field tidak valid.');
+        }
+
+        $goodsType->update([
+            $field => ! (bool) $goodsType->{$field},
+        ]);
+
+        return back()->with('success', "Aturan alur untuk {$goodsType->name} berhasil diperbarui.");
     }
 
     private function ensureValidType(string $type): void
@@ -326,9 +343,16 @@ class GateMasterController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150', 'unique:gate_goods_types,name'],
             'default_user_category' => ['nullable', 'string', 'max:50'],
+            'requires_bonded_approval' => ['nullable', 'boolean'],
+            'requires_wb_weighing' => ['nullable', 'boolean'],
         ]);
 
-        GateGoodsType::create($validated);
+        GateGoodsType::create([
+            'name' => $validated['name'],
+            'default_user_category' => $validated['default_user_category'] ?? null,
+            'requires_bonded_approval' => $request->boolean('requires_bonded_approval'),
+            'requires_wb_weighing' => $request->boolean('requires_wb_weighing', true),
+        ]);
     }
 
     private function updateGoods(Request $request, int $id): void
@@ -340,9 +364,16 @@ class GateMasterController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150', Rule::unique('gate_goods_types', 'name')->ignore($goods->id)],
             'default_user_category' => ['nullable', 'string', 'max:50'],
+            'requires_bonded_approval' => ['nullable', 'boolean'],
+            'requires_wb_weighing' => ['nullable', 'boolean'],
         ]);
 
-        $goods->update($validated);
+        $goods->update([
+            'name' => $validated['name'],
+            'default_user_category' => $validated['default_user_category'] ?? null,
+            'requires_bonded_approval' => $request->boolean('requires_bonded_approval'),
+            'requires_wb_weighing' => $request->boolean('requires_wb_weighing'),
+        ]);
     }
 
     private function driverKey(string $name, ?string $ktp): string

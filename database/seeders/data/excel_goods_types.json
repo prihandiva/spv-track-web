@@ -1,0 +1,4064 @@
+[
+  {
+    "name": "AC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AC PORTABEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AC SPLIT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACCES POINT WIFI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACCESSORIES CRANE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACCU BATERY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACETIC ACID",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACID",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACID BRIGE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACID DISTRIBUTOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ACID TILE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ADAPTOR LAMPU",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AEROSOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AGATEX",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AIR LIMBAH",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AIR LIQUIDE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT BERAT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT CLEENING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT KEBERSIHAN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT KRJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT SAFETY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALAT TULIS KANTOR",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALKOHOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALUMUNIUM",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALUMUNIUM ALKA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALUMUNIUM SHEET",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ALUPHOS D",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL ALAT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL ALAT KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL APAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL BARANG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL BARANG ALAT KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL BARANG REJECT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL BARANG RIJEK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL BATU TIMBANG",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL CONTENER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL DOCUMENT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL DOKUMEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL EXAVATOR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL PAKET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL POMPA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL SAMPEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL SEMPEL BATU BARA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL SEMPLE FIBER",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL SPINIRET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL TABUNG OKSIGEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL TANKI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AMBIL UPS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANALOG INPUT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANGKUT BARANG BEKAS PENGECORAN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANGKUT TANAH",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANGLE MILD STEEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANGLE SS304",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANTAR MAKANAN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ANTAR MOBIL",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "APAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AQUAKLIR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AQUAKLIR PA 240",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ARGON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ASBESTOS",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ASPAL",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ATAP ALIMUNIUM",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ATLANTA ANKLE BOOT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ATLANTA BOOT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "AXIAL FAN FOR CONDENSOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BAG EX GARBAG",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BAG FILTER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BAHAN BANGUNAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BAK MOTOR VIAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BALE COVER",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BALL VALVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BALLAST",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BAMBOO STICK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BAN INNER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BANDO BELT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BANNER MATRIX",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BARANG ELEKTRONIK",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BARCODE LABEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATA API",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATRAI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATU BARA",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATU BATA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATU BELAH",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATU SPLEIT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATU SPLIT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BATU TIMBANGAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BEARING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BEARING MERK NACHI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BENGBENG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BEROJONG",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BEROL VISCO 315",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BESI ANGLE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BETON READY MIX",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BEVEL PINION",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BIOSOLAR",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BLOWER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BOHLER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BOOTS SAFETY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BOTOL BEKAS",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BOTTEM PLATE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BOTTLE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BOTTOM ASH",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BRAKET DURCO,COLLAR BOLT,STUD BOLT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BRUSH",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BUANG BERANGKAL",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BUFFER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BUFFER SOLUTION",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BULB LAMP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BUMIGASI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BUTTEREFLY VALE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "BUTTERFLY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GARDE 555",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE 55",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE 555",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE 777",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE 99",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE 999",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE&SLIVER",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "C GRADE+ SLIVER",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CABEL POWER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CABIN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CABLE ALUMUNIUM",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CABLESET SENSOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CALCIUM CARBONATE",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CALIBRATION KIT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CALIBRATION THICKNESS DM5E",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CANDLE FILTER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CARBON ACTIVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CASTROL HYPSIN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CASTROL OIL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CASTROL TRIBOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CASTROLL OPTIGEAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CAT TRAP",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CATALYS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CATIONIC POLYMER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CAUSTIC",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CELLING LIGHT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CELLULOSE WASTE",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CELULLOSE",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CELULLOSE WASTE",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CERTIFICATE A4 CUSTOM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CGRADE+SLIVER",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CHAINBLOCK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CHECK VALVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CHEETAH REBOUND",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CHEMICAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CHEMOURS FREON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CHETAH BOOTS SAFETY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CISCO SFP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CLAM MATI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CLAMP PIPE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CLEANER MAEX",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CLEANING",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CLENER RUBBER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CNP 250MM",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CNP/GALVANIS/BESI 12MM",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "COLLAR BOLT/STUD BOLT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "COLLING FAN GRATING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "COMPESSOR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONCREAT PUMP",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONDENSER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONDENSOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONES",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONTAINER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONTAINER OFFICE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONTER WEIGHT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONTROL BOARD",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONTROL MODULE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CONVEYOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "COTTON WASTE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "COUNTER WEIGHT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "COURE TEETH+WEDGE LOCK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CRANE 170 TON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CRENE 3 TON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CT 70 KV",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "CUTTING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DANFOSS COOLING FAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DELL POPERSTORE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DIABON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DIESEL ENGINE FIRE PUMP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DIRTY WASTE TOW",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DK FOAM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DOKUMEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DOKUMENT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DOWSIL RTV",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DRAWER TOOLS",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DROP ALAT KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DROP MAKAN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DROP SOLAR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DRUM DAMAGE",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DRYMIX K350 BETON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DUMMY LOOD",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "DUPLEX FIBER MEDIA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EARMUFF",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EATON /BATTERY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EEROL VISCO",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EHTANOL PRIMA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ELBOW",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ELECTRIC CHAIN HOIST",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ENERPAC 50 TON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EPOXY BODY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ETANOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ETHANOL PRIMA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EX CLEANING",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EX INTRUMEEN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EX KAYU PALET",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EXAVATOR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EXC AC",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EXCAVATOR HITACHI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EXCAVATOR PC 75",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EXCAVATOR SAY215C",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "EXPOLOSION PROOF",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FAACAL POWEDAR BAG",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FIBER EXPORT",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FIBER LOKAL",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FILTER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FILTER ELEMENT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FILTER PAPER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FILTER SPRINKLE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FIRE BRICK",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FLANGE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FLANGE SORF",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FLOW TURBIN TANCY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FLY ASH",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FLYCATCHER TL LAMP SET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FORKLIF HELI10 TON",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FORM SAFETY INDCTION",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FREON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FRP GRATING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "FUCHS CASSIDA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GA TEPASS NCR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GADUS S2",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GALON VIT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GAS CALIBRATION",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GAS LPG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GATE PASS FROM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GATE VALVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GEAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GEAR, SPUR, DLL.",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GENERATE BY SYSTEM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GENERATOR SYSTEM GEAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GLANAPON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GLANAPON 4581",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GLAND PACKING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GLYCERRINE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GRAB BUCKET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GREEN DOTS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "GRINDING MACHINE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HALLE BATERY 12 V",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HAND GLOVES",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HAND PALLET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HANG TAG UNLASHING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HDPE BOTTLE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HEAD TORCH",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HEAT DET VERT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HEATER BLOWER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HIDROGEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HIDROLIK",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HOLE HOT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HORN STROBE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HP ELITEDESK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HPO DETECTOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HSD PETROLIN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HSD PETROLIN S",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HT CP MOTOROLA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HYDROGEN PEROXIDE/H202",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HYPO",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "HYPOCROLITE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "IBC BEKAS",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "IBC DK FOAM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "IBC TANK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "IDXX COLILERT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "INDUSTRIAL WEIGHT LOAD",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "INSTRUMEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ION EXCHANGER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "IRON",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ISOLATION",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ISYS CL 03 V",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JANATICS,DRAIN VALVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JARING KUCING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JAS HUJAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JERIGEN BEKAS NALCO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JERIGEN EX NALCO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JUMBO BAG",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JUMBO BAG / BOX BAG",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JUMBO BAG/BOX BAG",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JUMBO EX LIME",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "JUMBO EXC LIME",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "K-FLEX CUTTING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KABEL",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KABEL CHARGING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAMPAS KOPLING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAPORIT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAPUR",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KARUNG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KARUNG 25KG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KARUNG JUMBO",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KARUNG MODEL SLING",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KARUNG PLASTIK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAWAT DURI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAWAT LAS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAYU BAKAR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KAYU PALET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KEN MASTER KNAEBO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KENDARAAN TRANSPER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KERTAS SIDU",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KIMIA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KINIK STRAIGHT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KIRIM BARANG",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KIRIM KAYU PALET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KIRIM PALTE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KNEIF VALVE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KNIFE GATE VALVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KOMPRESOR PISTON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "KRANKA BESI COR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LADDER PLATFORMFIBER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAMBAFIL",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAMBAFIL CV 338",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAMBAFILL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAMPU CADMIUM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAMPU EMEMRGENCY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAMPU LED",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LAPTOP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LEFELALARM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LIFEALARM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LIMBAH ELICTRONIC",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LIME STONE",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LINE BREAK TAG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LOADER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LOADER JGM737K",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LOCKER 4DOORS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LPG 50 KG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "LUMPY",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MAIN LIFT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MAINLIFT JUG",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MAJUN",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MAKADAM",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MAKADAM 5-7",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MANGAN SULPHATE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MASK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MASKER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MATERIAL",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MATERIAL IMPOR",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MATERIAL KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MATERIAL TERKONTAMINASI",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MAUT ASESORIS CRANE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MEASURING CYLINDER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MEDICAL WASTE",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MESIN AIR END",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MIE TOW",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MODUL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MODUL IAM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MODULAR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MOLASSE LIQUID",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MOLLASSE LIQUID",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MOLTEN SULPHUR",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MOUL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MUAT GRETING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MUAT KARUNG",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MUAT KAYU BEKAS DI GI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "MUAT SCAPOLDING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "NAK SEAL TC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "NALCO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "NALCO 444",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "NARUH ALAT KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "NITROGEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OASTE/RUBBER EBONIT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OIL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OIL BEKAS",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OIL FILTER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OIL FILTER,OIL LUBRICANT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OLI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OXYGEN/ARGON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "OXYGEN/NITROGEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAC",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAINT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAINT/TINNER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAKER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAKET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PALET 50PSC",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PALET KAYU",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PALET/PUPUK INDUSTRI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PANEL BRC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAPER APP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAPER BROWN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAPER CONTINIUS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAPER CONTINUS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PAPER TOWEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR CELUP",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR CLUP",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR COR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR SIICA SAND",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR SILICA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASIR SOLICA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PASTE RUBBER EBONIT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PENDAWA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PERLITE FILTER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PERLITE FILTER AID 87SP",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PETROLIN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PETROLIN-SOLAR",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PH-INDICATOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PHOTO SENSOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIMP CESING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PINTU BESI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPA HYDRANT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPA SET ROLL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPA SET ROLL KEMBLA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPE / ANGLE SS304L",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPE CPVC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPE PVC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPE SUPPORT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIPE, CPV, FLANG, DLL.",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PIZZATO ELETTRICA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLASITIC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLASTIC BAG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLASTIC SAMPAH",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLAT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLAT 3MM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLAT CS2",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLATE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLATE ALUMINIUM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLATE GALAS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PLATFORM FRAME 13",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PNEUMATIC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POL STRAPPING",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLE HOT/PLATE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLILYTE PLIS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLILYTE PLUS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLIMER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLIMER NON IONIK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLY ALLUMUNIUM CHLORIDE (PAC)",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLYESTER",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLYESTER PET",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLYESTER STRAPING",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLYETER STRAPPING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLYMER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POLYRON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POMPA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POMPA AIR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POMPA EXP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POOTASIUM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POTASSIUM LODIDE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "POTONG BESI SCRAP",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PREON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PREON KOSONG",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PRIMER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PRINTED MATERIAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PRINTED MATRIAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PRINTING PLASTIC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PULP",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": false
+  },
+  {
+    "name": "PUPUK UREA",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "PURAC 88T",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "QUICK LIME",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RAILING CS2",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RAILWOODEN TRACK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RAINCAOAT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RAM KAWAT PONDASI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RANTAI IMPRA BOARD",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "REFAKTORI BEKAS",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "REFILL HARTINDO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "REFRACTORY BED MATERIAL",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "REMOTE SENSOR,DPIZA418",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "REPAIR CYLINDER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "REPAIR GARDAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RESIN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RESIN & ACID TEL",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RESIN AB",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RESINEX",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RETURN FIBER EXPORT",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ROCK WOOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ROOF PALTE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ROTOR CART SULZER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RUBBER BELLOW",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RUBBER ROLL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RUBBER,PASTE,EBONIT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "RUBER/BOTTOM ROLLER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAFETY SHOES",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAFETY SIGN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SALT",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SALT PACKED",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SALTCHESE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAMLL PRESSING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAMPAH COLONI",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAMPAH PALET",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAMPEL MECHANICAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAMPLE BATU BARA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAMPLE FIBER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SAPREPART",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SARUNG TANGAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC ALUMUNIUM",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC CABIN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC CLEANING",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC DINAMO",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC DRUM",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC DRUM DAMAGE",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC EX AC",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC EX CABIN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC EX CLEANING",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC EX ELECTRIC",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC IRON",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC JUMBO DAMAGE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC JUMBO EX LIME",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC KABEL",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC KABIN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC PALIET PLASTIK",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC PAPER BROWN",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC VALVE",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC WIRE EX PULP",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC.CABIN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SC.IRON",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCAFOLDING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCAFOLLDING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCAPOLDING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCRAPPER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCREW COMPRESOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCREW KOMPRESOR,AIR COOLER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SCRUPE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEAL GRAPHITE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEDOT TINJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEDOT WC",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SELANG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SELANG HYDROLIK",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SELF LOADER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEMBAKO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SENSOR PANAS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEPATU",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEPATU BOT/JAS HUJAN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEPATU SAFETI",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SEPATU SAFETY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SERA PUMP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SERAGAM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SERVICE LOADER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SERVICE LODDER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SET OF O RING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SETING CRANE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SETORING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SHACKIE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SHELL PLATE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SHHET,TEFLON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SIGN BOARD",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SIGN IMPRA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SIGN POOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SIKA EMACO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SIKU/CNP",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SILICA JEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SILICA SAND",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SIMPLEX PULL STATION",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SINGLE METALLIC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SKF LGFQ",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLEDGE HAMMER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLEVE ANALISIST",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLING/JUMBO BAG",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLIVER",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLIVER & C GRADE 99",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLIVER/C GRADE 99",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLUDGE GAGAL BAKAR",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLUDGE IPAL",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SLUDGE IPAL/ROCK WOOL",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SMAPEL RETURANBLE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SMOKE DETEKTOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SMOKE DETEKTOR/HORN AND STROBO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SODIUM EXPORT",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SODIUM LOKAL",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SOFTENING SALT",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SOLAR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPARE PART",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPAREPART",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPARTE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPECIAL HIGHT GRADE INGOT",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPERPART",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPINNERETE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPLIT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SPOOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SSS BEARING",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STAINLESS",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STATOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STEAM TRAP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICK BRUSH+HANDLE 100CM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER DAN BANNER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER FSC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER PASEED",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER PASSED",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER TENCEL™",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER TOLLS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STICKER WARNA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STIKER FCS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STOKOMIN",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STORING",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STORING BOOM LEPT",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STORING CRAN",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STORING LOADER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STORING LODER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "STRAPPING TALI",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SULFUR TERKONTAMINASI",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SULPHUR CURAH",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SUNCOND2MC30",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SURGICAL FACE MASK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SUS 316 WIREMESH",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SWAGELOK TUBE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "SWITCH CISCO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TABUNG FIRE SUPRESION",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TABUNG FREON KOSONG",
+    "default_user_category": "B3",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TABUNG OKSIGEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TAPER LOCK",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TAPPER LOCK PULLEY",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TEE EQUAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TEE RED",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TELEPHON AEI ASP",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TEMPERATUR CONTROL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TENCEL SWINGTAG MODAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TERPAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TERPAL DAN KAWAT PUTIH",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TERPAULIN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TERPAULIN PLASTIC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TERPAULIN,SPAREPART",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TERPAULN PLASTIC",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "THANOL PRIMA",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "THERMAINIT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "THERMAL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "THERMOWHELL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "THINNER PAINT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TISSUE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TISSUE TOILET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TITANIUM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TITANIUM DIOXDE",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TITANIUM DIOXIDE",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TNT LR TOTAL NITROGEN",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TONER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TOOLS CONTAINR OFFICE",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TOOLS KERJA",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TRACK SHOE / KAWAT LAS",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TRIBOL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TRISODIUM PHOSPHATE",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TROLLEY WHEEL,SEIVEL,CAST IRON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TUBE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TUBING NYLON",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TURBO OIL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "TURBO OIL 46L",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UNP MS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UPS",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UREA",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UREA DAN PALET KAYU",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UREA INDUSTRIAL",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UZZIEL",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UZZIEL 013",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "UZZIEL 050",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "VALVE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "VALVE DN 250",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "VESEL EVAPORATOR",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "VESSEL V EVAPORATOR 12 SPB L4",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "VOUCHER INDOMARET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WAHTAMAN GRADE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WATER DISPENSER",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WEDGEBELT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WELLODER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WESTO",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WHEWL LOADER",
+    "default_user_category": "KONTRAKTOR",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WILCHEM",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WIRE EX PULP",
+    "default_user_category": "KOPERASI",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WIRE MESH",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WIRE ROPE",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WOODEN BOX",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WOODEN PALLET",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "WOVEN BAG",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "X CELL SENSOR",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "YARN",
+    "default_user_category": "DISPATH",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ZINC INGOT",
+    "default_user_category": "RAW MATERIAL",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ZINC REAGENT",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  },
+  {
+    "name": "ZINC REAGENT HACH",
+    "default_user_category": "STORE",
+    "requires_bonded_approval": false,
+    "requires_wb_weighing": true
+  }
+]

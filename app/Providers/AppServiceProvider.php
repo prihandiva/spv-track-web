@@ -32,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
             $activeStagingCount = 0;
             $pendingGatePassCount = 0;
             $sopPointsCount = 0;
+            $activeGateEntryCount = 0;
+            $activeWeighbridgeCount = 0;
+            $activeInboundCount = 0;
             try {
                 if (Schema::hasTable('shipments')) {
                     $activeStagingCount = Shipment::where('status', 'draft')->count();
@@ -47,6 +50,26 @@ class AppServiceProvider extends ServiceProvider
                 if (Schema::hasTable('sop_photo_points')) {
                     $sopPointsCount = \App\Models\SopPhotoPoint::count();
                 }
+                if (Schema::hasTable('gate_entries')) {
+                    $activeStatuses = [
+                        \App\Models\GateEntry::STATUS_CHECKED_IN,
+                        \App\Models\GateEntry::STATUS_APPROVED,
+                        \App\Models\GateEntry::STATUS_IN_PROCESS,
+                        \App\Models\GateEntry::STATUS_READY_OUT,
+                    ];
+                    $activeGateEntryCount = \App\Models\GateEntry::whereIn('status', $activeStatuses)->count();
+                    $activeInboundCount = \App\Models\GateEntry::whereIn('status', $activeStatuses)
+                        ->where(fn ($q) => $q->where('purpose', \App\Models\GateEntry::PURPOSE_BONGKAR)->orWhereIn('user_category', ['RAW MATERIAL', 'RM']))
+                        ->count();
+
+                    $exemptGoods = Schema::hasTable('gate_goods_types')
+                        ? \App\Models\GateGoodsType::where('requires_wb_weighing', false)->pluck('name')->push('PULP')->unique()->all()
+                        : ['PULP'];
+                    $activeWeighbridgeCount = \App\Models\GateEntry::whereIn('status', $activeStatuses)
+                        ->whereNull('wb_out_at')
+                        ->whereNotIn('goods_type', $exemptGoods)
+                        ->count();
+                }
             } catch (\Throwable $e) {
                 // Fail-safe jika database belum siap
             }
@@ -54,6 +77,9 @@ class AppServiceProvider extends ServiceProvider
                 'activeStagingCount' => $activeStagingCount,
                 'pendingGatePassCount' => $pendingGatePassCount,
                 'sopPointsCount' => $sopPointsCount,
+                'activeGateEntryCount' => $activeGateEntryCount,
+                'activeWeighbridgeCount' => $activeWeighbridgeCount,
+                'activeInboundCount' => $activeInboundCount,
             ]);
         });
 

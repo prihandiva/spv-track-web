@@ -8,6 +8,8 @@ use App\Http\Controllers\ExternalWarehouseController;
 use App\Http\Controllers\FieldAppController;
 use App\Http\Controllers\GateEntryController;
 use App\Http\Controllers\GateMasterController;
+use App\Http\Controllers\InboundController;
+use App\Http\Controllers\WeighbridgeController;
 use App\Http\Controllers\GatePassController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\KaryawanController;
@@ -89,8 +91,29 @@ Route::middleware('auth')->group(function () {
         Route::get('/gate-entry/check-banned', [GateEntryController::class, 'checkBannedAjax'])->name('gate-entry.check-banned');
         Route::get('/gate-entry/{gateEntry}/wb-photo', [GateEntryController::class, 'serveWbPhoto'])->name('gate-entry.wb-photo')->whereNumber('gateEntry');
     });
+    Route::middleware('role:admin,superadmin')->group(function () {
+        Route::post('/gate-entry/{gateEntry}/approve-dispatch', [GateEntryController::class, 'approveDispatch'])->name('gate-entry.approve-dispatch')->whereNumber('gateEntry');
+    });
+
+    // 1C. Weighbridge (Admin WB Timbang In/Out)
+    Route::middleware('role:superadmin,admin')->group(function () {
+        Route::get('/weighbridge', [WeighbridgeController::class, 'index'])->name('weighbridge.index');
+        Route::post('/weighbridge/{gateEntry}/weigh-in', [WeighbridgeController::class, 'weighIn'])->name('weighbridge.weigh-in')->whereNumber('gateEntry');
+        Route::post('/weighbridge/{gateEntry}/weigh-out', [WeighbridgeController::class, 'weighOut'])->name('weighbridge.weigh-out')->whereNumber('gateEntry');
+    });
+
+    // 1D. Inbound (Unloading RM & BondedZone Approval)
+    Route::middleware('role:superadmin,admin,operator,bondedzone')->group(function () {
+        Route::get('/inbound', [InboundController::class, 'index'])->name('inbound.index');
+        Route::post('/inbound/{gateEntry}/weigh-in', [WeighbridgeController::class, 'weighIn'])->name('inbound.weigh-in')->whereNumber('gateEntry');
+        Route::post('/inbound/{gateEntry}/weigh-out', [WeighbridgeController::class, 'weighOut'])->name('inbound.weigh-out')->whereNumber('gateEntry');
+        Route::post('/inbound/{gateEntry}/unloading', [InboundController::class, 'storeUnloading'])->name('inbound.unloading')->whereNumber('gateEntry');
+        Route::post('/inbound/{inboundEntry}/bonded-review', [InboundController::class, 'bondedReview'])->name('inbound.bonded-review')->whereNumber('inboundEntry');
+        Route::get('/inbound/photo/{inboundEntry}/{type}', [InboundController::class, 'servePhoto'])->name('inbound.photo')->whereNumber('inboundEntry');
+    });
     Route::middleware('role:security,superadmin')->group(function () {
         Route::post('/gate-entry', [GateEntryController::class, 'store'])->name('gate-entry.store');
+        Route::post('/gate-entry/import', [GateEntryController::class, 'import'])->name('gate-entry.import');
         Route::put('/gate-entry/{gateEntry}', [GateEntryController::class, 'update'])->name('gate-entry.update')->whereNumber('gateEntry');
         Route::post('/gate-entry/{gateEntry}/check-out', [GateEntryController::class, 'checkOut'])->name('gate-entry.check-out')->whereNumber('gateEntry');
         Route::post('/gate-entry/{gateEntry}/cancel', [GateEntryController::class, 'cancel'])->name('gate-entry.cancel')->whereNumber('gateEntry');
@@ -176,8 +199,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/download-rekap-pdf', [LaporanController::class, 'downloadRekapPdf'])->name('laporan.download-rekap-pdf');
     });
 
-    // 6. Gate Pass Digital (admin, supervisor, manager, security, superadmin)
-    Route::middleware('role:admin,supervisor,manager,security,superadmin')->group(function () {
+    // 6. Gate Pass Digital (admin, supervisor, manager, bondedzone, security, superadmin)
+    Route::middleware('role:admin,supervisor,manager,bondedzone,security,superadmin')->group(function () {
         Route::get('/gate-pass', [GatePassController::class, 'index'])->name('gate-pass.index');
         Route::get('/shipments/{shipment}/gate-pass', [GatePassController::class, 'show'])->name('gate-pass.show')->whereNumber('shipment');
         Route::get('/shipments/{shipment}/gate-pass/preview', [GatePassController::class, 'preview'])->name('gate-pass.preview')->whereNumber('shipment');
@@ -263,6 +286,7 @@ Route::middleware('auth')->group(function () {
 
             // Master Umum (Gate / Pos Security)
             Route::get('/master-gate', [GateMasterController::class, 'index'])->name('gate-masters.index');
+            Route::patch('/master-gate/goods/{goodsType}/toggle-flag', [GateMasterController::class, 'toggleGoodsFlag'])->name('gate-masters.goods.toggle-flag')->whereNumber('goodsType');
             Route::post('/master-gate/{type}', [GateMasterController::class, 'store'])->name('gate-masters.store');
             Route::put('/master-gate/{type}/{id}', [GateMasterController::class, 'update'])->name('gate-masters.update')->whereNumber('id');
             Route::delete('/master-gate/{type}/{id}', [GateMasterController::class, 'destroy'])->name('gate-masters.destroy')->whereNumber('id');

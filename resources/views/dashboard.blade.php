@@ -2,108 +2,101 @@
 
     <div x-data="dashboardAnalytics()" x-init="initCharts()" class="space-y-6">
 
-        <!-- 1. BANNER UCAPAN SELAMAT DATANG (WELCOME BANNER) -->
-        <div class="relative overflow-hidden rounded-3xl p-6 lg:p-8 text-white shadow-xl"
-             style="background: linear-gradient(135deg, #132b4f 0%, #1a3c6e 40%, #285491 70%, #0d5950 100%);">
-            
-            <!-- Subtle background glowing effects & watermark -->
-            <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-emerald-400/10 blur-3xl pointer-events-none"></div>
-            <div class="absolute right-1/4 -bottom-16 w-80 h-80 rounded-full bg-blue-400/10 blur-3xl pointer-events-none"></div>
-            <div class="absolute right-6 bottom-4 opacity-5 pointer-events-none hidden lg:block">
-                <i class="ph-fill ph-shipping-container text-9xl"></i>
-            </div>
+        <!-- 1. COMPACT WELCOME HERO CARD -->
+        <div class="relative overflow-hidden rounded-2xl p-4 lg:p-5 text-white shadow-lg"
+             style="background: linear-gradient(135deg, #132b4f 0%, #1d4682 58%, #0d5950 100%);">
+            <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-emerald-400/15 blur-2xl pointer-events-none"></div>
+            <div class="absolute left-1/3 -bottom-10 w-48 h-48 rounded-full bg-blue-300/10 blur-2xl pointer-events-none"></div>
 
-            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <!-- User Greeting & Info -->
-                <div class="max-w-3xl">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 backdrop-blur-md border border-white/15 mb-3 text-emerald-300">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>Sistem Monitoring Staging &bull; Live Online</span>
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- Left: User Greeting & Metadata -->
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-emerald-300 border border-white/15 backdrop-blur-xs">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Live Online
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+                            {{ $currentUser->role_display_name ?? ucfirst($currentUser->role ?? 'User') }}
+                        </span>
+                        <span class="text-[11px] text-blue-100/75 font-medium hidden sm:inline">&bull; {{ $companyName ?? 'PT. South Pacific Viscose' }}</span>
                     </div>
 
-                    <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight leading-tight">
-                        Selamat Datang, 
-                        <span class="text-white underline decoration-emerald-400 decoration-2 underline-offset-4">
-                            {{ $currentUser->name ?? 'Admin Warehouse' }}
-                        </span>!
+                    <h1 class="text-lg lg:text-xl font-extrabold text-white tracking-tight truncate">
+                        Selamat Datang, <span class="text-emerald-300 underline decoration-emerald-400/70 decoration-2 underline-offset-4">{{ $currentUser->name ?? 'Admin Warehouse' }}</span>!
                     </h1>
-
-                    <div class="flex flex-wrap items-center gap-2.5 mt-2">
-                        <span class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 backdrop-blur-sm">
-                            <i class="ph-bold ph-shield-check text-sm"></i>
-                            Role: {{ ucfirst($currentUser->role ?? 'Supervisor') }}
-                        </span>
-                        <span class="text-xs text-blue-100/70 hidden sm:inline">&bull;</span>
-                        <span class="text-xs text-blue-100/90 font-medium flex items-center gap-1">
-                            <i class="ph-fill ph-building-office text-emerald-300"></i> {{ $companyName ?? 'PT. South Pacific Viscose' }}
-                        </span>
-                    </div>
-
-                    <p class="text-xs lg:text-sm mt-3 leading-relaxed text-blue-100/80 max-w-2xl">
-                        Selamat datang pada sistem <strong class="text-white">{{ $appName ?? 'SPV-Track' }}</strong>. Pantau capaian KPI staging logistik, kepatuhan inspeksi &amp; dokumentasi SOP, serta proses otorisasi Gate Pass armada secara real-time.
-                    </p>
-
-                    <!-- Quick Action Buttons -->
-                    <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 mt-5">
-                        @if(auth()->user()?->canCreateShipment())
-                        <a href="{{ route('field-app.create') }}" target="_blank"
-                           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg shadow-emerald-900/30 transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
-                            <i class="ph-bold ph-plus-circle text-base"></i>
-                            <span>Buat Staging Baru</span>
-                            <i class="ph-bold ph-arrow-up-right text-xs opacity-75"></i>
-                        </a>
-                        @endif
-
-                        @if(auth()->user()?->canAccessGatePass())
-                        <a href="{{ route('gate-pass.index') }}"
-                           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-sm transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
-                            <i class="ph-bold ph-seal-check text-base text-emerald-300"></i>
-                            <span>Gate Pass &amp; TTD</span>
-                        </a>
-                        @endif
-
-                        <a href="{{ route('shipments.index') }}"
-                           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
-                            <i class="ph-bold ph-package text-base"></i>
-                            <span>Kelola Semua Shipment</span>
-                        </a>
-
-                        @if(auth()->user()?->canDownloadReports())
-                        <a href="{{ route('shipments.batch-zip-preview') }}"
-                           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-sm transition-all transform hover:-translate-y-0.5 w-full sm:w-auto">
-                            <i class="ph-bold ph-file-zip text-base"></i>
-                            <span>Unduh Batch ZIP Foto</span>
-                        </a>
-                        @endif
-                    </div>
                 </div>
 
-                <!-- Today Summary Pill / Widget on Banner -->
-                <div class="w-full lg:w-auto shrink-0 bg-white/10 backdrop-blur-md rounded-2xl p-4 lg:p-5 border border-white/15 sm:min-w-[240px] shadow-lg">
-                    <p class="text-[11px] font-semibold text-emerald-200/90 uppercase tracking-wider mb-2 flex items-center justify-between">
-                        <span>Aktivitas Hari Ini</span>
-                        <i class="ph-fill ph-calendar-check text-emerald-300 text-sm"></i>
-                    </p>
-                    <div class="flex items-baseline gap-2">
-                        <span class="text-3xl font-extrabold text-white">{{ $todaySubmitted }}</span>
-                        <span class="text-xs text-blue-100/75 font-medium">/ {{ $todayShipments }} Selesai Valid</span>
-                    </div>
-                    <a href="{{ route('dashboard.kpi') }}" class="block mt-2.5 group" title="Klik untuk melihat rincian daftar KPI">
-                        <div class="flex items-center justify-between text-[10px] text-blue-100/80 mb-1">
-                            <span class="group-hover:text-white transition-colors">Tingkat Sukses Total</span>
-                            <span class="font-bold text-emerald-300 underline decoration-emerald-300/50">{{ $successRate }}% &rarr;</span>
-                        </div>
-                        <div class="w-full bg-white/20 h-2 rounded-full overflow-hidden">
-                            <div class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: {{ min(100, $successRate) }}%;"></div>
-                        </div>
-                    </a>
-                    <p class="text-[10px] text-blue-100/60 mt-2 text-right">
-                        {{ \Carbon\Carbon::now('Asia/Jakarta')->translatedFormat('l, d M Y') }}
-                    </p>
+                <!-- Right: Max 2 Contextual Action Buttons + Compact Today Pill -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    @if($activeTab === 'outbound')
+                        @if(auth()->user()?->canCreateShipment())
+                            <a href="{{ route('field-app.create') }}" target="_blank"
+                               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-all">
+                                <i class="ph-bold ph-plus-circle text-base"></i>
+                                <span>Buat Staging Baru</span>
+                            </a>
+                        @endif
+                        @if(auth()->user()?->canAccessGatePass())
+                            <a href="{{ route('gate-pass.index') }}"
+                               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-xs transition-all">
+                                <i class="ph-bold ph-seal-check text-base text-emerald-300"></i>
+                                <span>Gate Pass &amp; TTD</span>
+                            </a>
+                        @endif
+                        <a href="{{ route('dashboard.kpi') }}"
+                           class="hidden sm:inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs transition-all backdrop-blur-xs"
+                           title="Lihat rincian daftar KPI">
+                            <div>
+                                <p class="text-[10px] text-blue-100/80 font-semibold leading-none">Hari Ini</p>
+                                <p class="text-xs font-extrabold text-white mt-0.5">{{ $todaySubmitted }}/{{ $todayShipments }} Valid</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400/25 text-emerald-200 border border-emerald-400/30">{{ $successRate }}%</span>
+                        </a>
+                    @elseif($activeTab === 'inbound')
+                        <a href="{{ route('inbound.index') }}"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-all">
+                            <i class="ph-bold ph-arrow-square-in text-base"></i>
+                            <span>Buka Inbound (Unloading RM)</span>
+                        </a>
+                    @else
+                        @if(auth()->user()?->canAccessGateEntry())
+                            <a href="{{ route('gate-entry.index') }}"
+                               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm transition-all">
+                                <i class="ph-bold ph-truck text-base"></i>
+                                <span>Buka Gate Entry</span>
+                            </a>
+                        @endif
+                    @endif
                 </div>
             </div>
         </div>
 
+        <!-- PILL TABS DASHBOARD (Dibatasi sesuai Role & Logistics Scope) -->
+        @php
+            $tabMeta = [
+                'outbound' => ['label' => 'Outbound (Staging)', 'icon' => 'ph-package'],
+                'inbound' => ['label' => 'Inbound (RM)', 'icon' => 'ph-arrow-square-in'],
+                'gate' => ['label' => 'Gate & WB', 'icon' => 'ph-truck'],
+            ];
+        @endphp
+        <div class="bg-white rounded-2xl p-2 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-fit">
+                @foreach($allowedTabs as $tabKey)
+                    @php $tm = $tabMeta[$tabKey] ?? ['label' => ucfirst($tabKey), 'icon' => 'ph-squares-four']; @endphp
+                    <a href="{{ route('dashboard', ['tab' => $tabKey]) }}"
+                       class="px-4 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 {{ $activeTab === $tabKey ? 'bg-white text-spv-blue shadow-sm' : 'text-slate-600 hover:text-slate-800' }}">
+                        <i class="ph-bold {{ $tm['icon'] }}"></i>
+                        <span>{{ $tm['label'] }}</span>
+                    </a>
+                @endforeach
+            </div>
+            <span class="text-[11px] text-slate-400 px-2">
+                Akses Area: <strong class="text-slate-600 uppercase">{{ implode(' / ', $allowedTabs) }}</strong>
+            </span>
+        </div>
+
+        @if($activeTab === 'outbound')
         <!-- 2. QUICK STATS KPI CARDS -->
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5 lg:gap-4">
             
@@ -265,11 +258,11 @@
                         </div>
                         <div>
                             <h2 class="text-sm font-bold text-gray-800 leading-tight">Alur Operasional Terbaru</h2>
-                            <p class="text-[10px] text-gray-400">6 langkah ringkas dari staging hingga Gate Pass siap keluar</p>
+                            <p class="text-[10px] text-gray-400">6 langkah ringkas dari Pos Security hingga armada siap keluar</p>
                         </div>
                     </div>
                     <span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-spv-blue border border-blue-100">
-                        SOP &amp; Gate Pass
+                        Gate &bull; SOP &bull; Gate Pass
                     </span>
                 </div>
 
@@ -278,9 +271,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-spv-blue text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Input &amp; Auto-Save Draft</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Security Check-In</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Operator mengisi form di Field App. Data langsung tersimpan otomatis sebagai Draft ke server.
+                                Pos Security mencatat truk masuk (wajib No. KTP &amp; identitas truk) serta cek otomatis List Banned.
                             </p>
                         </div>
                     </div>
@@ -289,9 +282,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Titik SOP &amp; Inspeksi</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Approval Admin Outbound</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Unggah foto/video titik SOP berstempel waktu (WIB) serta lengkapi form inspeksi fisik.
+                                Admin Outbound melakukan approval dan menulis catatan arahan lokasi staging di menu Shipments.
                             </p>
                         </div>
                     </div>
@@ -300,9 +293,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-teal-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Submit Staging</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Staging &amp; Foto SOP (Auto-Save)</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Pastikan seluruh bukti wajib lengkap, lalu klik Submit agar data terkunci dan siap diproses Admin.
+                                Operator pilih truk dari Gate Entry (auto-fill data + arahan Admin), unggah foto titik SOP, lalu Submit.
                             </p>
                         </div>
                     </div>
@@ -313,7 +306,7 @@
                         <div>
                             <p class="text-xs font-bold text-gray-800 leading-snug">Draft Gate Pass (Admin)</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Admin memilih 1 atau beberapa shipment (truk &amp; sopir sama) menjadi Draft Surat Jalan / Gate Pass.
+                                Admin mengelompokkan 1 atau beberapa shipment (truk &amp; sopir sama) menjadi Draft Gate Pass.
                             </p>
                         </div>
                     </div>
@@ -322,9 +315,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">5</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">TTD QR Supervisor &amp; Manager</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">TTD Spv &rarr; Mgr &rarr; BondedZone</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Supervisor TTD <em>Requested &amp; Issued</em>, dilanjut Manager TTD <em>Authorized by</em> berstempel QR verifikasi.
+                                Supervisor <em>Issued by</em>, Manager <em>Authorized by</em>, lalu BondedZone <em>Acknowledge by</em>.
                             </p>
                         </div>
                     </div>
@@ -333,9 +326,9 @@
                     <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
                         <span class="w-6 h-6 rounded-lg bg-purple-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">6</span>
                         <div>
-                            <p class="text-xs font-bold text-gray-800 leading-snug">Security &amp; Cetak PDF Resmi</p>
+                            <p class="text-xs font-bold text-gray-800 leading-snug">Security Check-Out &amp; PDF</p>
                             <p class="text-[10px] text-gray-500 mt-0.5 leading-relaxed">
-                                Security TTD pos keluar, PDF resmi terbit untuk dicetak/unduh, dan status tampil di Papan Staging TV.
+                                Security Check-Out &amp; TTD <em>Security checked by</em>, PDF resmi terbit untuk cetak/unduh.
                             </p>
                         </div>
                     </div>
@@ -1075,16 +1068,27 @@
             </div>
 
         </div>
+        @elseif($activeTab === 'inbound')
+            @include('dashboard.partials.inbound-tab')
+        @else
+            @include('dashboard.partials.gate-tab')
+        @endif
 
     </div>
 
     <!-- SCRIPT CHART.JS & ALPINE LOGIC -->
     <script>
         function dashboardAnalytics() {
+            const activeTab = @json($activeTab);
+            const resolvedKpiData = activeTab === 'inbound'
+                ? @json($inboundDashboard['kpi_periods'])
+                : (activeTab === 'gate' ? @json($gateDashboard['kpi_periods']) : @json($kpiData));
+
             return {
+                activeTab: activeTab,
                 activePeriod: 'bulanan',
                 chartType: 'line',
-                kpiData: @json($kpiData),
+                kpiData: resolvedKpiData,
                 statusDistribution: @json($statusDistribution),
                 typeDistribution: @json($typeDistribution),
                 operationalDistribution: @json($operationalDistribution),
@@ -1125,14 +1129,232 @@
                 },
 
                 initCharts() {
+                    const tab = @json($activeTab);
                     this.$nextTick(() => {
-                        this.renderMainChart();
-                        this.renderDonutChart();
-                        this.renderTypeChart();
-                        this.renderCommodityChart();
-                        this.renderShiftChart();
-                        this.renderOperatorCharts();
+                        if (tab === 'outbound') {
+                            this.renderMainChart();
+                            this.renderDonutChart();
+                            this.renderTypeChart();
+                            this.renderCommodityChart();
+                            this.renderShiftChart();
+                            this.renderOperatorCharts();
+                        } else if (tab === 'inbound') {
+                            this.renderMainChart();
+                            this.renderInboundExtraCharts(@json($inboundDashboard));
+                            this.renderGateTabCharts(@json($inboundDashboard['charts']), 'inbound');
+                        } else {
+                            this.renderMainChart();
+                            this.renderGateExtraCharts(@json($gateDashboard));
+                            this.renderGateTabCharts(@json($gateDashboard['charts']), 'gate');
+                        }
                     });
+                },
+
+                renderGateTabCharts(data, prefix) {
+                    if (typeof Chart === 'undefined' || !data) return;
+
+                    const hourlyCanvas = document.getElementById(prefix + 'HourlyChart');
+                    if (hourlyCanvas) {
+                        new Chart(hourlyCanvas.getContext('2d'), {
+                            type: 'line',
+                            data: {
+                                labels: data.hourly_labels,
+                                datasets: [{
+                                    label: 'Jumlah Truk Masuk',
+                                    data: data.hourly_counts,
+                                    borderColor: '#285491',
+                                    backgroundColor: 'rgba(40,84,145,0.12)',
+                                    fill: true,
+                                    tension: 0.35,
+                                    pointRadius: 2.5,
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } },
+                                    x: { ticks: { maxTicksLimit: 8, font: { size: 10 } } }
+                                }
+                            }
+                        });
+                    }
+
+                    const dwellCanvas = document.getElementById(prefix + 'DwellChart');
+                    if (dwellCanvas) {
+                        new Chart(dwellCanvas.getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: data.dwell_labels.length ? data.dwell_labels : ['Belum ada data'],
+                                datasets: [{
+                                    label: 'Rata-rata Menit',
+                                    data: data.dwell_minutes.length ? data.dwell_minutes : [0],
+                                    backgroundColor: '#059e3d',
+                                    borderRadius: 6,
+                                }]
+                            },
+                            options: {
+                                indexAxis: 'y',
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    x: { beginAtZero: true, ticks: { font: { size: 10 } } },
+                                    y: { ticks: { font: { size: 10, weight: 'bold' } } }
+                                }
+                            }
+                        });
+                    }
+
+                    const shiftCanvas = document.getElementById(prefix + 'ShiftChart');
+                    if (shiftCanvas) {
+                        new Chart(shiftCanvas.getContext('2d'), {
+                            type: 'bar',
+                            data: {
+                                labels: data.shift_labels.length ? data.shift_labels : ['Belum ada data'],
+                                datasets: [
+                                    { label: 'DAY', data: data.shift_day.length ? data.shift_day : [0], backgroundColor: '#f59e0b', borderRadius: 4 },
+                                    { label: 'NIGHT', data: data.shift_night.length ? data.shift_night : [0], backgroundColor: '#1e3a8a', borderRadius: 4 }
+                                ]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                scales: {
+                                    x: { stacked: true, ticks: { font: { size: 10 } } },
+                                    y: { stacked: true, beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } }
+                                }
+                            }
+                        });
+                    }
+                },
+
+                renderHorizontalBarChart(canvasId, labels, counts, color) {
+                    const canvas = document.getElementById(canvasId);
+                    if (!canvas || typeof Chart === 'undefined') return;
+                    new Chart(canvas.getContext('2d'), {
+                        type: 'bar',
+                        data: {
+                            labels: labels && labels.length ? labels : ['Belum ada data'],
+                            datasets: [{
+                                label: 'Jumlah Truk',
+                                data: counts && counts.length ? counts : [0],
+                                backgroundColor: color,
+                                borderRadius: 6,
+                                barThickness: 18,
+                            }]
+                        },
+                        options: {
+                            indexAxis: 'y',
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                x: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } } },
+                                y: { ticks: { font: { size: 10, weight: 'bold' } } }
+                            }
+                        }
+                    });
+                },
+
+                renderInboundExtraCharts(inb) {
+                    if (typeof Chart === 'undefined' || !inb) return;
+                    const st = inb.status_breakdown || {};
+                    const donut = document.getElementById('inboundStatusDonutChart');
+                    if (donut) {
+                        new Chart(donut.getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: ['Belum Unloading', 'Menunggu Review BZ', 'Approve (Hijau)', 'Pending (Merah)', 'Reject (Hitam)'],
+                                datasets: [{
+                                    data: [st.waiting_unloading || 0, st.pending_review || 0, st.bonded_approved || 0, st.bonded_pending || 0, st.bonded_rejected || 0],
+                                    backgroundColor: ['#94a3b8', '#7c3aed', '#059e3d', '#dc2626', '#0f172a'],
+                                    borderWidth: 2,
+                                    borderColor: '#ffffff',
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                cutout: '72%',
+                                plugins: { legend: { display: false } }
+                            }
+                        });
+                    }
+
+                    this.renderHorizontalBarChart('inboundTopGoodsChart', inb.top_goods?.labels, inb.top_goods?.counts, '#285491');
+                    this.renderHorizontalBarChart('inboundTopSuppliersChart', inb.top_suppliers?.labels, inb.top_suppliers?.counts, '#0d9488');
+                },
+
+                renderGateExtraCharts(gate) {
+                    if (typeof Chart === 'undefined' || !gate) return;
+                    const st = gate.status_breakdown || {};
+                    const donut = document.getElementById('gateStatusDonutChart');
+                    if (donut) {
+                        new Chart(donut.getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: ['Checked-In', 'Approved', 'In Process', 'Siap Keluar', 'Checked-Out', 'Dibatalkan'],
+                                datasets: [{
+                                    data: [st.checked_in || 0, st.approved || 0, st.in_process || 0, st.ready_out || 0, st.checked_out || 0, st.cancelled || 0],
+                                    backgroundColor: ['#3b82f6', '#6366f1', '#f59e0b', '#10b981', '#475569', '#ef4444'],
+                                    borderWidth: 2,
+                                    borderColor: '#ffffff',
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                cutout: '72%',
+                                plugins: { legend: { display: false } }
+                            }
+                        });
+                    }
+
+                    const catCanvas = document.getElementById('gateCategoryChart');
+                    if (catCanvas) {
+                        new Chart(catCanvas.getContext('2d'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: gate.category_breakdown?.labels?.length ? gate.category_breakdown.labels : ['Belum ada data'],
+                                datasets: [{
+                                    data: gate.category_breakdown?.counts?.length ? gate.category_breakdown.counts : [0],
+                                    backgroundColor: ['#1e3a8a', '#059e3d', '#f59e0b', '#7c3aed', '#0284c7', '#64748b'],
+                                    borderWidth: 2,
+                                    borderColor: '#ffffff',
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10, weight: 'bold' } } } }
+                            }
+                        });
+                    }
+
+                    const purpCanvas = document.getElementById('gatePurposeChart');
+                    if (purpCanvas) {
+                        new Chart(purpCanvas.getContext('2d'), {
+                            type: 'pie',
+                            data: {
+                                labels: gate.purpose_breakdown?.labels?.length ? gate.purpose_breakdown.labels : ['Belum ada data'],
+                                datasets: [{
+                                    data: gate.purpose_breakdown?.counts?.length ? gate.purpose_breakdown.counts : [0],
+                                    backgroundColor: ['#0d9488', '#285491', '#f97316', '#7c3aed', '#64748b'],
+                                    borderWidth: 2,
+                                    borderColor: '#ffffff',
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 10, weight: 'bold' } } } }
+                            }
+                        });
+                    }
+
+                    this.renderHorizontalBarChart('gateTopTransportersChart', gate.top_transporters?.labels, gate.top_transporters?.counts, '#1e3a8a');
                 },
 
                 renderOperatorCharts() {
@@ -1226,9 +1448,13 @@
                     blueGradient.addColorStop(0, '#285491');
                     blueGradient.addColorStop(1, '#eff4fc');
 
+                    const primaryLabel = this.activeTab === 'outbound' ? 'Shipment Berhasil (Submitted)' : 'Selesai Check-Out';
+                    const secondaryLabel = this.activeTab === 'outbound' ? 'Total Pengiriman' : 'Total Masuk';
+                    const tooltipPrefix = this.activeTab === 'outbound' ? 'Capaian KPI' : 'Rasio Selesai';
+
                     const datasets = [
                         {
-                            label: 'Shipment Berhasil (Submitted)',
+                            label: primaryLabel,
                             data: periodObj.submitted,
                             backgroundColor: this.chartType === 'bar' ? greenGradient : 'rgba(5, 158, 61, 0.15)',
                             borderColor: '#059e3d',
@@ -1241,7 +1467,7 @@
                             order: 1
                         },
                         {
-                            label: 'Total Pengiriman',
+                            label: secondaryLabel,
                             data: periodObj.totals,
                             backgroundColor: this.chartType === 'bar' ? 'rgba(40, 84, 145, 0.2)' : 'rgba(40, 84, 145, 0.08)',
                             borderColor: '#285491',
@@ -1288,7 +1514,7 @@
                                             const sub = context[0]?.raw || 0;
                                             const tot = context[1]?.raw || 0;
                                             const pct = tot > 0 ? Math.round((sub / tot) * 100) : 0;
-                                            return `Capaian KPI: ${pct}%`;
+                                            return `${tooltipPrefix}: ${pct}%`;
                                         }
                                     }
                                 }

@@ -54,26 +54,31 @@
                 <div>
                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Truk di Dalam SPV</p>
                     <p class="text-2xl font-bold text-slate-800 mt-0.5">{{ $stats['in_plant_total'] }}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Sedang diproses: <strong class="text-slate-600">{{ $stats['in_process_count'] }}</strong></p>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5"
+                 title="Kendaraan yang sudah Check-In di Pos Security dan belum diambil tim Gudang (atau kategori non-gudang)">
                 <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                     <i class="ph-fill ph-clock-countdown text-2xl"></i>
                 </div>
                 <div>
                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Menunggu / Antre</p>
                     <p class="text-2xl font-bold text-slate-800 mt-0.5">{{ $stats['waiting_count'] }}</p>
+                    <p class="text-[10px] text-amber-600/80 mt-0.5">Baru masuk / belum diproses</p>
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5"
+                 title="Outbound: Gate Pass sudah TTD Supervisor & Manager. Inbound: proses bongkar gudang selesai.">
                 <div class="w-11 h-11 rounded-xl bg-emerald-50 text-spv-green flex items-center justify-center shrink-0">
                     <i class="ph-fill ph-check-square-offset text-2xl"></i>
                 </div>
                 <div>
                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Siap Keluar</p>
                     <p class="text-2xl font-bold text-slate-800 mt-0.5">{{ $stats['ready_out_count'] }}</p>
+                    <p class="text-[10px] text-emerald-600/80 mt-0.5">TTD Spv &amp; Mgr / Bongkar selesai</p>
                 </div>
             </div>
 
@@ -84,6 +89,7 @@
                 <div>
                     <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Keluar Hari Ini</p>
                     <p class="text-2xl font-bold text-slate-800 mt-0.5">{{ $stats['checked_out_today'] }}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">Sudah Check-Out hari ini</p>
                 </div>
             </div>
         </div>
@@ -121,6 +127,13 @@
 
                 {{-- Primary CTA --}}
                 <div class="flex flex-wrap items-center gap-2">
+                    @if(auth()->user()?->canManageGateEntry())
+                        <button type="button" @click="openImportModal = true"
+                                class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-spv-blue border border-blue-200 text-xs font-semibold transition-all">
+                            <i class="ph-bold ph-upload-simple text-base"></i>
+                            Import Excel
+                        </button>
+                    @endif
                     <a href="{{ route('gate-entry.export', array_merge($filters, ['year' => $selectedYear, 'month' => $tab === 'all' ? $selectedMonth : 'all'])) }}"
                        class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition-all">
                         <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
@@ -424,6 +437,23 @@
                                             {{ $meta['label'] }}
                                         </span>
                                         <p class="text-[11px] text-slate-500 mt-1 font-mono">Durasi: {{ $entry->dwelling_formatted }}</p>
+                                        @if($entry->purpose === \App\Models\GateEntry::PURPOSE_BONGKAR)
+                                            @if(! $entry->requiresWeighBridgeTicket())
+                                                <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">PULP (Bebas WB)</p>
+                                            @else
+                                                <p class="text-[10px] font-mono mt-0.5">
+                                                    <span class="text-slate-500">WB In:</span>
+                                                    <span class="{{ $entry->wb_in_at ? 'text-slate-800 font-bold' : 'text-amber-600 font-semibold' }}">{{ $entry->wb_in_at?->timezone('Asia/Jakarta')->format('H:i') ?? 'Belum' }}</span>
+                                                    <span class="text-slate-300 mx-1">&bull;</span>
+                                                    <span class="text-slate-500">Out:</span>
+                                                    <span class="{{ $entry->wb_out_at ? 'text-emerald-700 font-bold' : 'text-amber-600 font-bold' }}">{{ $entry->wb_out_at?->timezone('Asia/Jakarta')->format('H:i') ?? 'Belum' }}</span>
+                                                </p>
+                                            @endif
+                                        @elseif($entry->approval_notes)
+                                            <p class="text-[10px] text-indigo-700 font-semibold mt-0.5 truncate max-w-[180px]" title="{{ $entry->approval_notes }}">
+                                                Arahan: {{ $entry->approval_notes }}
+                                            </p>
+                                        @endif
                                         @if($entry->wb_ticket_photo_path)
                                             <a href="{{ route('gate-entry.wb-photo', $entry) }}" target="_blank"
                                                class="inline-flex items-center gap-1 text-[10px] text-spv-blue hover:underline mt-0.5">
@@ -480,20 +510,30 @@
                                                         class="inline-flex items-center justify-center p-1.5 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 transition-all">
                                                     <i class="ph-bold ph-x-circle text-sm"></i>
                                                 </button>
-                                                <button type="button"
-                                                        @click="openCheckOut({
-                                                            id: {{ $entry->id }},
-                                                            plate: {{ Js::from($entry->plate_number) }},
-                                                            driver: {{ Js::from($entry->driver_name) }},
-                                                            checkedIn: {{ Js::from($entry->checked_in_at?->format('d/m/Y H:i')) }},
-                                                            duration: {{ Js::from($entry->dwelling_formatted) }},
-                                                            requiresWb: {{ Js::from($entry->requiresWeighBridgeTicket()) }},
-                                                            actionUrl: {{ Js::from(route('gate-entry.check-out', $entry)) }}
-                                                        })"
-                                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-spv-blue-dark text-white text-[11px] font-semibold shadow-sm transition-all">
-                                                    <i class="ph-bold ph-sign-out"></i>
-                                                    Check-Out
-                                                </button>
+                                                @php $checkOutBlock = $entry->checkOutBlockInfo(); @endphp
+                                                @if($checkOutBlock)
+                                                    <button type="button" disabled
+                                                            title="{{ $checkOutBlock['reason'] }}"
+                                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-semibold cursor-not-allowed opacity-85">
+                                                        <i class="ph-bold ph-lock-key"></i>
+                                                        {{ $checkOutBlock['short'] }}
+                                                    </button>
+                                                @else
+                                                    <button type="button"
+                                                            @click="openCheckOut({
+                                                                id: {{ $entry->id }},
+                                                                plate: {{ Js::from($entry->plate_number) }},
+                                                                driver: {{ Js::from($entry->driver_name) }},
+                                                                checkedIn: {{ Js::from($entry->checked_in_at?->format('d/m/Y H:i')) }},
+                                                                duration: {{ Js::from($entry->dwelling_formatted) }},
+                                                                requiresWb: {{ Js::from($entry->requiresWeighBridgeTicket()) }},
+                                                                actionUrl: {{ Js::from(route('gate-entry.check-out', $entry)) }}
+                                                            })"
+                                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-spv-blue hover:bg-spv-blue-dark text-white text-[11px] font-semibold shadow-sm transition-all">
+                                                        <i class="ph-bold ph-sign-out"></i>
+                                                        Check-Out
+                                                    </button>
+                                                @endif
                                             </div>
                                         </td>
                                     @endif
@@ -617,8 +657,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. KTP Driver</label>
-                                <input type="text" name="driver_ktp" x-model="driverKtp" @blur="checkBanned()"
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. KTP Driver <span class="text-red-500">*</span></label>
+                                <input type="text" name="driver_ktp" x-model="driverKtp" @blur="checkBanned()" required
                                        placeholder="Contoh: K3215..."
                                        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 uppercase font-mono">
                             </div>
@@ -715,8 +755,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Transporter</label>
-                                <input type="text" name="transporter_name" x-model="transporterName"
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Transporter <span class="text-red-500">*</span></label>
+                                <input type="text" name="transporter_name" x-model="transporterName" required
                                        list="list-gate-transporters" placeholder="Ketik atau pilih transporter..."
                                        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue uppercase">
                                 <datalist id="list-gate-transporters">
@@ -727,8 +767,8 @@
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Supplier / Customer</label>
-                                <input type="text" name="supplier_customer" x-model="supplierCustomer"
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Supplier / Customer <span class="text-red-500">*</span></label>
+                                <input type="text" name="supplier_customer" x-model="supplierCustomer" required
                                        list="list-gate-parties" placeholder="Ketik atau pilih supplier/customer..."
                                        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue uppercase">
                                 <datalist id="list-gate-parties">
@@ -746,15 +786,19 @@
 
                             <div>
                                 <div class="flex items-center justify-between mb-1">
-                                    <label class="block text-[11px] font-semibold text-slate-600">No. Shipment Group</label>
-                                    <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
-                                          :class="shipmentGroup.length > 8 ? 'bg-red-100 text-red-700' : (shipmentGroup.length === 8 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600')">
-                                        <span x-text="shipmentGroup.length"></span>/8
-                                        <span x-show="shipmentGroup.length > 8"> (> 8!)</span>
-                                    </span>
+                                    <label class="block text-[11px] font-semibold text-slate-600">No. Shipment Group / PO</label>
+                                    <div class="flex items-center gap-1">
+                                        <span x-show="shipmentGroup.startsWith('47')" x-cloak class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">PO INBOUND</span>
+                                        <span x-show="shipmentGroup.startsWith('8')" x-cloak class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">OUTBOUND</span>
+                                        <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded"
+                                              :class="shipmentGroup.length > 8 ? 'bg-red-100 text-red-700' : (shipmentGroup.length === 8 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600')">
+                                            <span x-text="shipmentGroup.length"></span>/8
+                                            <span x-show="shipmentGroup.length > 8"> (&gt; 8!)</span>
+                                        </span>
+                                    </div>
                                 </div>
                                 <input type="text" name="shipment_group" x-model="shipmentGroup"
-                                       placeholder="8 digit (opsional)"
+                                       placeholder="47... (PO Inbound) / 8... (Outbound)"
                                        :class="shipmentGroup.length > 8 ? 'border-red-500 ring-2 ring-red-200' : 'border-slate-200 focus:border-spv-blue'"
                                        class="w-full px-3 py-2 text-xs rounded-xl border bg-white uppercase font-mono">
                                 <p x-show="shipmentGroup.length > 8" class="text-[10px] text-red-600 font-semibold mt-1">
@@ -988,11 +1032,42 @@
                 </form>
             </div>
         </div>
+
+        {{-- Modal Import Excel --}}
+        <div x-show="openImportModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+            <div @click.away="openImportModal = false" class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+                <div class="px-6 py-4 bg-spv-blue text-white flex items-center justify-between">
+                    <h3 class="text-sm font-bold flex items-center gap-2">
+                        <i class="ph-bold ph-microsoft-excel-logo text-lg"></i>
+                        Import Excel Gate Entry
+                    </h3>
+                    <button type="button" @click="openImportModal = false" class="text-white/80 hover:text-white"><i class="ph-bold ph-x text-lg"></i></button>
+                </div>
+                <form method="POST" action="{{ route('gate-entry.import') }}" enctype="multipart/form-data" class="p-6 space-y-4">
+                    @csrf
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-[11px] text-blue-800 space-y-1">
+                        <p class="font-bold">Ketentuan Format Excel:</p>
+                        <p>• Mendukung format file <strong>Data_IN_&amp;_OUT_2026.xlsx</strong> (sheet <em>In Out Transporters</em> &amp; <em>List Banned Entry</em>).</p>
+                        <p>• Data duplikat (Nopol + Driver + Jam Masuk sama) akan otomatis dilewati.</p>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih File Excel (.xlsx / .xls) <span class="text-red-500">*</span></label>
+                        <input type="file" name="file" accept=".xlsx,.xls" required
+                               class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-spv-blue file:text-white hover:file:bg-blue-700">
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" @click="openImportModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold">Batal</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-spv-blue hover:bg-blue-700 text-white text-xs font-bold">Mulai Import</button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script>
         function gateEntryPage() {
             return {
+                openImportModal: false,
                 checkInModal: {{ $errors->any() || session('banned_alert') ? 'true' : 'false' }},
                 checkOutModal: false,
                 cancelModal: false,

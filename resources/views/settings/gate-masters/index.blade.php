@@ -16,6 +16,8 @@
             formDefaultTransporter: '',
             formDefaultGoodsType: '',
             formDefaultUserCategory: '',
+            formRequiresBondedApproval: false,
+            formRequiresWbWeighing: true,
 
             openCreate() {
                 this.formName = '';
@@ -30,6 +32,8 @@
                 this.formDefaultTransporter = '';
                 this.formDefaultGoodsType = '';
                 this.formDefaultUserCategory = '';
+                this.formRequiresBondedApproval = false;
+                this.formRequiresWbWeighing = true;
                 this.createModal = true;
             },
 
@@ -47,6 +51,8 @@
                 this.formDefaultTransporter = payload.default_transporter ?? '';
                 this.formDefaultGoodsType = payload.default_goods_type ?? '';
                 this.formDefaultUserCategory = payload.default_user_category ?? '';
+                this.formRequiresBondedApproval = Boolean(payload.requires_bonded_approval ?? false);
+                this.formRequiresWbWeighing = Boolean(payload.requires_wb_weighing ?? true);
                 this.editModal = true;
             }
          }">
@@ -110,14 +116,23 @@
                     @endforeach
                 </div>
 
-                <form method="GET" action="{{ route('settings.gate-masters.index') }}" class="flex items-center gap-2">
+                <form method="GET" action="{{ route('settings.gate-masters.index') }}" class="flex flex-wrap items-center gap-2">
                     <input type="hidden" name="type" value="{{ $type }}">
+                    @if($type === 'goods')
+                        <select name="category" onchange="this.form.submit()"
+                                class="px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue">
+                            <option value="">Semua Dept / Kategori</option>
+                            @foreach($categories as $cat)
+                                <option value="{{ $cat->name }}" @selected(($categoryFilter ?? '') === $cat->name)>{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    @endif
                     <div class="relative">
                         <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
                         <input type="text" name="search" value="{{ $search }}" placeholder="Cari data..."
                                class="pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 uppercase">
                     </div>
-                    @if($search !== '')
+                    @if($search !== '' || ($categoryFilter ?? '') !== '')
                         <a href="{{ route('settings.gate-masters.index', ['type' => $type]) }}"
                            class="px-3 py-2 text-xs rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50">Reset</a>
                     @endif
@@ -146,6 +161,8 @@
                             @elseif($type === 'goods')
                                 <th class="px-4 py-3">Jenis Barang</th>
                                 <th class="px-4 py-3">Default Kategori User</th>
+                                <th class="px-4 py-3">Approval BondedZone</th>
+                                <th class="px-4 py-3">Timbang WB</th>
                             @else
                                 <th class="px-4 py-3">Nama</th>
                             @endif
@@ -181,6 +198,28 @@
                                 @elseif($type === 'goods')
                                     <td class="px-4 py-3 font-semibold text-slate-800">{{ $item->name }}</td>
                                     <td class="px-4 py-3 text-slate-600">{{ $item->default_user_category ?: '-' }}</td>
+                                    <td class="px-4 py-3">
+                                        <form method="POST" action="{{ route('settings.gate-masters.goods.toggle-flag', $item) }}" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="field" value="requires_bonded_approval">
+                                            <button type="submit" title="Klik untuk mengganti alur BondedZone vs Langsung Bongkar"
+                                                    class="px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer {{ $item->requires_bonded_approval ? 'bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100' : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200' }}">
+                                                {{ $item->requires_bonded_approval ? 'Wajib BondedZone (Gudang)' : 'Langsung Bongkar (Non-Bonded)' }}
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <form method="POST" action="{{ route('settings.gate-masters.goods.toggle-flag', $item) }}" class="inline">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="field" value="requires_wb_weighing">
+                                            <button type="submit" title="Klik untuk mengganti aturan Timbang WB"
+                                                    class="px-2.5 py-1 rounded-full text-[10px] font-semibold transition-all cursor-pointer {{ $item->requires_wb_weighing ? 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100' : 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' }}">
+                                                {{ $item->requires_wb_weighing ? 'Wajib Timbang WB' : 'Bebas Timbang' }}
+                                            </button>
+                                        </form>
+                                    </td>
                                 @else
                                     <td class="px-4 py-3 font-semibold text-slate-800">{{ $item->name }}</td>
                                 @endif
@@ -199,7 +238,9 @@
                                                 plate_number: {{ Js::from($item->plate_number ?? null) }},
                                                 default_transporter: {{ Js::from($item->default_transporter ?? null) }},
                                                 default_goods_type: {{ Js::from($item->default_goods_type ?? null) }},
-                                                default_user_category: {{ Js::from($item->default_user_category ?? null) }}
+                                                default_user_category: {{ Js::from($item->default_user_category ?? null) }},
+                                                requires_bonded_approval: {{ Js::from($item->requires_bonded_approval ?? false) }},
+                                                requires_wb_weighing: {{ Js::from($item->requires_wb_weighing ?? true) }}
                                             })"
                                             class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold">
                                         Edit

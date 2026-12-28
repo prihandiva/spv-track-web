@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\Emkl;
 use App\Models\EvidenceItem;
 use App\Models\ExternalWarehouse;
+use App\Models\GateEntry;
 use App\Models\Karyawan;
 use App\Models\ProductVariant;
 use App\Models\Shipment;
@@ -95,17 +96,61 @@ class FieldAppController extends Controller
         $validated['product_variant_spec'] = $variant->short_spec;
     }
 
+    private function markGateEntryInProcess(?int $gateEntryId): void
+    {
+        if (! $gateEntryId) {
+            return;
+        }
+
+        $entry = GateEntry::find($gateEntryId);
+        if ($entry && in_array($entry->status, [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED], true)) {
+            $entry->update([
+                'status' => GateEntry::STATUS_IN_PROCESS,
+                'staging_started_at' => $entry->staging_started_at ?? now('Asia/Jakarta'),
+            ]);
+        }
+    }
+
     // =========================================================================
     // NAMA FUNCTION : create
     // FUNGSI        : Menampilkan halaman form staging input shipment baru (Field App)
     // =========================================================================
-    public function create(): View
+    public function create(Request $request): View
     {
         $karyawans = Karyawan::where('status', 'aktif')->orderBy('nama')->get();
         $externalWarehouses = $this->getExternalWarehouses();
         $emkls = $this->getEmkls();
         $customers = Customer::getDropdownOptions();
         $productVariantsByCommodity = $this->getVariantsByCommodity();
+
+        $dispatchGateEntries = GateEntry::query()
+            ->whereIn('status', [GateEntry::STATUS_APPROVED, GateEntry::STATUS_IN_PROCESS])
+            ->where(function ($q) {
+                $q->where('purpose', GateEntry::PURPOSE_MUAT)
+                    ->orWhereIn('user_category', ['DISPATH', 'DISPATCH']);
+            })
+            ->orderBy('checked_in_at')
+            ->get()
+            ->map(fn (GateEntry $e) => [
+                'id' => $e->id,
+                'no_antri' => $e->no_antri_timbang,
+                'plate_number' => $e->plate_number,
+                'driver_name' => $e->driver_name,
+                'shipment_group' => $e->shipment_group ?? '',
+                'document_no' => $e->document_no ?? '',
+                'goods_type' => $e->goods_type ?? '',
+                'transporter_name' => $e->transporter_name ?? '',
+                'supplier_customer' => $e->supplier_customer ?? '',
+                'approval_notes' => $e->approval_notes ?? '',
+                'checked_in_at' => $e->checked_in_at?->timezone('Asia/Jakarta')->format('Y-m-d\TH:i') ?? '',
+                'checked_in_label' => $e->checked_in_at?->timezone('Asia/Jakarta')->format('d/m H:i') ?? '-',
+                'status' => $e->status,
+            ])
+            ->values();
+
+        $selectedGateEntry = $request->filled('gate_entry_id')
+            ? GateEntry::find((int) $request->query('gate_entry_id'))
+            : null;
 
         $history = [
             'packing_list_no' => Shipment::whereNotNull('packing_list_no')->where('packing_list_no', '!=', '')->distinct()->pluck('packing_list_no')->filter()->values(),
@@ -120,7 +165,16 @@ class FieldAppController extends Controller
             'external_warehouse' => $externalWarehouses,
         ];
 
-        return view('field-app.create', compact('karyawans', 'history', 'externalWarehouses', 'emkls', 'customers', 'productVariantsByCommodity'));
+        return view('field-app.create', compact(
+            'karyawans',
+            'history',
+            'externalWarehouses',
+            'emkls',
+            'customers',
+            'productVariantsByCommodity',
+            'dispatchGateEntries',
+            'selectedGateEntry'
+        ));
     }
 
     /**
@@ -179,11 +233,13 @@ class FieldAppController extends Controller
         $karyawanIds = array_values(array_unique(array_filter(array_map('intval', (array) $request->input('karyawan_ids', [])))));
 
         $payload = [
+            'gate_entry_id' => $request->filled('gate_entry_id') ? (int) $request->input('gate_entry_id') : ($shipment?->gate_entry_id ?? null),
             'jenis_produk' => $jenisProduk,
             'jenis_pengiriman' => $jenisPengiriman,
             'packing_list_no' => trim((string) $request->input('packing_list_no', '')) ?: null,
             'shipment_group' => $jenisPengiriman === 'lokal' ? null : (trim((string) $request->input('shipment_group', '')) ?: null),
             'shipment_no' => trim((string) $request->input('shipment_no', '')) ?: null,
+            'additional_shipment_nos' => trim((string) $request->input('additional_shipment_nos', '')) ?: null,
             'agen_forwarding' => FormatHelper::toUpper($request->input('agen_forwarding')) ?: null,
             'tujuan_pengiriman' => FormatHelper::toUpper($request->input('tujuan_pengiriman')) ?: null,
             'plat_nomor' => FormatHelper::formatPlatNomor($request->input('plat_nomor')) ?: null,
@@ -222,6 +278,8 @@ class FieldAppController extends Controller
         if (! empty($karyawanIds)) {
             $shipment->karyawans()->sync($karyawanIds);
         }
+
+        $this->markGateEntryInProcess($shipment->gate_entry_id);
 
         return response()->json([
             'success' => true,
@@ -280,6 +338,8 @@ class FieldAppController extends Controller
 
         $shipment = Shipment::create(collect($validated)->except(['shipment_order_photo', 'karyawan_ids'])->toArray());
         $shipment->karyawans()->sync($karyawanIds);
+
+        $this->markGateEntryInProcess($shipment->gate_entry_id);
 
         if ($request->hasFile('shipment_order_photo')) {
             $savedPath = $request->file('shipment_order_photo')->store('shipment_orders', 'public');
@@ -500,6 +560,8 @@ class FieldAppController extends Controller
             description: $desc,
             changes: $changes
         );
+
+        $this->markGateEntryInProcess($shipment->gate_entry_id);
 
         $saveAction = $request->input('save_action');
         $isAdminOrSuper = $user && in_array($user->role, ['superadmin', 'admin']);

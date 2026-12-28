@@ -62,8 +62,60 @@
            style="{{ request()->routeIs('gate-entry.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
             <i class="ph-fill ph-truck nav-icon text-xl shrink-0"></i>
             <span class="text-sm font-medium">Gate Entry</span>
-            @if(request()->routeIs('gate-entry.*'))
-                <div class="ml-auto w-1.5 h-1.5 rounded-full bg-white/80"></div>
+            @if(isset($activeGateEntryCount))
+                <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 transition-all"
+                      style="{{ request()->routeIs('gate-entry.*') ? 'background: rgba(255,255,255,0.22); color: #ffffff;' : ($activeGateEntryCount > 0 ? 'background: rgba(245,158,11,0.25); color: #fef08a; border: 1px solid rgba(245,158,11,0.35);' : 'background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6);') }}"
+                      title="{{ $activeGateEntryCount }} kendaraan sedang berada di dalam SPV">
+                    @if($activeGateEntryCount > 0)
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    @endif
+                    <span>{{ $activeGateEntryCount }}</span>
+                </span>
+            @endif
+        </a>
+        @endif
+
+        @php
+            $navUser = auth()->user();
+            $canSeeWbNav = $navUser && ($navUser->isSuperadmin() || ($navUser->isAdmin() && $navUser->isInboundScope()));
+            $canSeeInboundNav = $navUser && ($navUser->isSuperadmin() || $navUser->isBondedZone() || (($navUser->isAdmin() || $navUser->isOperator()) && $navUser->isInboundScope()));
+        @endphp
+        @if($canSeeWbNav)
+        <a href="{{ route('weighbridge.index') }}"
+           @click="sidebarOpen = false"
+           class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('weighbridge.*') ? 'active-glow' : 'inactive' }}"
+           style="{{ request()->routeIs('weighbridge.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+            <i class="ph-fill ph-scales nav-icon text-xl shrink-0"></i>
+            <span class="text-sm font-medium">Weighbridge (WB)</span>
+            @if(isset($activeWeighbridgeCount))
+                <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 transition-all"
+                      style="{{ request()->routeIs('weighbridge.*') ? 'background: rgba(255,255,255,0.22); color: #ffffff;' : ($activeWeighbridgeCount > 0 ? 'background: rgba(245,158,11,0.25); color: #fef08a; border: 1px solid rgba(245,158,11,0.35);' : 'background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6);') }}"
+                      title="{{ $activeWeighbridgeCount }} kendaraan belum selesai Timbang Out">
+                    @if($activeWeighbridgeCount > 0)
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    @endif
+                    <span>{{ $activeWeighbridgeCount }}</span>
+                </span>
+            @endif
+        </a>
+        @endif
+
+        @if($canSeeInboundNav)
+        <a href="{{ route('inbound.index') }}"
+           @click="sidebarOpen = false"
+           class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('inbound.*') ? 'active-glow' : 'inactive' }}"
+           style="{{ request()->routeIs('inbound.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+            <i class="ph-fill ph-arrow-square-in nav-icon text-xl shrink-0"></i>
+            <span class="text-sm font-medium">Inbound (Unloading RM)</span>
+            @if(isset($activeInboundCount))
+                <span class="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1.5 transition-all"
+                      style="{{ request()->routeIs('inbound.*') ? 'background: rgba(255,255,255,0.22); color: #ffffff;' : ($activeInboundCount > 0 ? 'background: rgba(245,158,11,0.25); color: #fef08a; border: 1px solid rgba(245,158,11,0.35);' : 'background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.6);') }}"
+                      title="{{ $activeInboundCount }} kendaraan Inbound aktif di dalam SPV">
+                    @if($activeInboundCount > 0)
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    @endif
+                    <span>{{ $activeInboundCount }}</span>
+                </span>
             @endif
         </a>
         @endif
