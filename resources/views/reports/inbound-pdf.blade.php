@@ -47,7 +47,17 @@
                 <tr>
                     <td class="mono">#{{ $e->no_antri_timbang ?: '-' }}</td>
                     <td>In: {{ $inAt?->format('d/m H:i') ?? '-' }}<br>Out: {{ $outAt?->format('d/m H:i') ?? '-' }}</td>
-                    <td><strong class="mono">{{ $e->plate_number }}</strong><br>{{ $e->driver_name }}</td>
+                    <td>
+                        <strong class="mono">{{ $e->plate_number }}</strong><br>
+                        @if($e->hasReplacedDriver())
+                            <strong style="color:#065f46">{{ $e->driver_name }} (Pengganti)</strong><br>
+                            <span style="color:#be123c; font-size:7.5px">Ex-Driver (Banned): {{ $e->original_driver_name }}</span>
+                        @elseif($e->hasPendingDriverReplacement())
+                            <strong style="color:#be123c">{{ $e->driver_name }} (BANNED)</strong>
+                        @else
+                            {{ $e->driver_name }}
+                        @endif
+                    </td>
                     <td><strong>{{ $e->goods_type }}</strong><br>{{ $e->supplier_customer ?: '-' }}</td>
                     <td class="mono">
                         @if(! $e->requiresWeighBridgeTicket())

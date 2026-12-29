@@ -23,6 +23,7 @@
 
         $watermark = filter_var($settings['watermark_evidence']->value ?? '1', FILTER_VALIDATE_BOOLEAN);
         $zipFormat = $settings['zip_naming_format']->value ?? '{NOMOR_CONTAINER}_EVIDENCE';
+        $gateSlaHours = (int) ($settings['gate_sla_hours']->value ?? \App\Models\GateEntry::SLA_HOURS);
 
         $gpFiberPrefix = $settings['gate_pass_fiber_prefix']->value ?? 'F';
         $gpFiberNext = $settings['gate_pass_fiber_next_number']->value ?? '175452';
@@ -555,6 +556,13 @@
                         <input type="text" name="product_types" value="{{ old('product_types', $productsStr) }}" required
                                placeholder="Pisahkan dengan koma: Fiber, Sodium"
                                class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1.5">Batas SLA Dwelling Time Truk (Jam)</label>
+                        <input type="number" name="gate_sla_hours" value="{{ old('gate_sla_hours', $gateSlaHours) }}" min="1" max="168"
+                               class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono focus:ring-2 focus:ring-spv-blue focus:border-spv-blue outline-none transition-all">
+                        <p class="text-[10px] text-gray-400 mt-1">Truk aktif yang berada di dalam SPV melebihi batas jam ini akan memicu alert merah di Gate Entry, Inbound, Weighbridge, dan Dashboard (default: 16 jam).</p>
                     </div>
                 </div>
 

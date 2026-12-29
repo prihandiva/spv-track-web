@@ -82,7 +82,14 @@
                                 </td>
                                 <td class="px-3 py-2.5">
                                     <p class="font-mono font-bold text-slate-800">{{ $e->plate_number }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $e->driver_name }}</p>
+                                    @if($e->hasReplacedDriver())
+                                        <p class="text-[11px] font-bold text-emerald-700">{{ $e->driver_name }} (Pengganti)</p>
+                                        <p class="text-[10px] font-semibold text-rose-600">Ex-Driver (Banned): {{ $e->original_driver_name }}</p>
+                                    @elseif($e->hasPendingDriverReplacement())
+                                        <p class="text-[11px] font-bold text-rose-700">{{ $e->driver_name }} (BANNED)</p>
+                                    @else
+                                        <p class="text-[11px] text-slate-500">{{ $e->driver_name }}</p>
+                                    @endif
                                 </td>
                                 <td class="px-3 py-2.5">
                                     <p class="font-semibold text-slate-800">{{ $e->user_category }} &bull; {{ $e->purpose }}</p>

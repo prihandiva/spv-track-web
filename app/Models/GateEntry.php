@@ -28,6 +28,8 @@ class GateEntry extends Model
     public const SHIFT_DAY = 'DAY';
     public const SHIFT_NIGHT = 'NIGHT';
 
+    public const SLA_HOURS = 16;
+
     public const STATUS_META = [
         self::STATUS_CHECKED_IN => [
             'label' => 'Masuk / Menunggu Approval',
@@ -72,6 +74,12 @@ class GateEntry extends Model
         'driver_name',
         'driver_ktp',
         'driver_id_card',
+        'original_driver_name',
+        'original_driver_ktp',
+        'driver_banned_at',
+        'driver_ban_reason',
+        'driver_replaced_at',
+        'driver_replaced_by',
         'co_driver_name',
         'co_driver_ktp',
         'co_driver_id_card',
@@ -114,7 +122,31 @@ class GateEntry extends Model
             'loading_started_at' => 'datetime',
             'process_finished_at' => 'datetime',
             'ready_out_at' => 'datetime',
+            'driver_banned_at' => 'datetime',
+            'driver_replaced_at' => 'datetime',
         ];
+    }
+
+    public function hasPendingDriverReplacement(): bool
+    {
+        return $this->driver_banned_at !== null && $this->driver_replaced_at === null;
+    }
+
+    public function hasReplacedDriver(): bool
+    {
+        return $this->driver_banned_at !== null && $this->driver_replaced_at !== null && filled($this->original_driver_name);
+    }
+
+    public function getDriverSummaryAttribute(): string
+    {
+        if ($this->hasReplacedDriver()) {
+            return "{$this->driver_name} (Ex-Driver Banned: {$this->original_driver_name})";
+        }
+        if ($this->hasPendingDriverReplacement()) {
+            return "{$this->driver_name} (BANNED - Tunggu Driver Pengganti)";
+        }
+
+        return (string) $this->driver_name;
     }
 
     public static function resolveShiftByTime(?Carbon $dt = null): string
@@ -177,6 +209,24 @@ class GateEntry extends Model
         $rem = $minutes % 60;
 
         return $hours > 0 ? "{$hours}j {$rem}m" : "{$rem}m";
+    }
+
+    public static function slaHours(): int
+    {
+        $val = (int) SystemSetting::get('gate_sla_hours', self::SLA_HOURS);
+
+        return $val >= 1 ? $val : self::SLA_HOURS;
+    }
+
+    public function isOverdueSla(?int $hours = null): bool
+    {
+        if ($this->checked_out_at !== null || $this->status === self::STATUS_CANCELLED) {
+            return false;
+        }
+
+        $limit = $hours ?? self::slaHours();
+
+        return ($this->dwelling_minutes ?? 0) >= ($limit * 60);
     }
 
     protected function plateNumber(): Attribute
@@ -394,6 +444,13 @@ class GateEntry extends Model
      */
     public function checkOutBlockInfo(): ?array
     {
+        if ($this->hasPendingDriverReplacement()) {
+            return [
+                'short' => 'Ganti Driver',
+                'reason' => "Driver {$this->driver_name} berstatus BANNED. Wajib input driver pengganti sebelum Check-Out.",
+            ];
+        }
+
         if ($this->purpose === self::PURPOSE_BONGKAR && $this->requiresWeighBridgeTicket() && $this->wb_out_at === null) {
             return [
                 'short' => 'Tunggu WB Out',

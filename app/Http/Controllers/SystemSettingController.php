@@ -64,6 +64,7 @@ class SystemSettingController extends Controller
             'cuaca_options_text' => ['nullable', 'string'],
             'cuaca_checklist_options' => ['nullable', 'string'],
             'zip_naming_format' => ['required', 'string', 'max:100'],
+            'gate_sla_hours' => ['nullable', 'integer', 'min:1', 'max:168'],
             'gate_pass_fiber_prefix' => ['nullable', 'string', 'max:10'],
             'gate_pass_fiber_next_number' => ['nullable', 'integer', 'min:1'],
             'gate_pass_fiber_digits' => ['nullable', 'integer', 'min:1', 'max:10'],
@@ -89,6 +90,18 @@ class SystemSettingController extends Controller
         SystemSetting::set('app_name', $validated['app_name']);
         SystemSetting::set('company_name', $validated['company_name']);
         SystemSetting::set('warehouse_default_name', $validated['warehouse_default_name']);
+        if (! empty($validated['gate_sla_hours'])) {
+            SystemSetting::set('gate_sla_hours', (int) $validated['gate_sla_hours']);
+        }
+
+        \App\Models\OperationalAuditLog::record(
+            'settings',
+            'update_setting',
+            null,
+            'Pembaruan Parameter Sistem (termasuk SLA Dwelling Time: '.($validated['gate_sla_hours'] ?? \App\Models\GateEntry::slaHours()).' jam)',
+            ['gate_sla_hours' => $validated['gate_sla_hours'] ?? null],
+            'Parameter Sistem'
+        );
 
         // Process locations (split comma)
         $locations = array_values(array_filter(array_map('trim', explode(',', $validated['warehouse_locations']))));

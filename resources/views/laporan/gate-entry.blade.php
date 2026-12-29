@@ -80,7 +80,14 @@
                                     <p class="text-[11px] text-slate-500">{{ $e->shipment_group ?: ($e->document_no ?: '-') }}</p>
                                 </td>
                                 <td class="px-3 py-2.5">
-                                    <p class="font-semibold text-slate-800">{{ $e->driver_name }}</p>
+                                    @if($e->hasReplacedDriver())
+                                        <p class="font-bold text-emerald-700">{{ $e->driver_name }} <span class="text-[9px] px-1 rounded bg-emerald-100 text-emerald-800">Pengganti</span></p>
+                                        <p class="text-[10px] font-semibold text-rose-600">Ex-Driver (Banned): {{ $e->original_driver_name }}</p>
+                                    @elseif($e->hasPendingDriverReplacement())
+                                        <p class="font-bold text-rose-700">{{ $e->driver_name }} (BANNED)</p>
+                                    @else
+                                        <p class="font-semibold text-slate-800">{{ $e->driver_name }}</p>
+                                    @endif
                                     <p class="text-[11px] font-mono text-slate-500">{{ $e->driver_ktp ?: '-' }}</p>
                                 </td>
                                 <td class="px-3 py-2.5">

@@ -11,7 +11,6 @@ use App\Models\GateParty;
 use App\Models\GateTransporter;
 use App\Models\GateUserCategory;
 use App\Models\ProductVariant;
-use App\Models\Role;
 use App\Models\SopPhotoPoint;
 use App\Models\SystemSetting;
 use App\Models\User;

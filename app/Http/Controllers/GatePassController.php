@@ -14,7 +14,6 @@ use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Throwable;
 
@@ -475,6 +474,15 @@ class GatePassController extends Controller
 
         $gp = $result['gate_pass'];
         $stamp = $result['stamp'];
+
+        \App\Models\OperationalAuditLog::record(
+            'gate_pass',
+            'sign_stage',
+            $gp,
+            "TTD {$stamp->roleLabel()} pada Gate Pass {$gp->gate_pass_no}",
+            ['role_slot' => $roleSlot],
+            $gp->gate_pass_no
+        );
 
         if ($roleSlot === \App\Models\SignatureStamp::ROLE_SECURITY_CHECKED && ! $result['pdf_published']) {
             return redirect()->route('gate-pass.show', $firstShipmentId)

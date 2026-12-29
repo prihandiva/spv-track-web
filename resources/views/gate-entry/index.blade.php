@@ -45,6 +45,17 @@
             </div>
         @endif
 
+        @php $slaHours = \App\Models\GateEntry::slaHours(); @endphp
+        @if(($stats['overdue_sla_count'] ?? 0) > 0)
+            <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2.5 shadow-xs">
+                <i class="ph-fill ph-warning-octagon text-lg text-rose-600 shrink-0 animate-pulse"></i>
+                <span>
+                    <strong>Peringatan SLA (&gt; {{ $slaHours }} Jam):</strong>
+                    Ada <strong>{{ $stats['overdue_sla_count'] }}</strong> kendaraan aktif berada di dalam SPV lebih dari {{ $slaHours }} jam dan belum Check-Out.
+                </span>
+            </div>
+        @endif
+
         {{-- KPI Cards --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
@@ -389,8 +400,11 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100 text-xs">
                             @forelse($entries as $entry)
-                                @php $meta = $entry->status_meta; @endphp
-                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                @php
+                                    $meta = $entry->status_meta;
+                                    $isSlaOverdue = $entry->isOverdueSla($slaHours);
+                                @endphp
+                                <tr class="{{ $isSlaOverdue ? 'bg-rose-50/70 hover:bg-rose-100/60' : 'hover:bg-slate-50/80' }} transition-colors">
                                     <td class="px-4 py-3 font-mono font-bold text-slate-700">
                                         {{ $entry->no_antri_timbang ?: '-' }}
                                     </td>
@@ -412,7 +426,15 @@
                                         </div>
                                     </td>
                                     <td class="px-4 py-3">
-                                        <p class="font-semibold text-slate-800">{{ $entry->driver_name }}</p>
+                                        @if($entry->hasReplacedDriver())
+                                            <p class="font-bold text-emerald-700">{{ $entry->driver_name }} <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 ml-1">Pengganti</span></p>
+                                            <p class="text-[10px] font-semibold text-rose-600 mt-0.5">Ex-Driver (Banned): {{ $entry->original_driver_name }}</p>
+                                        @elseif($entry->hasPendingDriverReplacement())
+                                            <p class="font-bold text-rose-700">{{ $entry->driver_name }}</p>
+                                            <span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[9px] font-bold">BANNED &bull; Tunggu Pengganti</span>
+                                        @else
+                                            <p class="font-semibold text-slate-800">{{ $entry->driver_name }}</p>
+                                        @endif
                                         <p class="text-[11px] text-slate-500 font-mono mt-0.5">
                                             {{ $entry->driver_ktp ?: '-' }}
                                             @if($entry->driver_id_card) • ID: {{ $entry->driver_id_card }} @endif
@@ -441,7 +463,12 @@
                                             <span class="w-1.5 h-1.5 rounded-full {{ $meta['dot_class'] }}"></span>
                                             {{ $meta['label'] }}
                                         </span>
-                                        <p class="text-[11px] text-slate-500 mt-1 font-mono">Durasi: {{ $entry->dwelling_formatted }}</p>
+                                        <p class="text-[11px] mt-1 font-mono flex items-center gap-1.5 {{ $isSlaOverdue ? 'text-rose-700 font-bold' : 'text-slate-500' }}">
+                                            <span>Durasi: {{ $entry->dwelling_formatted }}</span>
+                                            @if($isSlaOverdue)
+                                                <span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-sans font-extrabold tracking-wide">&gt; {{ $slaHours }} JAM</span>
+                                            @endif
+                                        </p>
                                         @if($entry->purpose === \App\Models\GateEntry::PURPOSE_BONGKAR)
                                             @if(! $entry->requiresWeighBridgeTicket())
                                                 <p class="text-[10px] font-semibold text-emerald-700 mt-0.5">PULP (Bebas WB)</p>
@@ -503,6 +530,19 @@
                                                         title="Edit Data Kendaraan"
                                                         class="inline-flex items-center justify-center p-1.5 rounded-xl border border-slate-200 text-slate-600 hover:text-spv-blue hover:bg-blue-50 transition-all">
                                                     <i class="ph-bold ph-pencil-simple text-sm"></i>
+                                                </button>
+                                                <button type="button"
+                                                        @click="openReplaceDriver({
+                                                            plate: {{ Js::from($entry->plate_number) }},
+                                                            oldDriver: {{ Js::from($entry->driver_name) }},
+                                                            actionUrl: {{ Js::from(route('gate-entry.replace-driver', $entry)) }}
+                                                        })"
+                                                        title="Input Driver Pengganti"
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold transition-all {{ $entry->hasPendingDriverReplacement() ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700 animate-pulse' : 'border-slate-200 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50' }}">
+                                                    <i class="ph-bold ph-user-switch text-sm"></i>
+                                                    @if($entry->hasPendingDriverReplacement())
+                                                        <span>Ganti Driver</span>
+                                                    @endif
                                                 </button>
                                                 <button type="button"
                                                         @click="openCancel({
@@ -957,9 +997,9 @@
                                   class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase focus:border-red-500 focus:ring-2 focus:ring-red-200"></textarea>
                     </div>
 
-                    <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" name="cancel_entry" value="1" checked class="rounded border-slate-300 text-red-600 focus:ring-red-500">
-                        <span>Otomatis batalkan / keluarkan dari antrean aktif SPV sekarang</span>
+                    <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" name="cancel_entry" value="1" class="mt-0.5 rounded border-slate-300 text-red-600 focus:ring-red-500">
+                        <span>Batalkan kunjungan sekarang (kosongkan jika truk harus tetap di SPV sampai driver pengganti diinput)</span>
                     </label>
 
                     <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
@@ -969,6 +1009,50 @@
                 </form>
             </div>
         </div>
+
+        {{-- MODAL GANTI DRIVER PENGGANTI --}}
+        <template x-teleport="body">
+            <div x-cloak x-show="replaceDriverModal" @click.self="replaceDriverModal = false" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+                    <div class="px-6 py-4 bg-emerald-700 text-white flex items-center justify-between">
+                        <h3 class="font-bold text-base flex items-center gap-2">
+                            <i class="ph-bold ph-user-switch"></i>
+                            Input Driver Pengganti
+                        </h3>
+                        <button type="button" @click="replaceDriverModal = false" class="p-1 rounded-lg hover:bg-white/15"><i class="ph-bold ph-x"></i></button>
+                    </div>
+                    <form method="POST" :action="replaceTarget.actionUrl" class="p-6 space-y-4">
+                        @csrf
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1">
+                            <p class="font-mono font-bold text-spv-blue text-sm" x-text="replaceTarget.plate"></p>
+                            <p class="text-rose-600 font-semibold">Driver Sebelumnya: <span x-text="replaceTarget.oldDriver"></span></p>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Driver Pengganti <span class="text-red-500">*</span></label>
+                            <input type="text" name="driver_name" x-model="replaceTarget.driverName" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. KTP Pengganti <span class="text-red-500">*</span></label>
+                                <input type="text" name="driver_ktp" x-model="replaceTarget.driverKtp" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. ID Card</label>
+                                <input type="text" name="driver_id_card" x-model="replaceTarget.driverIdCard" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Telepon</label>
+                            <input type="text" name="phone" x-model="replaceTarget.phone" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                            <button type="button" @click="replaceDriverModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Simpan Driver Pengganti</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </template>
 
         {{-- MODAL BATAL MUAT / BONGKAR --}}
         <div x-cloak x-show="cancelModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -1077,6 +1161,7 @@
                 checkOutModal: false,
                 cancelModal: false,
                 banFromEntryModal: false,
+                replaceDriverModal: false,
                 openBannedModal: false,
                 showCoDriver: false,
                 isEditMode: false,
@@ -1110,6 +1195,7 @@
                 liveBanned: null,
                 checkOutTarget: { id: null, plate: '', driver: '', checkedIn: '', duration: '', requiresWb: true, actionUrl: '' },
                 cancelTarget: { plate: '', driver: '', purpose: 'MUAT', actionUrl: '' },
+                replaceTarget: { plate: '', oldDriver: '', driverName: '', driverKtp: '', driverIdCard: '', phone: '', actionUrl: '' },
 
                 driversMaster: {{ Js::from($dropdowns['drivers']) }},
                 vehiclesMaster: {{ Js::from($dropdowns['vehicles']) }},
@@ -1201,6 +1287,19 @@
                 openCancel(target) {
                     this.cancelTarget = target;
                     this.cancelModal = true;
+                },
+
+                openReplaceDriver(target) {
+                    this.replaceTarget = {
+                        plate: target.plate,
+                        oldDriver: target.oldDriver,
+                        driverName: '',
+                        driverKtp: '',
+                        driverIdCard: '',
+                        phone: '',
+                        actionUrl: target.actionUrl,
+                    };
+                    this.replaceDriverModal = true;
                 },
 
                 openBanFromEdit() {

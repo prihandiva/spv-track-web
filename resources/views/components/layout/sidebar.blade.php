@@ -234,6 +234,19 @@
         </a>
         @endif
 
+        @if(auth()->user()?->isSuperadmin() || auth()->user()?->isSupervisor() || auth()->user()?->isManager())
+        <a href="{{ route('audit-logs.index') }}"
+           @click="sidebarOpen = false"
+           class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl mb-0.5 {{ request()->routeIs('audit-logs.*') ? 'active-glow' : 'inactive' }}"
+           style="{{ request()->routeIs('audit-logs.*') ? 'background: rgba(5,158,61,0.85); color: white;' : 'color: rgba(255,255,255,0.65);' }}">
+            <i class="ph-fill ph-clock-clockwise nav-icon text-xl shrink-0"></i>
+            <span class="text-sm font-medium">Audit Trail</span>
+            @if(request()->routeIs('audit-logs.*'))
+                <div class="ml-auto w-1.5 h-1.5 rounded-full bg-white/80"></div>
+            @endif
+        </a>
+        @endif
+
         @if(auth()->user()?->isSuperadmin() || auth()->user()?->isAdmin() || auth()->user()?->isSupervisor() || auth()->user()?->isManager())
         <a href="{{ route('manual-emergency.index') }}"
            @click="sidebarOpen = false"

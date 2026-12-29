@@ -85,6 +85,11 @@ class GateEntryController extends Controller
                 ->whereDate('checked_out_at', $today)
                 ->count(),
             'banned_active_count' => BannedEntry::query()->where('is_active', true)->count(),
+            'overdue_sla_count' => GateEntry::query()
+                ->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED, GateEntry::STATUS_IN_PROCESS, GateEntry::STATUS_READY_OUT])
+                ->whereNull('checked_out_at')
+                ->where('checked_in_at', '<=', now('Asia/Jakarta')->subHours(GateEntry::slaHours()))
+                ->count(),
         ];
 
         $lastQueueNumber = GateEntry::query()
@@ -299,6 +304,15 @@ class GateEntryController extends Controller
 
         $this->masterService->learnFromEntryData($entry->toArray());
 
+        \App\Models\OperationalAuditLog::record(
+            'gate_entry',
+            'check_in',
+            $entry,
+            "Check-In kendaraan {$entry->plate_number} ({$entry->driver_name}) - {$entry->user_category} / {$entry->goods_type}",
+            ['purpose' => $entry->purpose, 'shift' => $entry->shift],
+            $entry->plate_number
+        );
+
         return redirect()
             ->route('gate-entry.index')
             ->with('success', "Check-In berhasil: {$entry->plate_number} ({$entry->driver_name}) tercatat masuk pukul {$checkedInAt->format('H:i')} WIB.");
@@ -374,6 +388,11 @@ class GateEntryController extends Controller
             return back()->with('error', 'Kendaraan ini sudah Check-Out sebelumnya.');
         }
 
+        // Guard Driver Banned: truk tetap di SPV dan tidak boleh keluar sebelum driver pengganti diinput
+        if ($gateEntry->hasPendingDriverReplacement()) {
+            return back()->with('error', "Check-Out ditolak: Driver {$gateEntry->driver_name} sedang berstatus BANNED. Input nama & KTP driver pengganti terlebih dahulu.");
+        }
+
         // Guard Inbound: wajib sudah Timbang Out oleh Admin WB (kecuali PULP)
         if ($gateEntry->purpose === GateEntry::PURPOSE_BONGKAR
             && $gateEntry->requiresWeighBridgeTicket()
@@ -436,6 +455,15 @@ class GateEntryController extends Controller
             }
         }
 
+        \App\Models\OperationalAuditLog::record(
+            'gate_entry',
+            'check_out',
+            $gateEntry,
+            "Check-Out kendaraan {$gateEntry->plate_number} (Durasi: {$gateEntry->dwelling_formatted})",
+            ['dwelling_minutes' => $gateEntry->dwelling_minutes],
+            $gateEntry->plate_number
+        );
+
         return redirect()
             ->route('gate-entry.index')
             ->with('success', "Check-Out berhasil: {$gateEntry->plate_number} keluar pukul {$checkedOutAt->format('H:i')} WIB (Durasi: {$gateEntry->dwelling_formatted}).");
@@ -465,6 +493,15 @@ class GateEntryController extends Controller
             'status' => GateEntry::STATUS_APPROVED,
         ]);
 
+        \App\Models\OperationalAuditLog::record(
+            'gate_entry',
+            'approve_dispatch',
+            $gateEntry,
+            "Approval Dispatch {$gateEntry->plate_number}: {$gateEntry->approval_notes}",
+            [],
+            $gateEntry->plate_number
+        );
+
         return back()->with('success', "Approval berhasil: {$gateEntry->plate_number} diarahkan ({$gateEntry->approval_notes}).");
     }
 
@@ -493,6 +530,15 @@ class GateEntryController extends Controller
             'checked_out_security_name' => $gateEntry->checked_out_security_name ?? $request->user()?->name,
             'notes' => $formattedNotes,
         ]);
+
+        \App\Models\OperationalAuditLog::record(
+            'gate_entry',
+            'cancel',
+            $gateEntry,
+            "Pembatalan {$gateEntry->plate_number}: {$formattedNotes}",
+            [],
+            $gateEntry->plate_number
+        );
 
         return redirect()
             ->route('gate-entry.index')
@@ -524,7 +570,7 @@ class GateEntryController extends Controller
             'banned_by' => $request->user()?->id,
         ]);
 
-        $shouldCancel = $request->boolean('cancel_entry', true);
+        $shouldCancel = $request->boolean('cancel_entry', false);
         if ($shouldCancel && ! in_array($gateEntry->status, [GateEntry::STATUS_CHECKED_OUT, GateEntry::STATUS_CANCELLED], true)) {
             $upperReason = mb_strtoupper(trim($validated['reason']), 'UTF-8');
             $gateEntry->update([
@@ -534,11 +580,99 @@ class GateEntryController extends Controller
                 'checked_out_security_name' => $gateEntry->checked_out_security_name ?? $request->user()?->name,
                 'notes' => "BANNED — {$upperReason}",
             ]);
+        } elseif (! in_array($gateEntry->status, [GateEntry::STATUS_CHECKED_OUT, GateEntry::STATUS_CANCELLED], true)) {
+            // Truk tetap berada di dalam SPV dan terkunci dari Check-Out sampai driver pengganti diinputkan
+            $gateEntry->update([
+                'original_driver_name' => $gateEntry->original_driver_name ?? $gateEntry->driver_name,
+                'original_driver_ktp' => $gateEntry->original_driver_ktp ?? $gateEntry->driver_ktp,
+                'driver_banned_at' => now('Asia/Jakarta'),
+                'driver_ban_reason' => \App\Helpers\FormatHelper::toUpper($validated['reason']),
+                'driver_replaced_at' => null,
+            ]);
         }
+
+        \App\Models\OperationalAuditLog::record(
+            'gate_entry',
+            'ban_driver',
+            $gateEntry,
+            "Banned {$gateEntry->driver_name} ({$gateEntry->plate_number}): {$validated['reason']}",
+            ['scope' => $scope, 'stay_in_plant' => ! $shouldCancel],
+            $gateEntry->plate_number
+        );
 
         return redirect()
             ->route('gate-entry.index')
-            ->with('success', "{$gateEntry->driver_name} ({$gateEntry->plate_number}) berhasil dimasukkan ke List Banned Entry.");
+            ->with('success', "{$gateEntry->driver_name} ({$gateEntry->plate_number}) masuk List Banned. Truk tetap berada di SPV hingga driver pengganti diinputkan.");
+    }
+
+    public function replaceDriver(Request $request, GateEntry $gateEntry): RedirectResponse
+    {
+        if (in_array($gateEntry->status, [GateEntry::STATUS_CHECKED_OUT, GateEntry::STATUS_CANCELLED], true)) {
+            return back()->with('error', 'Kendaraan yang sudah keluar atau dibatalkan tidak dapat diganti drivernya.');
+        }
+
+        $validated = $request->validate([
+            'driver_name' => ['required', 'string', 'max:150'],
+            'driver_ktp' => ['required', 'string', 'max:50'],
+            'driver_id_card' => ['nullable', 'string', 'max:50'],
+            'phone' => ['nullable', 'string', 'max:40'],
+        ], [
+            'driver_name.required' => 'Nama driver pengganti wajib diisi.',
+            'driver_ktp.required' => 'No. KTP driver pengganti wajib diisi.',
+        ]);
+
+        $banned = $this->masterService->checkBanned(
+            $validated['driver_ktp'],
+            null,
+            $validated['driver_name']
+        );
+
+        if ($banned) {
+            return back()
+                ->withInput()
+                ->with('error', "Driver pengganti ({$banned->driver_name}) juga terdaftar di List Banned: {$banned->reason}");
+        }
+
+        $oldDriverName = $gateEntry->original_driver_name ?? $gateEntry->driver_name;
+        $oldDriverKtp = $gateEntry->original_driver_ktp ?? $gateEntry->driver_ktp;
+        $newDriverUpper = \App\Helpers\FormatHelper::toUpper($validated['driver_name']);
+
+        $gateEntry->update([
+            'original_driver_name' => $oldDriverName,
+            'original_driver_ktp' => $oldDriverKtp,
+            'driver_name' => $newDriverUpper,
+            'driver_ktp' => $validated['driver_ktp'],
+            'driver_id_card' => $validated['driver_id_card'] ?? $gateEntry->driver_id_card,
+            'phone' => $validated['phone'] ?? $gateEntry->phone,
+            'driver_banned_at' => $gateEntry->driver_banned_at ?? now('Asia/Jakarta'),
+            'driver_replaced_at' => now('Asia/Jakarta'),
+            'driver_replaced_by' => $request->user()?->id,
+        ]);
+
+        $this->masterService->learnFromEntryData($gateEntry->toArray());
+
+        // Sinkronisasi ke tabel shipments (Outbound): ganti nama_sopir menjadi driver baru
+        $linkedShipments = \App\Models\Shipment::where('gate_entry_id', $gateEntry->id)->get();
+        foreach ($linkedShipments as $shipment) {
+            $shipment->update(['nama_sopir' => $newDriverUpper]);
+            $gp = $shipment->resolvedGatePass();
+            if ($gp && ! $gp->isSecurityChecked()) {
+                $gp->update(['driver_name' => $newDriverUpper]);
+            }
+        }
+
+        \App\Models\OperationalAuditLog::record(
+            'gate_entry',
+            'replace_driver',
+            $gateEntry,
+            "Ganti driver {$gateEntry->plate_number}: {$oldDriverName} -> {$newDriverUpper}",
+            ['old_driver' => $oldDriverName, 'new_driver' => $newDriverUpper],
+            $gateEntry->plate_number
+        );
+
+        return redirect()
+            ->route('gate-entry.index')
+            ->with('success', "Driver pengganti {$newDriverUpper} berhasil disimpan untuk {$gateEntry->plate_number} (Ex-Driver: {$oldDriverName}).");
     }
 
     public function serveWbPhoto(GateEntry $gateEntry): BinaryFileResponse

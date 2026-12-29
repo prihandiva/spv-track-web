@@ -88,6 +88,10 @@ class WeighbridgeController extends Controller
             'waiting_in' => (clone $activeBase)->whereNull('wb_in_at')->count(),
             'waiting_out' => (clone $activeBase)->whereNotNull('wb_in_at')->whereNull('wb_out_at')->count(),
             'done_active' => (clone $activeBase)->whereNotNull('wb_out_at')->count(),
+            'overdue_sla_count' => (clone $activeBase)
+                ->whereNull('checked_out_at')
+                ->where('checked_in_at', '<=', now('Asia/Jakarta')->subHours(GateEntry::slaHours()))
+                ->count(),
         ];
 
         return view('weighbridge.index', [
@@ -117,6 +121,15 @@ class WeighbridgeController extends Controller
             'status' => $gateEntry->status === GateEntry::STATUS_CHECKED_IN ? GateEntry::STATUS_IN_PROCESS : $gateEntry->status,
             'loading_started_at' => $gateEntry->loading_started_at ?? $now,
         ]);
+
+        \App\Models\OperationalAuditLog::record(
+            'weighbridge',
+            'weigh_in',
+            $gateEntry,
+            "Timbang In WB untuk {$gateEntry->plate_number} ({$gateEntry->goods_type})",
+            [],
+            $gateEntry->plate_number
+        );
 
         return back()->with('success', "Timbang In tercatat untuk {$gateEntry->plate_number} pukul {$now->format('H:i')} WIB.");
     }
@@ -148,6 +161,15 @@ class WeighbridgeController extends Controller
         }
 
         $gateEntry->update($updates);
+
+        \App\Models\OperationalAuditLog::record(
+            'weighbridge',
+            'weigh_out',
+            $gateEntry,
+            "Timbang Out WB untuk {$gateEntry->plate_number} ({$gateEntry->goods_type})",
+            [],
+            $gateEntry->plate_number
+        );
 
         return back()->with('success', "Timbang Out tercatat untuk {$gateEntry->plate_number} pukul {$now->format('H:i')} WIB.");
     }

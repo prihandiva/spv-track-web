@@ -6,6 +6,7 @@ use App\Helpers\FormatHelper;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class InboundEntry extends Model
@@ -105,5 +106,10 @@ class InboundEntry extends Model
     public function bondedUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'bonded_by')->withTrashed();
+    }
+
+    public function photos(): HasMany
+    {
+        return $this->hasMany(InboundEntryPhoto::class)->orderBy('id');
     }
 }

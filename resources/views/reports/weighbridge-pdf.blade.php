@@ -48,7 +48,17 @@
                 <tr>
                     <td class="mono">#{{ $e->no_antri_timbang ?: '-' }}</td>
                     <td>{{ $inAt?->format('d/m/y H:i') ?? '-' }}</td>
-                    <td><strong class="mono">{{ $e->plate_number }}</strong><br>{{ $e->driver_name }}</td>
+                    <td>
+                        <strong class="mono">{{ $e->plate_number }}</strong><br>
+                        @if($e->hasReplacedDriver())
+                            <strong style="color:#065f46">{{ $e->driver_name }} (Pengganti)</strong><br>
+                            <span style="color:#be123c; font-size:7.5px">Ex-Driver (Banned): {{ $e->original_driver_name }}</span>
+                        @elseif($e->hasPendingDriverReplacement())
+                            <strong style="color:#be123c">{{ $e->driver_name }} (BANNED)</strong>
+                        @else
+                            {{ $e->driver_name }}
+                        @endif
+                    </td>
                     <td><strong>{{ $e->user_category }} ({{ $e->purpose }})</strong><br>{{ $e->goods_type }}</td>
                     <td>{{ $e->supplier_customer ?: '-' }}</td>
                     <td class="mono">{{ $wbIn?->format('d/m/y H:i') ?? 'Belum' }}<br><span style="color:#475569">{{ $e->wbInUser?->name ?? '-' }}</span></td>

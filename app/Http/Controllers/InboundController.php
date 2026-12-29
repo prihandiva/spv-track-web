@@ -4,8 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\GateEntry;
 use App\Models\InboundEntry;
+use App\Models\InboundEntryPhoto;
+use App\Models\InboundPhotoPoint;
+use App\Models\OperationalAuditLog;
+use App\Services\PhotoProcessingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -19,7 +25,7 @@ class InboundController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $query = GateEntry::query()
-            ->with(['inboundEntry.operator', 'inboundEntry.bondedUser', 'wbInUser', 'wbOutUser'])
+            ->with(['inboundEntry.operator', 'inboundEntry.bondedUser', 'inboundEntry.photos', 'wbInUser', 'wbOutUser'])
             ->where(function ($q) {
                 $q->where('purpose', GateEntry::PURPOSE_BONGKAR)
                     ->orWhereIn('user_category', ['RAW MATERIAL', 'RM']);
@@ -77,6 +83,15 @@ class InboundController extends Controller
             'pending_bonded' => InboundEntry::query()
                 ->whereIn('bonded_status', [InboundEntry::BONDED_PENDING_REVIEW, InboundEntry::BONDED_PENDING])
                 ->count(),
+            'bonded_flagged_count' => InboundEntry::query()
+                ->whereIn('bonded_status', [InboundEntry::BONDED_PENDING, InboundEntry::BONDED_REJECTED])
+                ->count(),
+            'overdue_sla_count' => GateEntry::query()
+                ->where(fn ($q) => $q->where('purpose', GateEntry::PURPOSE_BONGKAR)->orWhereIn('user_category', ['RAW MATERIAL', 'RM']))
+                ->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED, GateEntry::STATUS_IN_PROCESS, GateEntry::STATUS_READY_OUT])
+                ->whereNull('checked_out_at')
+                ->where('checked_in_at', '<=', now('Asia/Jakarta')->subHours(GateEntry::slaHours()))
+                ->count(),
         ];
 
         return view('inbound.index', [
@@ -84,9 +99,37 @@ class InboundController extends Controller
             'search' => $search,
             'entries' => $entries,
             'stats' => $stats,
+            'photoPoints' => InboundPhotoPoint::where('is_active', true)->orderBy('urutan')->orderBy('id')->get(),
             'canWeighBridge' => $user && ($user->isSuperadmin() || ($user->isAdmin() && $user->isInboundScope())),
             'canOperateInbound' => $user && ($user->isSuperadmin() || ($user->isOperator() && $user->isInboundScope())),
             'canBondedReview' => $user && ($user->isSuperadmin() || $user->isBondedZone()),
+        ]);
+    }
+
+    public function show(GateEntry $gateEntry): View
+    {
+        $gateEntry->load(['inboundEntry.operator', 'inboundEntry.bondedUser', 'inboundEntry.photos', 'wbInUser', 'wbOutUser']);
+        $inbound = $gateEntry->inboundEntry;
+
+        $auditLogs = OperationalAuditLog::query()
+            ->where(function ($q) use ($gateEntry, $inbound) {
+                $q->where(function ($q2) use ($gateEntry) {
+                    $q2->where('subject_type', GateEntry::class)->where('subject_id', $gateEntry->id);
+                });
+                if ($inbound) {
+                    $q->orWhere(function ($q3) use ($inbound) {
+                        $q3->where('subject_type', InboundEntry::class)->where('subject_id', $inbound->id);
+                    });
+                }
+            })
+            ->latest('created_at')
+            ->latest('id')
+            ->get();
+
+        return view('inbound.show', [
+            'entry' => $gateEntry,
+            'inbound' => $inbound,
+            'auditLogs' => $auditLogs,
         ]);
     }
 
@@ -106,6 +149,8 @@ class InboundController extends Controller
             'seal_photo' => [$existing?->seal_photo_path ? 'nullable' : 'required', 'image', 'max:10240'],
             'surat_jalan_photo' => [$existing?->surat_jalan_photo_path ? 'nullable' : 'required', 'image', 'max:10240'],
             'truck_body_photo' => [$existing?->truck_body_photo_path ? 'nullable' : 'required', 'image', 'max:10240'],
+            'extra_photos' => ['nullable', 'array'],
+            'extra_photos.*' => ['nullable', 'image', 'max:10240'],
             'notes' => ['nullable', 'string', 'max:1000'],
         ], [
             'surat_jalan_no.required' => 'Nomor Surat Jalan wajib diisi.',
@@ -115,26 +160,31 @@ class InboundController extends Controller
             'truck_body_photo.required' => 'Foto Body Truk (Segel Bea Cukai belum disobek) wajib diupload.',
         ]);
 
+        $now = now('Asia/Jakarta');
+        $timestampText = $now->format('Y-m-d H:i:s').' WIB';
+        $poNumber = $validated['po_number'] ?: $gateEntry->shipment_group;
+        $subText = trim($gateEntry->plate_number.' | '.($poNumber ?: $validated['surat_jalan_no']));
+
         $sealPath = $existing?->seal_photo_path;
         if ($request->hasFile('seal_photo')) {
-            $sealPath = $request->file('seal_photo')->store("inbound-evidence/{$gateEntry->id}", 'local');
+            $sealPath = $this->storeStampedPhoto($request->file('seal_photo'), $gateEntry, 'seal', '1. FOTO SEGEL TRUK', $subText, $timestampText);
         }
 
         $sjPath = $existing?->surat_jalan_photo_path;
         if ($request->hasFile('surat_jalan_photo')) {
-            $sjPath = $request->file('surat_jalan_photo')->store("inbound-evidence/{$gateEntry->id}", 'local');
+            $sjPath = $this->storeStampedPhoto($request->file('surat_jalan_photo'), $gateEntry, 'surat_jalan', '2. FOTO SURAT JALAN', $subText, $timestampText);
         }
 
         $bodyPath = $existing?->truck_body_photo_path;
         if ($request->hasFile('truck_body_photo')) {
-            $bodyPath = $request->file('truck_body_photo')->store("inbound-evidence/{$gateEntry->id}", 'local');
+            $bodyPath = $this->storeStampedPhoto($request->file('truck_body_photo'), $gateEntry, 'truck_body', '3. FOTO SEGEL BEA CUKAI', $subText, $timestampText);
         }
 
-        InboundEntry::updateOrCreate(
+        $inbound = InboundEntry::updateOrCreate(
             ['gate_entry_id' => $gateEntry->id],
             [
                 'operator_id' => $user->id,
-                'po_number' => $validated['po_number'] ?: $gateEntry->shipment_group,
+                'po_number' => $poNumber,
                 'surat_jalan_no' => $validated['surat_jalan_no'],
                 'quantity' => $validated['quantity'],
                 'seal_photo_path' => $sealPath,
@@ -145,7 +195,6 @@ class InboundController extends Controller
             ]
         );
 
-        $now = now('Asia/Jakarta');
         if ($gateEntry->status === GateEntry::STATUS_CHECKED_IN) {
             $gateEntry->update([
                 'status' => GateEntry::STATUS_IN_PROCESS,
@@ -153,7 +202,84 @@ class InboundController extends Controller
             ]);
         }
 
-        return back()->with('success', "Data unloading & 3 foto segel/SJ untuk {$gateEntry->plate_number} berhasil disimpan. Menunggu approval BondedZone.");
+        // Simpan foto dinamis tambahan dari Master Titik Foto Inbound
+        $matchingPoints = InboundPhotoPoint::forGoods($gateEntry->goods_type)->get()->keyBy('id');
+        if ($request->hasFile('extra_photos')) {
+            foreach ($request->file('extra_photos') as $pointId => $extraFile) {
+                if (! $extraFile instanceof UploadedFile || ! $matchingPoints->has((int) $pointId)) {
+                    continue;
+                }
+                $pt = $matchingPoints->get((int) $pointId);
+                $extraPath = $this->storeStampedPhoto(
+                    $extraFile,
+                    $gateEntry,
+                    'extra_'.$pt->id,
+                    mb_strtoupper($pt->nama_titik, 'UTF-8'),
+                    $subText,
+                    $timestampText
+                );
+                InboundEntryPhoto::updateOrCreate(
+                    [
+                        'inbound_entry_id' => $inbound->id,
+                        'inbound_photo_point_id' => $pt->id,
+                    ],
+                    [
+                        'point_name' => $pt->nama_titik,
+                        'photo_path' => $extraPath,
+                        'captured_at' => $now,
+                    ]
+                );
+            }
+        }
+
+        \App\Models\OperationalAuditLog::record(
+            'inbound',
+            'unloading',
+            $inbound,
+            "Input Unloading & 3 foto untuk {$gateEntry->plate_number} (SJ: {$validated['surat_jalan_no']}, Qty: {$validated['quantity']})",
+            ['po' => $poNumber],
+            $gateEntry->plate_number
+        );
+
+        return back()->with('success', "Data unloading & 3 foto segel/SJ untuk {$gateEntry->plate_number} berhasil disimpan dengan stempel waktu server ({$timestampText}).");
+    }
+
+    private function storeStampedPhoto(
+        UploadedFile $file,
+        GateEntry $gateEntry,
+        string $slotKey,
+        string $title,
+        string $subText,
+        string $timestampText
+    ): string {
+        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $canWatermark = in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true) && extension_loaded('gd');
+
+        if ($canWatermark) {
+            $relPath = "inbound-evidence/{$gateEntry->id}/{$slotKey}_".uniqid().'.jpg';
+            $targetPath = Storage::disk('local')->path($relPath);
+            if (! is_dir(dirname($targetPath))) {
+                @mkdir(dirname($targetPath), 0775, true);
+            }
+
+            try {
+                app(PhotoProcessingService::class)->watermarkSingleFile(
+                    sourcePath: $file->getPathname(),
+                    targetPath: $targetPath,
+                    stampText: $timestampText,
+                    title: $title,
+                    subText: $subText
+                );
+
+                if (file_exists($targetPath) && filesize($targetPath) > 0) {
+                    return $relPath;
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Inbound watermark error, fallback to raw store: '.$e->getMessage());
+            }
+        }
+
+        return $file->store("inbound-evidence/{$gateEntry->id}", 'local');
     }
 
     public function bondedReview(Request $request, InboundEntry $inboundEntry): RedirectResponse
@@ -192,6 +318,15 @@ class InboundController extends Controller
             }
         }
 
+        \App\Models\OperationalAuditLog::record(
+            'inbound',
+            'bonded_review',
+            $inboundEntry,
+            "Approval BondedZone {$inboundEntry->bonded_meta['label']} untuk ".($gateEntry?->plate_number ?? '-'),
+            ['status' => $validated['bonded_status'], 'reason' => $validated['bonded_reason'] ?? null],
+            $gateEntry?->plate_number
+        );
+
         return back()->with('success', "Status BondedZone diperbarui menjadi {$inboundEntry->bonded_meta['label']}.");
     }
 
@@ -209,6 +344,15 @@ class InboundController extends Controller
         }
 
         return response()->file(Storage::disk('local')->path($path));
+    }
+
+    public function serveExtraPhoto(InboundEntryPhoto $photo): BinaryFileResponse
+    {
+        if (! $photo->photo_path || ! Storage::disk('local')->exists($photo->photo_path)) {
+            abort(404, 'Foto tidak ditemukan.');
+        }
+
+        return response()->file(Storage::disk('local')->path($photo->photo_path));
     }
 
     public function exportExcel(Request $request, \App\Services\LogisticsReportService $reportService): \Symfony\Component\HttpFoundation\StreamedResponse
@@ -229,7 +373,7 @@ class InboundController extends Controller
 
     public function downloadEntryPdf(InboundEntry $inboundEntry): \Illuminate\Http\Response
     {
-        $inboundEntry->load(['gateEntry', 'operator', 'bondedUser']);
+        $inboundEntry->load(['gateEntry', 'operator', 'bondedUser', 'photos']);
         $entry = $inboundEntry->gateEntry;
 
         $slots = [
@@ -237,6 +381,12 @@ class InboundController extends Controller
             ['label' => '2. Foto Surat Jalan', 'path' => $inboundEntry->surat_jalan_photo_path],
             ['label' => '3. Foto Body / Segel Bea Cukai', 'path' => $inboundEntry->truck_body_photo_path],
         ];
+        foreach ($inboundEntry->photos as $idx => $extraPhoto) {
+            $slots[] = [
+                'label' => ($idx + 4).'. '.$extraPhoto->point_name,
+                'path' => $extraPhoto->photo_path,
+            ];
+        }
 
         $photoData = array_map(function (array $slot) {
             $dataUri = null;
@@ -266,7 +416,7 @@ class InboundController extends Controller
 
     public function downloadEntryZip(InboundEntry $inboundEntry): BinaryFileResponse
     {
-        $inboundEntry->load('gateEntry');
+        $inboundEntry->load(['gateEntry', 'photos']);
         $entry = $inboundEntry->gateEntry;
 
         $files = [
@@ -274,6 +424,10 @@ class InboundController extends Controller
             '02_Foto_Surat_Jalan' => $inboundEntry->surat_jalan_photo_path,
             '03_Foto_Body_Truk_Segel_BC' => $inboundEntry->truck_body_photo_path,
         ];
+        foreach ($inboundEntry->photos as $idx => $extraPhoto) {
+            $safeName = preg_replace('/[^A-Za-z0-9_-]/', '_', $extraPhoto->point_name);
+            $files[sprintf('%02d_%s', $idx + 4, $safeName)] = $extraPhoto->photo_path;
+        }
 
         $tempDir = storage_path('app/temp');
         if (! is_dir($tempDir)) {

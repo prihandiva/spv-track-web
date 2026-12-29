@@ -50,7 +50,17 @@
                     <td>{{ $inAt?->format('d/m/y H:i') ?? '-' }}<br><span class="badge">{{ $e->shift }}</span></td>
                     <td>{{ $outAt?->format('d/m/y H:i') ?? '-' }}</td>
                     <td class="mono"><strong>{{ $e->plate_number }}</strong><br>{{ $e->shipment_group ?: ($e->document_no ?: '-') }}</td>
-                    <td><strong>{{ $e->driver_name }}</strong><br>KTP: {{ $e->driver_ktp ?: '-' }}</td>
+                    <td>
+                        @if($e->hasReplacedDriver())
+                            <strong style="color:#065f46">{{ $e->driver_name }} (Pengganti)</strong><br>
+                            <span style="color:#be123c; font-size:7.5px">Ex-Driver (Banned): {{ $e->original_driver_name }}</span><br>
+                        @elseif($e->hasPendingDriverReplacement())
+                            <strong style="color:#be123c">{{ $e->driver_name }} (BANNED)</strong><br>
+                        @else
+                            <strong>{{ $e->driver_name }}</strong><br>
+                        @endif
+                        KTP: {{ $e->driver_ktp ?: '-' }}
+                    </td>
                     <td><strong>{{ $e->user_category }}</strong><br>{{ $e->purpose }}</td>
                     <td>{{ $e->goods_type }}</td>
                     <td>{{ $e->transporter_name ?: '-' }}<br><span style="color:#475569">{{ $e->supplier_customer ?: '-' }}</span></td>

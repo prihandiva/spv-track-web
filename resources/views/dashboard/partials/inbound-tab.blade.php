@@ -1,4 +1,28 @@
 <div class="space-y-6">
+    @php $slaHours = \App\Models\GateEntry::slaHours(); @endphp
+    @if(($inboundDashboard['overdue_sla_count'] ?? 0) > 0 || ($inboundDashboard['bonded_flagged'] ?? 0) > 0)
+        <div class="space-y-2">
+            @if(($inboundDashboard['overdue_sla_count'] ?? 0) > 0)
+                <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <i class="ph-fill ph-warning-octagon text-lg text-rose-600 shrink-0 animate-pulse"></i>
+                        <span><strong>Alert Dwelling Time Inbound (&gt; {{ $slaHours }} Jam):</strong> Terdapat <strong>{{ $inboundDashboard['overdue_sla_count'] }}</strong> truk Inbound berada di dalam SPV lebih dari {{ $slaHours }} jam.</span>
+                    </div>
+                    <a href="{{ route('inbound.index') }}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0">Lihat Inbound</a>
+                </div>
+            @endif
+            @if(($inboundDashboard['bonded_flagged'] ?? 0) > 0)
+                <div class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <i class="ph-fill ph-flag-banner text-lg text-amber-600 shrink-0"></i>
+                        <span><strong>Alert BondedZone:</strong> Ada <strong>{{ $inboundDashboard['bonded_flagged'] }}</strong> truk berstatus <strong>Pending (Merah)</strong> / <strong>Reject (Hitam)</strong> yang memerlukan tindak lanjut.</span>
+                    </div>
+                    <a href="{{ route('inbound.index', ['tab' => 'bonded']) }}" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0">Review BondedZone</a>
+                </div>
+            @endif
+        </div>
+    @endif
+
     {{-- 1. KPI Cards Inbound (6 Cards seperti Outbound) --}}
     <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
@@ -342,7 +366,7 @@
                         <tr class="hover:bg-slate-50/70">
                             <td class="px-4 py-3">
                                 <p class="font-mono font-bold text-slate-800">{{ $item->plate_number }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $item->driver_name }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $item->driver_summary }}</p>
                             </td>
                             <td class="px-4 py-3">
                                 <p class="font-semibold text-slate-800">{{ $item->goods_type }}</p>

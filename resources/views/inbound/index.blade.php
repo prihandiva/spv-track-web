@@ -14,6 +14,7 @@
             uQty: '',
             uNotes: '',
             uPreviews: { seal: '', surat_jalan: '', truck_body: '' },
+            uExtraPoints: [],
 
             bondedModal: false,
             bondedUrl: '',
@@ -25,6 +26,7 @@
             bSealUrl: '',
             bSjUrl: '',
             bBodyUrl: '',
+            bExtraPhotos: [],
             bStatus: 'approved',
             bReason: '',
 
@@ -37,11 +39,16 @@
                 this.uSj = p.sj || '';
                 this.uQty = p.qty || '';
                 this.uNotes = p.notes || '';
-                this.uPreviews = {
+                this.uExtraPoints = p.extraPoints || [];
+                const previews = {
                     seal: p.sealUrl || '',
                     surat_jalan: p.sjUrl || '',
                     truck_body: p.bodyUrl || '',
                 };
+                this.uExtraPoints.forEach(pt => {
+                    previews['extra_' + pt.id] = pt.url || '';
+                });
+                this.uPreviews = previews;
                 ['seal_photo', 'surat_jalan_photo', 'truck_body_photo'].forEach(id => {
                     const inp = document.getElementById('inbound-file-' + id);
                     if (inp) inp.value = '';
@@ -60,6 +67,7 @@
                 this.bSealUrl = p.sealUrl;
                 this.bSjUrl = p.sjUrl;
                 this.bBodyUrl = p.bodyUrl;
+                this.bExtraPhotos = p.extraPhotos || [];
                 this.bStatus = p.status === 'pending_review' ? 'approved' : p.status;
                 this.bReason = p.reason || '';
                 this.bondedModal = true;
@@ -85,6 +93,24 @@
                 @foreach($errors->all() as $error)
                     <p>&bull; {{ $error }}</p>
                 @endforeach
+            </div>
+        @endif
+
+        @php $slaHours = \App\Models\GateEntry::slaHours(); @endphp
+        @if(($stats['overdue_sla_count'] ?? 0) > 0 || ($stats['bonded_flagged_count'] ?? 0) > 0)
+            <div class="space-y-2">
+                @if(($stats['overdue_sla_count'] ?? 0) > 0)
+                    <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+                        <i class="ph-fill ph-warning-octagon text-lg text-rose-600 shrink-0 animate-pulse"></i>
+                        <span><strong>Peringatan SLA (&gt; {{ $slaHours }} Jam):</strong> Ada <strong>{{ $stats['overdue_sla_count'] }}</strong> truk Inbound berada di dalam SPV lebih dari {{ $slaHours }} jam.</span>
+                    </div>
+                @endif
+                @if(($stats['bonded_flagged_count'] ?? 0) > 0)
+                    <div class="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+                        <i class="ph-fill ph-flag-banner text-lg text-amber-600 shrink-0"></i>
+                        <span><strong>Perhatian BondedZone:</strong> Ada <strong>{{ $stats['bonded_flagged_count'] }}</strong> truk berstatus <strong>Pending (Merah)</strong> / <strong>Reject (Hitam)</strong> yang perlu tindak lanjut.</span>
+                    </div>
+                @endif
             </div>
         @endif
 
@@ -185,15 +211,27 @@
                                 $inb = $entry->inboundEntry;
                                 $bMeta = $inb?->bonded_meta;
                                 $requiresWb = $entry->requiresWeighBridgeTicket();
+                                $isSlaOverdue = $entry->isOverdueSla($slaHours);
                             @endphp
-                            <tr class="hover:bg-slate-50/70">
+                            <tr class="{{ $isSlaOverdue ? 'bg-rose-50/70 hover:bg-rose-100/60' : 'hover:bg-slate-50/70' }}">
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <p class="font-mono font-bold text-slate-800">#{{ $entry->no_antri_timbang ?: '-' }}</p>
                                     <p class="text-[11px] text-slate-500">{{ $entry->checked_in_at?->timezone('Asia/Jakarta')->format('d/m H:i') ?? '-' }}</p>
+                                    @if($isSlaOverdue)
+                                        <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">&gt; {{ $slaHours }} JAM ({{ $entry->dwelling_formatted }})</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <p class="font-mono font-bold text-slate-800">{{ $entry->plate_number }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $entry->driver_name }}</p>
+                                    @if($entry->hasReplacedDriver())
+                                        <p class="text-[11px] font-bold text-emerald-700">{{ $entry->driver_name }} <span class="text-[9px] px-1 rounded bg-emerald-100 text-emerald-800">Pengganti</span></p>
+                                        <p class="text-[10px] font-semibold text-rose-600">Ex-Driver (Banned): {{ $entry->original_driver_name }}</p>
+                                    @elseif($entry->hasPendingDriverReplacement())
+                                        <p class="text-[11px] font-bold text-rose-700">{{ $entry->driver_name }}</p>
+                                        <span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9px] font-bold">BANNED &bull; Tunggu Pengganti</span>
+                                    @else
+                                        <p class="text-[11px] text-slate-500">{{ $entry->driver_name }}</p>
+                                    @endif
                                     @if($entry->shipment_group)
                                         <p class="text-[10px] font-mono text-emerald-700">PO/SG: {{ $entry->shipment_group }}</p>
                                     @endif
@@ -226,6 +264,7 @@
                                         @if($inb->po_number)
                                             <p class="text-[10px] font-mono text-slate-500">PO: {{ $inb->po_number }}</p>
                                         @endif
+                                        <p class="text-[10px] text-slate-500 mt-0.5">Operator: <strong class="text-slate-700">{{ $inb->operator?->name ?? '-' }}</strong></p>
                                     @else
                                         <span class="text-[11px] text-slate-400">Belum diinput Operator</span>
                                     @endif
@@ -235,6 +274,10 @@
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border {{ $bMeta['badge_class'] }}">
                                             {{ $bMeta['label'] }}
                                         </span>
+                                        @if($inb->bondedUser)
+                                            <p class="text-[10px] text-slate-600 mt-1">Oleh: <strong>{{ $inb->bondedUser->name }}</strong></p>
+                                            <p class="text-[10px] font-mono text-slate-400">{{ $inb->bonded_at?->timezone('Asia/Jakarta')->format('d/m H:i') }}</p>
+                                        @endif
                                         @if($inb->bonded_reason)
                                             <p class="text-[10px] text-red-600 font-medium mt-1 max-w-xs">{{ $inb->bonded_reason }}</p>
                                         @endif
@@ -243,6 +286,24 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 text-right space-y-1 whitespace-nowrap">
+                                    @php
+                                        $upperGoods = \App\Helpers\FormatHelper::toUpper((string) $entry->goods_type);
+                                        $savedExtraMap = $inb ? $inb->photos->keyBy('inbound_photo_point_id') : collect();
+                                        $matchingExtraPoints = ($photoPoints ?? collect())
+                                            ->filter(fn ($pt) => empty($pt->goods_type) || $pt->goods_type === $upperGoods)
+                                            ->values()
+                                            ->map(fn ($pt) => [
+                                                'id' => $pt->id,
+                                                'urutan' => $pt->urutan,
+                                                'nama_titik' => $pt->nama_titik,
+                                                'deskripsi' => $pt->deskripsi ?: 'Foto dokumentasi tambahan Inbound',
+                                                'wajib' => (bool) $pt->wajib,
+                                                'url' => $savedExtraMap->has($pt->id) ? route('inbound.extra-photo', $savedExtraMap->get($pt->id)) : '',
+                                            ])->all();
+                                        $bondedExtraPhotos = $inb
+                                            ? $inb->photos->map(fn ($ep) => ['name' => $ep->point_name, 'url' => route('inbound.extra-photo', $ep)])->values()->all()
+                                            : [];
+                                    @endphp
                                     @if($canOperateInbound && $entry->status !== \App\Models\GateEntry::STATUS_CHECKED_OUT)
                                         <button type="button"
                                                 @click="openUnloading({
@@ -256,7 +317,8 @@
                                                     notes: {{ Js::from($inb?->notes) }},
                                                     sealUrl: {{ Js::from($inb?->seal_photo_path ? route('inbound.photo', [$inb, 'seal']) : '') }},
                                                     sjUrl: {{ Js::from($inb?->surat_jalan_photo_path ? route('inbound.photo', [$inb, 'surat_jalan']) : '') }},
-                                                    bodyUrl: {{ Js::from($inb?->truck_body_photo_path ? route('inbound.photo', [$inb, 'truck_body']) : '') }}
+                                                    bodyUrl: {{ Js::from($inb?->truck_body_photo_path ? route('inbound.photo', [$inb, 'truck_body']) : '') }},
+                                                    extraPoints: {{ Js::from($matchingExtraPoints) }}
                                                 })"
                                                 class="px-2.5 py-1 rounded-lg bg-spv-blue hover:bg-blue-700 text-white text-[11px] font-bold">
                                             {{ $inb ? 'Edit Unloading' : 'Input Unloading & Foto' }}
@@ -275,6 +337,7 @@
                                                     sealUrl: {{ Js::from($inb->seal_photo_path ? route('inbound.photo', [$inb, 'seal']) : '') }},
                                                     sjUrl: {{ Js::from($inb->surat_jalan_photo_path ? route('inbound.photo', [$inb, 'surat_jalan']) : '') }},
                                                     bodyUrl: {{ Js::from($inb->truck_body_photo_path ? route('inbound.photo', [$inb, 'truck_body']) : '') }},
+                                                    extraPhotos: {{ Js::from($bondedExtraPhotos) }},
                                                     status: {{ Js::from($inb->bonded_status) }},
                                                     reason: {{ Js::from($inb->bonded_reason) }}
                                                 })"
@@ -285,6 +348,11 @@
 
                                     @if($inb)
                                         <div class="inline-flex items-center gap-1">
+                                            <a href="{{ route('inbound.show', $entry) }}"
+                                               class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-[11px] font-bold"
+                                               title="Lihat Detail, Petugas &amp; Riwayat Perubahan">
+                                                Detail
+                                            </a>
                                             <a href="{{ route('inbound.entry-pdf', $inb) }}"
                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold"
                                                title="Download PDF Unloading &amp; BondedZone">
@@ -400,6 +468,40 @@
                                     </div>
                                 </div>
                             @endforeach
+                            <template x-for="(ep, epIdx) in uExtraPoints" :key="ep.id">
+                                <div class="rounded-2xl border border-teal-200 bg-teal-50/30 overflow-hidden flex flex-col">
+                                    <input type="file" :id="'inbound-extra-file-' + ep.id" :name="'extra_photos[' + ep.id + ']'" accept="image/*" class="hidden"
+                                           @change="handleInboundCardFileChange('extra_' + ep.id, $event.target)">
+                                    <div class="relative h-40 sm:h-44 bg-slate-200 flex items-center justify-center overflow-hidden">
+                                        <template x-if="uPreviews['extra_' + ep.id]">
+                                            <img :src="uPreviews['extra_' + ep.id]"
+                                                 @click="zoomUrl = uPreviews['extra_' + ep.id]"
+                                                 class="w-full h-full object-cover cursor-zoom-in hover:scale-105 transition-transform"
+                                                 :alt="ep.nama_titik">
+                                        </template>
+                                        <template x-if="!uPreviews['extra_' + ep.id]">
+                                            <div class="text-center px-3">
+                                                <i class="ph-bold ph-camera text-slate-400 text-3xl"></i>
+                                                <p class="text-[10px] text-slate-400 mt-1">Belum ada foto</p>
+                                            </div>
+                                        </template>
+                                        <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-teal-600 text-white text-[9px] font-bold shadow-xs" x-text="'TITIK ' + (epIdx + 4)"></span>
+                                        <span class="absolute top-2 right-2 text-[9px] font-bold px-1.5 py-0.5 rounded shadow-xs"
+                                              :class="uPreviews['extra_' + ep.id] ? 'bg-emerald-600 text-white' : (ep.wajib ? 'bg-amber-500 text-white' : 'bg-slate-500 text-white')"
+                                              x-text="uPreviews['extra_' + ep.id] ? 'SUDAH DIAMBIL' : (ep.wajib ? 'WAJIB' : 'OPSIONAL')"></span>
+                                    </div>
+                                    <div class="p-2.5 flex-1 flex flex-col justify-between gap-2">
+                                        <div>
+                                            <p class="font-bold text-slate-800 text-xs leading-snug" x-text="ep.nama_titik"></p>
+                                            <p class="text-[10px] text-slate-500 mt-0.5" x-text="ep.deskripsi"></p>
+                                        </div>
+                                        <label :for="'inbound-extra-file-' + ep.id"
+                                               class="w-full px-2 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-[10px] font-bold text-center cursor-pointer inline-flex items-center justify-center gap-1">
+                                            <i class="ph-bold ph-camera"></i> Ambil / Pilih Foto
+                                        </label>
+                                    </div>
+                                </div>
+                            </template>
                         </div>
                     </div>
                     <div>
@@ -447,6 +549,12 @@
                             <a :href="bBodyUrl" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-400">
                                 <img :src="bBodyUrl" class="w-full h-32 object-cover" alt="Foto Body Truk">
                                 <p class="px-2 py-1 text-[10px] font-bold text-center bg-slate-50">Foto Body (Segel BC)</p>
+                            </a>
+                        </template>
+                        <template x-for="(bep, bIdx) in bExtraPhotos" :key="bIdx">
+                            <a :href="bep.url" target="_blank" class="block border border-teal-200 rounded-xl overflow-hidden hover:ring-2 hover:ring-purple-400">
+                                <img :src="bep.url" class="w-full h-32 object-cover" :alt="bep.name">
+                                <p class="px-2 py-1 text-[10px] font-bold text-center bg-teal-50 text-teal-800" x-text="bep.name"></p>
                             </a>
                         </template>
                     </div>

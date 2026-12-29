@@ -1,6 +1,6 @@
 <x-layout title="Papan Staging (TV Monitor)">
     <div id="fids-board"
-         x-data="stagingBoardApp({{ Js::from($rows) }}, {{ Js::from($summary) }}, {{ Js::from($scope) }})"
+         x-data="stagingBoardApp({{ Js::from($rows) }}, {{ Js::from($summary) }}, {{ Js::from($scope) }}, {{ Js::from($area ?? 'outbound') }})"
          x-init="init()"
          class="rounded-2xl sm:rounded-3xl overflow-hidden border border-slate-800 shadow-2xl bg-[#0b1220] text-slate-100 flex flex-col"
          :class="isFullscreen ? 'h-screen w-screen rounded-none border-none' : 'h-[82vh]'">
@@ -20,13 +20,38 @@
                         <span class="text-xs text-slate-400 font-semibold">{{ $companyName ?? 'PT. South Pacific Viscose' }}</span>
                     </div>
                     <h1 class="text-lg sm:text-2xl font-black tracking-tight text-white mt-0.5">
-                        PAPAN INFORMASI STAGING
+                        PAPAN INFORMASI STAGING &amp; LOGISTIK
                     </h1>
                 </div>
             </div>
 
-            <!-- Clock + Controls -->
+            <!-- Area Tabs + Clock + Controls -->
             <div class="flex flex-wrap items-center gap-2.5">
+                <div class="inline-flex rounded-xl bg-slate-900 border border-slate-700 p-1">
+                    <button type="button" @click="setArea('outbound')"
+                            :class="area === 'outbound' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">
+                        Outbound
+                    </button>
+                    <button type="button" @click="setArea('inbound')"
+                            :class="area === 'inbound' ? 'bg-teal-600 text-white' : 'text-slate-400 hover:text-white'"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">
+                        Inbound (RM)
+                    </button>
+                    <button type="button" @click="setArea('gate')"
+                            :class="area === 'gate' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'"
+                            class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer">
+                        Gate &amp; WB
+                    </button>
+                </div>
+
+                <button type="button" @click="autoRotate = !autoRotate"
+                        :class="autoRotate ? 'bg-purple-600/30 text-purple-200 border-purple-400/60' : 'bg-slate-800 text-slate-300 border-slate-600'"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer"
+                        title="Putar area Outbound -> Inbound -> Gate otomatis tiap 20 detik">
+                    <i class="ph-bold ph-arrows-clockwise"></i>
+                    <span x-text="autoRotate ? 'Rotate TV: ON' : 'Rotate TV: OFF'"></span>
+                </button>
                 <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-right">
                     <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Waktu Server</div>
                     <div class="text-sm sm:text-base font-mono font-black text-amber-300" x-text="clockText"></div>
@@ -184,11 +209,14 @@
                 <table class="w-full text-left table-fixed" x-show="rows.length > 0">
                     <tbody class="divide-y divide-slate-800/90">
                         <template x-for="(row, idx) in rows" :key="row.id">
-                            <tr :class="idx % 2 === 0 ? 'bg-[#0b1220]' : 'bg-[#0f172a]/70'"
+                            <tr :class="row.sla_overdue ? 'bg-rose-950/50 hover:bg-rose-900/40' : (idx % 2 === 0 ? 'bg-[#0b1220]' : 'bg-[#0f172a]/70')"
                                 class="hover:bg-slate-800/60 transition-colors">
                                 <td class="py-3.5 pr-2 w-[13%]">
                                     <div class="inline-block px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 font-mono font-black text-sm sm:text-base text-white tracking-wide"
                                          x-text="row.plate_no"></div>
+                                    <template x-if="row.sla_overdue">
+                                        <span class="block mt-1 text-[9px] font-black text-rose-400 uppercase tracking-wider">&gt; SLA BATAS JAM</span>
+                                    </template>
                                 </td>
                                 <td class="py-3.5 pr-2 w-[14%] font-bold text-sm sm:text-base text-slate-100 truncate"
                                     x-text="row.driver_name"></td>
@@ -234,12 +262,14 @@
     </div>
 
     <script>
-        function stagingBoardApp(initialRows, initialSummary, initialScope) {
+        function stagingBoardApp(initialRows, initialSummary, initialScope, initialArea) {
             return {
                 rows: initialRows || [],
                 summary: initialSummary || { total: 0, loading: 0, submitted: 0, ready: 0 },
                 scope: initialScope || 'today',
+                area: initialArea || 'outbound',
                 autoScroll: true,
+                autoRotate: false,
                 hoverPaused: false,
                 isFullscreen: false,
                 clockText: '',
@@ -251,6 +281,12 @@
                     this.updateClock();
                     setInterval(() => this.updateClock(), 1000);
                     setInterval(() => this.fetchData(), 15000);
+                    setInterval(() => {
+                        if (!this.autoRotate) return;
+                        const order = ['outbound', 'inbound', 'gate'];
+                        const next = order[(order.indexOf(this.area) + 1) % order.length];
+                        this.setArea(next);
+                    }, 20000);
 
                     document.addEventListener('fullscreenchange', () => {
                         this.isFullscreen = Boolean(document.fullscreenElement);
@@ -293,9 +329,14 @@
                     await this.fetchData();
                 },
 
+                async setArea(newArea) {
+                    this.area = newArea;
+                    await this.fetchData();
+                },
+
                 async fetchData() {
                     try {
-                        const res = await fetch('{{ route('staging-board.data', [], false) }}?scope=' + encodeURIComponent(this.scope), {
+                        const res = await fetch('{{ route('staging-board.data', [], false) }}?scope=' + encodeURIComponent(this.scope) + '&area=' + encodeURIComponent(this.area), {
                             headers: { 'Accept': 'application/json' }
                         });
                         if (res.ok) {

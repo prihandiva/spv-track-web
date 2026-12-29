@@ -191,7 +191,7 @@ class GateEntryExportService
             }
             $sheet->setCellValue("G{$row}", $entry->checked_out_security_name ?? '');
 
-            $sheet->setCellValue("H{$row}", $entry->driver_name ?? '');
+            $sheet->setCellValue("H{$row}", $entry->driver_summary);
             $sheet->setCellValueExplicit("I{$row}", (string) ($entry->driver_ktp ?? ''), DataType::TYPE_STRING);
             $sheet->setCellValueExplicit("J{$row}", (string) ($entry->driver_id_card ?? ''), DataType::TYPE_STRING);
             $sheet->setCellValue("K{$row}", $entry->co_driver_name ?? '');

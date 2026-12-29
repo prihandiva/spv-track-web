@@ -9,6 +9,7 @@ use App\Models\GateParty;
 use App\Models\GateTransporter;
 use App\Models\GateUserCategory;
 use App\Models\GateVehicle;
+use App\Models\InboundPhotoPoint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -204,7 +205,61 @@ class GateMasterController extends Controller
             'filter' => $filter,
             'type' => 'goods',
             'categories' => GateUserCategory::orderBy('sort_order')->orderBy('name')->get(),
+            'photoPoints' => InboundPhotoPoint::orderBy('urutan')->orderBy('id')->get(),
         ]);
+    }
+
+    public function storeInboundPhotoPoint(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'urutan' => ['nullable', 'integer', 'min:1'],
+            'nama_titik' => ['required', 'string', 'max:150'],
+            'deskripsi' => ['nullable', 'string', 'max:255'],
+            'goods_type' => ['nullable', 'string', 'max:150'],
+        ], [
+            'nama_titik.required' => 'Nama titik foto Inbound wajib diisi.',
+        ]);
+
+        InboundPhotoPoint::create([
+            'urutan' => $validated['urutan'] ?? ((int) InboundPhotoPoint::max('urutan') + 1),
+            'nama_titik' => $validated['nama_titik'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'goods_type' => $validated['goods_type'] ?? null,
+            'wajib' => $request->boolean('wajib'),
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        return back()->with('success', 'Titik foto dinamis Inbound berhasil ditambahkan.');
+    }
+
+    public function updateInboundPhotoPoint(Request $request, InboundPhotoPoint $photoPoint): RedirectResponse
+    {
+        $validated = $request->validate([
+            'urutan' => ['nullable', 'integer', 'min:1'],
+            'nama_titik' => ['required', 'string', 'max:150'],
+            'deskripsi' => ['nullable', 'string', 'max:255'],
+            'goods_type' => ['nullable', 'string', 'max:150'],
+        ], [
+            'nama_titik.required' => 'Nama titik foto Inbound wajib diisi.',
+        ]);
+
+        $photoPoint->update([
+            'urutan' => $validated['urutan'] ?? $photoPoint->urutan,
+            'nama_titik' => $validated['nama_titik'],
+            'deskripsi' => $validated['deskripsi'] ?? null,
+            'goods_type' => $validated['goods_type'] ?? null,
+            'wajib' => $request->boolean('wajib'),
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        return back()->with('success', 'Titik foto dinamis Inbound berhasil diperbarui.');
+    }
+
+    public function destroyInboundPhotoPoint(InboundPhotoPoint $photoPoint): RedirectResponse
+    {
+        $photoPoint->delete();
+
+        return back()->with('success', 'Titik foto dinamis Inbound berhasil dihapus.');
     }
 
     public function toggleGoodsFlag(Request $request, GateGoodsType $goodsType): RedirectResponse

@@ -1,4 +1,17 @@
 <div class="space-y-6">
+    @php $slaHours = \App\Models\GateEntry::slaHours(); @endphp
+    @if(($gateDashboard['overdue_sla_count'] ?? 0) > 0)
+        <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <i class="ph-fill ph-warning-octagon text-lg text-rose-600 shrink-0 animate-pulse"></i>
+                <span><strong>Alert Dwelling Time (&gt; {{ $slaHours }} Jam):</strong> Terdapat <strong>{{ $gateDashboard['overdue_sla_count'] }}</strong> kendaraan aktif berada di dalam SPV lebih dari {{ $slaHours }} jam.</span>
+            </div>
+            @if(auth()->user()?->canAccessGateEntry())
+                <a href="{{ route('gate-entry.index') }}" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0">Periksa Gate</a>
+            @endif
+        </div>
+    @endif
+
     {{-- 1. KPI Cards Gate & WB (6 Cards seperti Outbound) --}}
     <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
         <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm hover:shadow-md transition-all">
@@ -350,7 +363,7 @@
                             </td>
                             <td class="px-4 py-3">
                                 <p class="font-mono font-bold text-slate-800">{{ $item->plate_number }}</p>
-                                <p class="text-[11px] text-slate-500">{{ $item->driver_name }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $item->driver_summary }}</p>
                             </td>
                             <td class="px-4 py-3">
                                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">{{ $item->user_category }}</span>

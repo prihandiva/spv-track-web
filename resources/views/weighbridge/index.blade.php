@@ -14,6 +14,14 @@
             </div>
         @endif
 
+        @php $slaHours = \App\Models\GateEntry::slaHours(); @endphp
+        @if(($stats['overdue_sla_count'] ?? 0) > 0)
+            <div class="bg-rose-50 border border-rose-300 text-rose-800 px-4 py-3 rounded-xl text-xs font-semibold flex items-center gap-2.5">
+                <i class="ph-fill ph-warning-octagon text-lg text-rose-600 shrink-0 animate-pulse"></i>
+                <span><strong>Peringatan SLA (&gt; {{ $slaHours }} Jam):</strong> Ada <strong>{{ $stats['overdue_sla_count'] }}</strong> kendaraan aktif di SPV lebih dari {{ $slaHours }} jam.</span>
+            </div>
+        @endif
+
         {{-- KPI Cards --}}
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center gap-3.5">
@@ -108,14 +116,25 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($entries as $entry)
-                            <tr class="hover:bg-slate-50/70">
+                            @php $isSlaOverdue = $entry->isOverdueSla($slaHours); @endphp
+                            <tr class="{{ $isSlaOverdue ? 'bg-rose-50/70 hover:bg-rose-100/60' : 'hover:bg-slate-50/70' }}">
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <p class="font-mono font-bold text-slate-800">#{{ $entry->no_antri_timbang ?: '-' }}</p>
                                     <p class="text-[11px] text-slate-500">{{ $entry->checked_in_at?->timezone('Asia/Jakarta')->format('d/m H:i') ?? '-' }}</p>
+                                    @if($isSlaOverdue)
+                                        <span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">&gt; {{ $slaHours }} JAM ({{ $entry->dwelling_formatted }})</span>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <p class="font-mono font-bold text-slate-800">{{ $entry->plate_number }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $entry->driver_name }}</p>
+                                    @if($entry->hasReplacedDriver())
+                                        <p class="text-[11px] font-bold text-emerald-700">{{ $entry->driver_name }} <span class="text-[9px] px-1 rounded bg-emerald-100 text-emerald-800">Pengganti</span></p>
+                                        <p class="text-[10px] font-semibold text-rose-600">Ex-Driver (Banned): {{ $entry->original_driver_name }}</p>
+                                    @elseif($entry->hasPendingDriverReplacement())
+                                        <p class="text-[11px] font-bold text-rose-700">{{ $entry->driver_name }} (BANNED)</p>
+                                    @else
+                                        <p class="text-[11px] text-slate-500">{{ $entry->driver_name }}</p>
+                                    @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-1">

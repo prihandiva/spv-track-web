@@ -116,9 +116,11 @@ Route::middleware('auth')->group(function () {
         Route::post('/inbound/{gateEntry}/unloading', [InboundController::class, 'storeUnloading'])->name('inbound.unloading')->whereNumber('gateEntry');
         Route::post('/inbound/{inboundEntry}/bonded-review', [InboundController::class, 'bondedReview'])->name('inbound.bonded-review')->whereNumber('inboundEntry');
         Route::get('/inbound/photo/{inboundEntry}/{type}', [InboundController::class, 'servePhoto'])->name('inbound.photo')->whereNumber('inboundEntry');
+        Route::get('/inbound/extra-photo/{photo}', [InboundController::class, 'serveExtraPhoto'])->name('inbound.extra-photo')->whereNumber('photo');
     });
 
     Route::middleware('role:superadmin,admin,operator,bondedzone,supervisor,manager')->group(function () {
+        Route::get('/inbound/{gateEntry}', [InboundController::class, 'show'])->name('inbound.show')->whereNumber('gateEntry');
         Route::get('/inbound/{inboundEntry}/pdf', [InboundController::class, 'downloadEntryPdf'])->name('inbound.entry-pdf')->whereNumber('inboundEntry');
         Route::get('/inbound/{inboundEntry}/zip', [InboundController::class, 'downloadEntryZip'])->name('inbound.entry-zip')->whereNumber('inboundEntry');
     });
@@ -129,6 +131,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/gate-entry/{gateEntry}/check-out', [GateEntryController::class, 'checkOut'])->name('gate-entry.check-out')->whereNumber('gateEntry');
         Route::post('/gate-entry/{gateEntry}/cancel', [GateEntryController::class, 'cancel'])->name('gate-entry.cancel')->whereNumber('gateEntry');
         Route::post('/gate-entry/{gateEntry}/ban', [GateEntryController::class, 'banFromEntry'])->name('gate-entry.ban')->whereNumber('gateEntry');
+        Route::post('/gate-entry/{gateEntry}/replace-driver', [GateEntryController::class, 'replaceDriver'])->name('gate-entry.replace-driver')->whereNumber('gateEntry');
         Route::post('/gate-entry/banned', [GateEntryController::class, 'storeBanned'])->name('gate-entry.banned.store');
         Route::patch('/gate-entry/banned/{bannedEntry}/toggle', [GateEntryController::class, 'toggleBanned'])->name('gate-entry.banned.toggle')->whereNumber('bannedEntry');
     });
@@ -211,6 +214,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/laporan/export-excel', [LaporanController::class, 'exportExcel'])->name('laporan.export-excel');
         Route::get('/laporan/print-rekap', [LaporanController::class, 'printRekap'])->name('laporan.print-rekap');
         Route::get('/laporan/download-rekap-pdf', [LaporanController::class, 'downloadRekapPdf'])->name('laporan.download-rekap-pdf');
+    });
+
+    Route::middleware('role:superadmin,supervisor,manager')->group(function () {
+        Route::get('/audit-logs', [\App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index');
     });
 
     // 6. Gate Pass Digital (admin, supervisor, manager, bondedzone, security, superadmin)
@@ -305,8 +312,11 @@ Route::middleware('auth')->group(function () {
             Route::put('/master-gate/{type}/{id}', [GateMasterController::class, 'update'])->name('gate-masters.update')->whereNumber('id');
             Route::delete('/master-gate/{type}/{id}', [GateMasterController::class, 'destroy'])->name('gate-masters.destroy')->whereNumber('id');
 
-            // Master Inbound (Persiapan Fase 3)
+            // Master Inbound (Aturan RM, BondedZone & Titik Foto Dinamis)
             Route::get('/master-inbound', [GateMasterController::class, 'inboundIndex'])->name('inbound-masters.index');
+            Route::post('/master-inbound/photo-points', [GateMasterController::class, 'storeInboundPhotoPoint'])->name('inbound-masters.photo-points.store');
+            Route::put('/master-inbound/photo-points/{photoPoint}', [GateMasterController::class, 'updateInboundPhotoPoint'])->name('inbound-masters.photo-points.update')->whereNumber('photoPoint');
+            Route::delete('/master-inbound/photo-points/{photoPoint}', [GateMasterController::class, 'destroyInboundPhotoPoint'])->name('inbound-masters.photo-points.destroy')->whereNumber('photoPoint');
 
             // Master SOP 29 Titik
             Route::get('/sop', [SopSettingController::class, 'index'])->name('sop.index');

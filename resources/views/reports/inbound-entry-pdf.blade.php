@@ -21,6 +21,7 @@
         .photo-card { width: 100%; border: 1px solid #cbd5e1; border-radius: 4px; margin-bottom: 12px; page-break-inside: avoid; break-inside: avoid; }
         .photo-lbl { background: #f1f5f9; border-bottom: 1px solid #cbd5e1; padding: 6px 10px; font-size: 10px; font-weight: bold; color: #1a3c6e; }
         .photo-box { padding: 8px; text-align: center; background: #ffffff; }
+        .photo-footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 5px 10px; font-size: 8.5px; color: #475569; }
         .photo-img { max-width: 100%; max-height: 360px; width: auto; height: auto; display: inline-block; border-radius: 3px; }
         .mono { font-family: DejaVu Sans Mono, monospace; }
     </style>
@@ -41,7 +42,16 @@
         </tr>
         <tr>
             <td class="lbl">Driver / KTP</td>
-            <td class="val">{{ $entry->driver_name }} ({{ $entry->driver_ktp ?: '-' }})</td>
+            <td class="val">
+                @if($entry->hasReplacedDriver())
+                    <strong style="color:#065f46">{{ $entry->driver_name }} (Pengganti)</strong> ({{ $entry->driver_ktp ?: '-' }})<br>
+                    <span style="color:#be123c; font-size:8.5px">Ex-Driver (Banned): {{ $entry->original_driver_name }} ({{ $entry->original_driver_ktp ?: '-' }})</span>
+                @elseif($entry->hasPendingDriverReplacement())
+                    <strong style="color:#be123c">{{ $entry->driver_name }} (BANNED)</strong> ({{ $entry->driver_ktp ?: '-' }})
+                @else
+                    {{ $entry->driver_name }} ({{ $entry->driver_ktp ?: '-' }})
+                @endif
+            </td>
             <td class="lbl">Transporter</td>
             <td class="val">{{ $entry->transporter_name ?: '-' }}</td>
         </tr>
@@ -113,6 +123,9 @@
                 @else
                     <p style="color:#94a3b8; font-size:9px; padding:18px 0;">Foto tidak tersedia</p>
                 @endif
+            </div>
+            <div class="photo-footer">
+                Waktu Stempel Server: <strong>{{ ($inbound->updated_at ?? $inbound->created_at)?->copy()->timezone('Asia/Jakarta')->format('d/m/Y H:i:s') ?? '-' }} WIB</strong>
             </div>
         </div>
     @endforeach

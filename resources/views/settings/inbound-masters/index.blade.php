@@ -11,6 +11,27 @@
             formRequiresWbWeighing: true,
             detailItem: {},
 
+            ppCreateModal: false,
+            ppEditModal: false,
+            ppEditAction: '',
+            ppUrutan: 1,
+            ppNama: '',
+            ppDeskripsi: '',
+            ppGoodsType: '',
+            ppWajib: true,
+            ppIsActive: true,
+
+            openPpEdit(p) {
+                this.ppEditAction = p.action;
+                this.ppUrutan = p.urutan ?? 1;
+                this.ppNama = p.nama_titik ?? '';
+                this.ppDeskripsi = p.deskripsi ?? '';
+                this.ppGoodsType = p.goods_type ?? '';
+                this.ppWajib = Boolean(p.wajib ?? true);
+                this.ppIsActive = Boolean(p.is_active ?? true);
+                this.ppEditModal = true;
+            },
+
             openCreate() {
                 this.formName = '';
                 this.formDefaultUserCategory = 'RAW MATERIAL';
@@ -206,6 +227,163 @@
                 <div class="pt-3 border-t border-slate-100">{{ $items->links() }}</div>
             @endif
         </div>
+
+        {{-- Master Titik Foto Dinamis Inbound --}}
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
+                        <i class="ph-fill ph-camera text-spv-blue text-xl"></i>
+                        Titik Foto Dinamis Inbound (Tambahan di Luar 3 Foto Wajib)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Tambahkan titik foto dokumentasi tambahan untuk seluruh barang Inbound atau khusus jenis barang tertentu.</p>
+                </div>
+                <button type="button" @click="ppUrutan = {{ ($photoPoints->max('urutan') ?? 0) + 1 }}; ppNama = ''; ppDeskripsi = ''; ppGoodsType = ''; ppWajib = true; ppIsActive = true; ppCreateModal = true"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shrink-0">
+                    <i class="ph-bold ph-plus-circle text-sm"></i>
+                    Tambah Titik Foto
+                </button>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                            <th class="px-4 py-2.5">Urutan</th>
+                            <th class="px-4 py-2.5">Nama Titik Foto</th>
+                            <th class="px-4 py-2.5">Berlaku Untuk Barang</th>
+                            <th class="px-4 py-2.5">Sifat</th>
+                            <th class="px-4 py-2.5">Status</th>
+                            <th class="px-4 py-2.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($photoPoints as $pp)
+                            <tr class="hover:bg-slate-50/70">
+                                <td class="px-4 py-2.5 font-mono font-bold">#{{ $pp->urutan }}</td>
+                                <td class="px-4 py-2.5">
+                                    <p class="font-semibold text-slate-800">{{ $pp->nama_titik }}</p>
+                                    @if($pp->deskripsi)
+                                        <p class="text-[11px] text-slate-500">{{ $pp->deskripsi }}</p>
+                                    @endif
+                                </td>
+                                <td class="px-4 py-2.5 font-semibold text-slate-700">{{ $pp->goods_type ?: 'Semua Barang Inbound' }}</td>
+                                <td class="px-4 py-2.5">{{ $pp->wajib ? 'Wajib' : 'Opsional' }}</td>
+                                <td class="px-4 py-2.5">
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold {{ $pp->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
+                                        {{ $pp->is_active ? 'Aktif' : 'Nonaktif' }}
+                                    </span>
+                                </td>
+                                <td class="px-4 py-2.5 text-right space-x-1 whitespace-nowrap">
+                                    <button type="button"
+                                            @click="openPpEdit({
+                                                action: {{ Js::from(route('settings.inbound-masters.photo-points.update', $pp)) }},
+                                                urutan: {{ $pp->urutan }},
+                                                nama_titik: {{ Js::from($pp->nama_titik) }},
+                                                deskripsi: {{ Js::from($pp->deskripsi) }},
+                                                goods_type: {{ Js::from($pp->goods_type) }},
+                                                wajib: {{ Js::from($pp->wajib) }},
+                                                is_active: {{ Js::from($pp->is_active) }}
+                                            })"
+                                            class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold">Edit</button>
+                                    <form method="POST" action="{{ route('settings.inbound-masters.photo-points.destroy', $pp) }}" class="inline" onsubmit="return confirm('Hapus titik foto ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-2.5 py-1 rounded-lg border border-red-200 hover:bg-red-50 text-red-600 font-semibold">Hapus</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-4 py-8 text-center text-slate-400">Belum ada titik foto dinamis tambahan. Saat ini menggunakan 3 foto standar (Segel Truk, Surat Jalan, Body/Segel Bea Cukai).</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- Modals: Titik Foto Dinamis --}}
+        <template x-teleport="body">
+            <div x-show="ppCreateModal" x-cloak @click.self="ppCreateModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+                <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-sm font-bold text-slate-800">Tambah Titik Foto Dinamis Inbound</h3>
+                        <button type="button" @click="ppCreateModal = false" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-lg"></i></button>
+                    </div>
+                    <form method="POST" action="{{ route('settings.inbound-masters.photo-points.store') }}" class="space-y-3">
+                        @csrf
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Urutan</label>
+                                <input type="number" name="urutan" x-model="ppUrutan" min="1" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Titik Foto *</label>
+                                <input type="text" name="nama_titik" x-model="ppNama" required placeholder="Misal: Foto Kondisi Kemasan" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi (Opsional)</label>
+                            <input type="text" name="deskripsi" x-model="ppDeskripsi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Khusus Jenis Barang (Kosongkan = Semua Barang Inbound)</label>
+                            <input type="text" name="goods_type" x-model="ppGoodsType" placeholder="Misal: CAUSTIC" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase">
+                        </div>
+                        <div class="flex items-center gap-5 pt-1 text-xs">
+                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="wajib" value="1" x-model="ppWajib" class="rounded border-slate-300 text-spv-blue"> <span>Wajib Diisi</span></label>
+                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="is_active" value="1" x-model="ppIsActive" class="rounded border-slate-300 text-spv-blue"> <span>Aktif</span></label>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" @click="ppCreateModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Simpan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </template>
+
+        <template x-teleport="body">
+            <div x-show="ppEditModal" x-cloak @click.self="ppEditModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+                <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h3 class="text-sm font-bold text-slate-800">Edit Titik Foto Dinamis Inbound</h3>
+                        <button type="button" @click="ppEditModal = false" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-lg"></i></button>
+                    </div>
+                    <form method="POST" :action="ppEditAction" class="space-y-3">
+                        @csrf
+                        @method('PUT')
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Urutan</label>
+                                <input type="number" name="urutan" x-model="ppUrutan" min="1" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Titik Foto *</label>
+                                <input type="text" name="nama_titik" x-model="ppNama" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi (Opsional)</label>
+                            <input type="text" name="deskripsi" x-model="ppDeskripsi" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Khusus Jenis Barang (Kosongkan = Semua Barang Inbound)</label>
+                            <input type="text" name="goods_type" x-model="ppGoodsType" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 uppercase">
+                        </div>
+                        <div class="flex items-center gap-5 pt-1 text-xs">
+                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="wajib" value="1" x-model="ppWajib" class="rounded border-slate-300 text-spv-blue"> <span>Wajib Diisi</span></label>
+                            <label class="inline-flex items-center gap-2"><input type="checkbox" name="is_active" value="1" x-model="ppIsActive" class="rounded border-slate-300 text-spv-blue"> <span>Aktif</span></label>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                            <button type="button" @click="ppEditModal = false" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Batal</button>
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </template>
 
         {{-- Create Modal --}}
         <template x-teleport="body">

@@ -291,6 +291,19 @@ class NewLogisticsFlowTest extends TestCase
             ->assertOk()
             ->assertHeader('content-type', 'application/pdf');
 
+        $this->actingAs($bondedZone)
+            ->get(route('inbound.index'))
+            ->assertOk()
+            ->assertSee('OP INBOUND')
+            ->assertSee('BONDED');
+
+        $this->actingAs($bondedZone)
+            ->get(route('inbound.show', $causticEntry))
+            ->assertOk()
+            ->assertSee('Riwayat Perubahan &amp; Aktivitas Inbound', false)
+            ->assertSee('OP INBOUND')
+            ->assertSee('BONDED');
+
         $zipResp = $this->actingAs($bondedZone)
             ->get(route('inbound.entry-zip', $inbound))
             ->assertOk();
@@ -455,5 +468,227 @@ class NewLogisticsFlowTest extends TestCase
                 ->assertSee('Approve (Hijau)')
                 ->assertSee('TTD BondedZone');
         }
+    }
+
+    public function test_sla_over_16_hours_triggers_alert_banner_and_row_highlight(): void
+    {
+        $security = User::factory()->create(['role' => 'security']);
+
+        $overdue = GateEntry::create([
+            'no_antri_timbang' => 9,
+            'driver_name' => 'SLAMET',
+            'driver_ktp' => '3214010711910077',
+            'plate_number' => 'B 1616 SLA',
+            'user_category' => 'RAW MATERIAL',
+            'goods_type' => 'CAUSTIC',
+            'transporter_name' => 'PT TRANS',
+            'supplier_customer' => 'PT SUPP',
+            'purpose' => 'BONGKAR',
+            'shift' => 'DAY',
+            'checked_in_at' => now('Asia/Jakarta')->subHours(17),
+            'status' => GateEntry::STATUS_IN_PROCESS,
+        ]);
+
+        $this->assertTrue($overdue->isOverdueSla());
+
+        $this->actingAs($security)
+            ->get(route('gate-entry.index'))
+            ->assertOk()
+            ->assertSee('Peringatan SLA')
+            ->assertSee('16 JAM', false);
+
+        // Dynamic SLA threshold via SystemSetting (e.g. 6 hours)
+        \App\Models\SystemSetting::set('gate_sla_hours', 6);
+        $this->assertSame(6, GateEntry::slaHours());
+        $this->actingAs($security)
+            ->get(route('gate-entry.index'))
+            ->assertOk()
+            ->assertSee('6 JAM', false);
+    }
+
+    public function test_operational_audit_trail_records_events_and_is_scoped(): void
+    {
+        $superadmin = User::factory()->create(['role' => 'superadmin', 'name' => 'SUPER ADMIN']);
+        $operator = User::factory()->create(['role' => 'operator', 'logistics_scope' => 'outbound']);
+
+        $entry = GateEntry::create([
+            'no_antri_timbang' => 11,
+            'driver_name' => 'DEDI',
+            'driver_ktp' => '3214010711910088',
+            'plate_number' => 'B 9090 AUD',
+            'user_category' => 'RAW MATERIAL',
+            'goods_type' => 'CAUSTIC',
+            'transporter_name' => 'PT TRANS',
+            'supplier_customer' => 'PT SUPP',
+            'purpose' => 'BONGKAR',
+            'shift' => 'DAY',
+            'checked_in_at' => now('Asia/Jakarta')->subMinutes(30),
+            'status' => GateEntry::STATUS_CHECKED_IN,
+        ]);
+
+        $this->actingAs($superadmin)
+            ->post(route('weighbridge.weigh-in', $entry))
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('operational_audit_logs', [
+            'module' => 'weighbridge',
+            'action' => 'weigh_in',
+            'subject_label' => 'B 9090 AUD',
+        ]);
+
+        $this->actingAs($superadmin)
+            ->get(route('audit-logs.index'))
+            ->assertOk()
+            ->assertSee('Audit Trail')
+            ->assertSee('B 9090 AUD');
+
+        $this->actingAs($operator)
+            ->get(route('audit-logs.index'))
+            ->assertRedirect();
+    }
+
+    public function test_dynamic_inbound_photo_points_crud_upload_and_export(): void
+    {
+        Storage::fake('local');
+
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+        $operatorIn = User::factory()->create(['role' => 'operator', 'logistics_scope' => 'inbound']);
+
+        $this->actingAs($superadmin)
+            ->post(route('settings.inbound-masters.photo-points.store'), [
+                'urutan' => 1,
+                'nama_titik' => 'Foto Kondisi Kemasan',
+                'deskripsi' => 'Cek kemasan drum utuh',
+                'goods_type' => 'CAUSTIC',
+                'wajib' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect();
+
+        $point = \App\Models\InboundPhotoPoint::firstOrFail();
+        $this->assertSame('CAUSTIC', $point->goods_type);
+
+        $entry = GateEntry::create([
+            'no_antri_timbang' => 15,
+            'driver_name' => 'YUDI',
+            'driver_ktp' => '3214010711910055',
+            'plate_number' => 'B 3333 DYN',
+            'shipment_group' => '47000555',
+            'user_category' => 'RAW MATERIAL',
+            'goods_type' => 'CAUSTIC',
+            'transporter_name' => 'PT TRANS',
+            'supplier_customer' => 'PT SUPP',
+            'purpose' => 'BONGKAR',
+            'shift' => 'DAY',
+            'checked_in_at' => now('Asia/Jakarta')->subMinutes(15),
+            'status' => GateEntry::STATUS_CHECKED_IN,
+        ]);
+
+        $this->actingAs($operatorIn)
+            ->post(route('inbound.unloading', $entry), [
+                'po_number' => '47000555',
+                'surat_jalan_no' => 'SJ-DYN-001',
+                'quantity' => '10 DRUM',
+                'seal_photo' => UploadedFile::fake()->image('seal.jpg'),
+                'surat_jalan_photo' => UploadedFile::fake()->image('sj.jpg'),
+                'truck_body_photo' => UploadedFile::fake()->image('body.jpg'),
+                'extra_photos' => [
+                    $point->id => UploadedFile::fake()->image('kemasan.jpg'),
+                ],
+            ])
+            ->assertRedirect();
+
+        $inbound = InboundEntry::where('gate_entry_id', $entry->id)->firstOrFail();
+        $extra = \App\Models\InboundEntryPhoto::where('inbound_entry_id', $inbound->id)->firstOrFail();
+        $this->assertSame('Foto Kondisi Kemasan', $extra->point_name);
+
+        $this->actingAs($operatorIn)->get(route('inbound.extra-photo', $extra))->assertOk();
+        $this->actingAs($operatorIn)->get(route('inbound.entry-pdf', $inbound))->assertOk();
+        $this->actingAs($operatorIn)->get(route('inbound.entry-zip', $inbound))->assertOk();
+    }
+
+    public function test_ban_driver_in_plant_blocks_checkout_until_replaced_and_syncs_all_modules(): void
+    {
+        $security = User::factory()->create(['role' => 'security']);
+        $superadmin = User::factory()->create(['role' => 'superadmin']);
+
+        $entry = GateEntry::create([
+            'no_antri_timbang' => 21,
+            'driver_name' => 'JOKO LAMA',
+            'driver_ktp' => '3214010711910021',
+            'plate_number' => 'B 2121 BAN',
+            'user_category' => 'RAW MATERIAL',
+            'goods_type' => 'PULP',
+            'transporter_name' => 'PT TRANS',
+            'supplier_customer' => 'PT SUPP',
+            'purpose' => 'BONGKAR',
+            'shift' => 'DAY',
+            'checked_in_at' => now('Asia/Jakarta')->subMinutes(30),
+            'status' => GateEntry::STATUS_IN_PROCESS,
+        ]);
+
+        $shipment = Shipment::create([
+            'gate_entry_id' => $entry->id,
+            'user_id' => $superadmin->id,
+            'shipment_no' => 'SHP-BAN-01',
+            'plat_nomor' => 'B 2121 BAN',
+            'nama_sopir' => 'JOKO LAMA',
+            'jenis_produk' => 'fiber',
+            'jenis_pengiriman' => 'lokal',
+            'warehouse_lokasi' => 'atas',
+            'cuaca' => 'kering',
+            'waktu' => 'pagi',
+            'tanggal_staging' => now('Asia/Jakarta')->toDateString(),
+            'status' => 'draft',
+        ]);
+
+        // 1. Ban driver while inside SPV -> truck stays inside SPV
+        $this->actingAs($security)
+            ->post(route('gate-entry.ban', $entry), [
+                'ban_scope' => 'driver_only',
+                'reason' => 'POSITIF NARKOBA',
+            ])
+            ->assertRedirect(route('gate-entry.index'));
+
+        $entry->refresh();
+        $this->assertSame(GateEntry::STATUS_IN_PROCESS, $entry->status);
+        $this->assertTrue($entry->hasPendingDriverReplacement());
+
+        // 2. Check-Out blocked until replacement driver is inputted
+        $this->actingAs($security)
+            ->post(route('gate-entry.check-out', $entry))
+            ->assertSessionHas('error');
+
+        // 3. Input replacement driver -> syncs Shipment.nama_sopir & preserves original_driver_name
+        $this->actingAs($security)
+            ->post(route('gate-entry.replace-driver', $entry), [
+                'driver_name' => 'BUDI PENGGANTI',
+                'driver_ktp' => '3214010711910022',
+            ])
+            ->assertRedirect(route('gate-entry.index'));
+
+        $entry->refresh();
+        $shipment->refresh();
+        $this->assertTrue($entry->hasReplacedDriver());
+        $this->assertSame('BUDI PENGGANTI', $entry->driver_name);
+        $this->assertSame('JOKO LAMA', $entry->original_driver_name);
+        $this->assertSame('BUDI PENGGANTI', $shipment->nama_sopir);
+
+        // 4. Dual driver visible in Inbound UI & reports
+        $this->actingAs($superadmin)
+            ->get(route('inbound.index'))
+            ->assertOk()
+            ->assertSee('BUDI PENGGANTI')
+            ->assertSee('Ex-Driver (Banned): JOKO LAMA');
+
+        $this->actingAs($superadmin)->get(route('gate-entry.export-pdf'))->assertOk();
+        $this->actingAs($superadmin)->get(route('inbound.export-pdf'))->assertOk();
+
+        // 5. Check-Out now succeeds
+        $this->actingAs($security)
+            ->post(route('gate-entry.check-out', $entry))
+            ->assertRedirect(route('gate-entry.index'))
+            ->assertSessionHas('success');
+        $this->assertSame(GateEntry::STATUS_CHECKED_OUT, $entry->fresh()->status);
     }
 }

@@ -62,5 +62,15 @@ class StagingBoardTest extends TestCase
                 'driver_name' => 'AHMAD',
                 'status_label' => 'SUBMITTED',
             ]);
+
+        $this->actingAs($user)
+            ->getJson(route('staging-board.data', ['scope' => 'today', 'area' => 'inbound']))
+            ->assertStatus(200)
+            ->assertJsonFragment(['area' => 'inbound']);
+
+        $this->actingAs($user)
+            ->getJson(route('staging-board.data', ['scope' => 'today', 'area' => 'gate']))
+            ->assertStatus(200)
+            ->assertJsonFragment(['area' => 'gate']);
     }
 }

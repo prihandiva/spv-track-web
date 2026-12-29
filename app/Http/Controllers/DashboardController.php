@@ -11,7 +11,6 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -694,8 +693,11 @@ class DashboardController extends Controller
             ->sortDesc()
             ->take(6);
 
+        $slaCutoff = now('Asia/Jakarta')->subHours(GateEntry::slaHours());
+
         return [
             'active_count' => $allInboundRows->whereIn('status', $activeStatuses)->count(),
+            'overdue_sla_count' => $allInboundRows->whereIn('status', $activeStatuses)->filter(fn ($r) => is_null($r->checked_out_at) && $r->checked_in_at && $r->checked_in_at->lte($slaCutoff))->count(),
             'today_count' => $allInboundRows->filter(fn ($r) => $r->checked_in_at && $r->checked_in_at->isSameDay($todayDate))->count(),
             'waiting_wb_out' => $allInboundRows->whereIn('status', $activeStatuses)->filter(fn ($r) => is_null($r->wb_out_at) && strtoupper((string) $r->goods_type) !== 'PULP')->count(),
             'pending_bonded' => $bondedPendingReview + $bondedPendingMerah,
@@ -784,8 +786,11 @@ class DashboardController extends Controller
             ->sortDesc()
             ->take(6);
 
+        $slaCutoff = now('Asia/Jakarta')->subHours(GateEntry::slaHours());
+
         return [
             'in_plant_total' => $allRows->whereIn('status', $activeStatuses)->count(),
+            'overdue_sla_count' => $allRows->whereIn('status', $activeStatuses)->filter(fn ($r) => is_null($r->checked_out_at) && $r->checked_in_at && $r->checked_in_at->lte($slaCutoff))->count(),
             'waiting_count' => $allRows->whereIn('status', [GateEntry::STATUS_CHECKED_IN, GateEntry::STATUS_APPROVED])->count(),
             'ready_out_count' => $allRows->where('status', GateEntry::STATUS_READY_OUT)->count(),
             'checked_in_today' => $allRows->filter(fn ($r) => $r->checked_in_at && $r->checked_in_at->isSameDay($todayDate))->count(),
