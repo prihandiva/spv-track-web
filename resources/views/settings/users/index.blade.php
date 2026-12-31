@@ -1,4 +1,5 @@
 <x-layout :title="'Manajemen Pengguna'">
+    <x-validation-errors />
 
     <div x-data="{
         createModalOpen: false,

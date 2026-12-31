@@ -319,7 +319,7 @@
                                 <input type="number" name="urutan" x-model="ppUrutan" min="1" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
                             </div>
                             <div class="col-span-2">
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Titik Foto *</label>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Titik Foto <span class="text-red-500">*</span></label>
                                 <input type="text" name="nama_titik" x-model="ppNama" required placeholder="Misal: Foto Kondisi Kemasan" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
                             </div>
                         </div>
@@ -360,7 +360,7 @@
                                 <input type="number" name="urutan" x-model="ppUrutan" min="1" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
                             </div>
                             <div class="col-span-2">
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Titik Foto *</label>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Titik Foto <span class="text-red-500">*</span></label>
                                 <input type="text" name="nama_titik" x-model="ppNama" required class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200">
                             </div>
                         </div>

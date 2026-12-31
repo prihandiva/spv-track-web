@@ -40,6 +40,11 @@ class StoreGateEntryRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'no_antri_timbang.integer' => 'No. Antri Timbang harus berupa angka.',
+            'no_antri_timbang.min' => 'No. Antri Timbang minimal 1.',
+            'no_antri_timbang.max' => 'No. Antri Timbang maksimal 999999.',
+            'checked_in_at.date' => 'Format Tanggal & Jam Masuk (WIB) tidak valid.',
+            'checked_in_by.exists' => 'Petugas Security (Masuk) yang dipilih tidak ditemukan.',
             'driver_name.required' => 'Nama Driver wajib diisi.',
             'driver_ktp.required' => 'No. KTP Driver wajib diisi.',
             'plate_number.required' => 'No. Polisi wajib diisi.',
@@ -48,7 +53,9 @@ class StoreGateEntryRequest extends FormRequest
             'transporter_name.required' => 'Nama Transporter wajib diisi.',
             'supplier_customer.required' => 'Supplier / Customer wajib diisi.',
             'purpose.required' => 'Tujuan (MUAT / BONGKAR) wajib dipilih.',
+            'purpose.in' => 'Tujuan harus MUAT atau BONGKAR.',
             'shift.required' => 'Shift (DAY / NIGHT) wajib dipilih.',
+            'shift.in' => 'Shift harus DAY atau NIGHT.',
         ];
     }
 }

@@ -950,7 +950,7 @@
                     @method('PUT')
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Mother Company *</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Mother Company <span class="text-red-500">*</span></label>
                             <input type="text" name="mother_company_name" x-model="editMother" required class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs">
                         </div>
                         <div>
@@ -958,7 +958,7 @@
                             <input type="text" name="mother_company_display" x-model="editMotherDisplay" class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Perusahaan *</label>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Perusahaan <span class="text-red-500">*</span></label>
                             <input type="text" name="company_name" x-model="editCompany" required class="w-full px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-xl text-xs">
                         </div>
                         <div>

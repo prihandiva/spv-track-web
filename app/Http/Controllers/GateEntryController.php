@@ -415,6 +415,12 @@ class GateEntryController extends Controller
             'checked_out_by' => ['nullable', 'integer', 'exists:users,id'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'wb_ticket_photo' => ['nullable', 'image', 'max:5120'],
+        ], [
+            'checked_out_at.date' => 'Format Tanggal & Jam Keluar (WIB) tidak valid.',
+            'checked_out_by.exists' => 'Petugas Security (Keluar) yang dipilih tidak ditemukan.',
+            'notes.max' => 'Keterangan keluar maksimal 1000 karakter.',
+            'wb_ticket_photo.image' => 'Foto kertas Weigh Bridge harus berupa file gambar.',
+            'wb_ticket_photo.max' => 'Ukuran foto kertas Weigh Bridge maksimal 5 MB.',
         ]);
 
         $checkedOutAt = ! empty($validated['checked_out_at'])

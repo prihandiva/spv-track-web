@@ -1,4 +1,5 @@
 <x-layout :title="'Master Varian Produk'">
+    <x-validation-errors />
 
     <div x-data="{
         createModalOpen: false,

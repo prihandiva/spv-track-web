@@ -1,4 +1,5 @@
 <x-layout :title="'Master Titik SOP'">
+    <x-validation-errors />
 
     <div x-data="{
         createModalOpen: false,

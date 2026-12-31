@@ -57,8 +57,8 @@ class UserAndKaryawanSeederTest extends TestCase
             $this->assertEquals('operator', $user->role);
         }
 
-        // Total operator users should be 29 + 1 (demo operator) = 30
-        $this->assertEquals(30, User::where('role', 'operator')->count());
+        // Total operator users should be 29 + 2 (operator & operator.inbound) = 31
+        $this->assertEquals(31, User::where('role', 'operator')->count());
     }
 
     public function test_karyawan_seeder_creates_29_unique_operators(): void

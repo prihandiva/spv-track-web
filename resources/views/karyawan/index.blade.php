@@ -1,4 +1,5 @@
 <x-layout :title="'Daftar Petugas Lapangan'">
+    <x-validation-errors />
 
     <div x-data="{
         createModalOpen: false,

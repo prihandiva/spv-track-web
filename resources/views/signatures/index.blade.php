@@ -106,7 +106,7 @@
                     <input type="hidden" name="processed_data_uri" id="processed_data_uri">
 
                     <div>
-                        <label for="signature_file" class="block text-xs font-bold text-gray-700 mb-1">Pilih File Gambar</label>
+                        <label for="signature_file" class="block text-xs font-bold text-gray-700 mb-1">Pilih File Gambar <span class="text-red-500">*</span></label>
                         <input id="signature_file" name="signature_file" type="file" accept="image/png,image/jpeg,image/webp" required
                                class="block w-full text-xs text-gray-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-gray-700 hover:file:bg-slate-200">
                     </div>

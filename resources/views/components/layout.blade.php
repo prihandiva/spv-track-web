@@ -23,6 +23,7 @@
 
     <!-- Top-Right Auto-dismissing Toast Notification Pop-up (Directly under body) -->
     <x-toast-notification />
+    <x-prevent-double-submit />
 
     <script src="{{ asset('js/drag-to-scroll.js') }}"></script>
 </body>

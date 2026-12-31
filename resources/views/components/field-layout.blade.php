@@ -374,6 +374,7 @@
 
     <!-- Top-Right Auto-dismissing Toast Notification Pop-up (Directly under body) -->
     <x-toast-notification />
+    <x-prevent-double-submit />
 
 </body>
 </html>

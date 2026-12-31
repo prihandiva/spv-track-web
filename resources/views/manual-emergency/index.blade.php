@@ -83,14 +83,14 @@
                     <form method="POST" action="{{ route('manual-emergency.periods.store') }}" enctype="multipart/form-data" class="p-5 space-y-4">
                         @csrf
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Periode Darurat *</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Periode Darurat <span class="text-red-500">*</span></label>
                             <input type="text" name="title" value="{{ old('title') }}" required placeholder="Contoh: Server Down 13 Des 2026"
                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#285491] focus:outline-none">
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Lingkup Gangguan *</label>
-                                <select name="scope" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#285491] focus:outline-none">
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Lingkup Gangguan <span class="text-red-500">*</span></label>
+                                <select name="scope" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#285491] focus:outline-none">
                                     @foreach(\App\Models\EmergencyPeriod::SCOPES as $key => $label)
                                         <option value="{{ $key }}" @selected(old('scope') === $key)>{{ $label }}</option>
                                     @endforeach
@@ -104,12 +104,12 @@
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai Gangguan (WIB) *</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Mulai Gangguan (WIB) <span class="text-red-500">*</span></label>
                                 <input type="datetime-local" name="started_at" value="{{ old('started_at') }}" required
                                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#285491] focus:outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Selesai Gangguan (WIB) *</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Selesai Gangguan (WIB) <span class="text-red-500">*</span></label>
                                 <input type="datetime-local" name="ended_at" value="{{ old('ended_at') }}" required
                                     class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#285491] focus:outline-none">
                             </div>
@@ -127,7 +127,7 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Gangguan *</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alasan Gangguan <span class="text-red-500">*</span></label>
                             <textarea name="reason" rows="2" required placeholder="Jelaskan penyebab gangguan (server down, jaringan putus, dsb.)"
                                 class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#285491] focus:outline-none">{{ old('reason') }}</textarea>
                         </div>
@@ -165,7 +165,7 @@
                             @csrf
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Darurat *</label>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Periode Darurat <span class="text-red-500">*</span></label>
                                     <select name="emergency_period_id" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                                         @foreach($openPeriods as $p)
                                             <option value="{{ $p->id }}" @selected(old('emergency_period_id') == $p->id)>
@@ -175,7 +175,7 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Dokumen *</label>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Dokumen <span class="text-red-500">*</span></label>
                                     <select name="document_type" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                                         @foreach(\App\Models\ManualDocument::DOCUMENT_TYPES as $key => $label)
                                             <option value="{{ $key }}" @selected(old('document_type') === $key)>{{ $label }}</option>
@@ -185,7 +185,7 @@
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu Kejadian di Kertas (WIB) *</label>
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Waktu Kejadian di Kertas (WIB) <span class="text-red-500">*</span></label>
                                     <input type="datetime-local" name="occurred_at" value="{{ old('occurred_at') }}" required
                                         class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                                 </div>
@@ -249,15 +249,15 @@
                                     </select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kelengkapan Kertas *</label>
-                                    <select name="completeness_status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                    <label class="block text-xs font-semibold text-slate-700 mb-1">Kelengkapan Kertas <span class="text-red-500">*</span></label>
+                                    <select name="completeness_status" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                                         <option value="lengkap" @selected(old('completeness_status') === 'lengkap')>Lengkap &amp; Terbaca</option>
                                         <option value="tidak_lengkap" @selected(old('completeness_status') === 'tidak_lengkap')>Tidak Lengkap / Kurang Jelas</option>
                                     </select>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">File Scan / Foto Dokumen (PDF/JPG/PNG, maks 15 MB) *</label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">File Scan / Foto Dokumen (PDF/JPG/PNG, maks 15 MB) <span class="text-red-500">*</span></label>
                                 <input type="file" name="document_file" required accept=".pdf,.jpg,.jpeg,.png"
                                     class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
                             </div>

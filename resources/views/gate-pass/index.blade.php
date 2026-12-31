@@ -1,4 +1,5 @@
 <x-layout :title="'Gate Pass & Otorisasi Surat Jalan'">
+    <x-validation-errors />
 
     <!-- Header Card -->
     <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] mb-6">

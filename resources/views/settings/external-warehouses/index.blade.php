@@ -1,4 +1,5 @@
 <x-layout :title="'Master Data Warehouse Eksternal'">
+    <x-validation-errors />
 
     <div x-data="{
         createModalOpen: false,

@@ -621,11 +621,38 @@
                     </button>
                 </div>
 
-                <form method="POST" :action="formActionUrl" class="flex-1 overflow-y-auto p-6 space-y-5">
+                <form method="POST" :action="formActionUrl" x-ref="checkInForm" novalidate @submit="if (isSubmittingCheckIn || !validateCheckIn()) { $event.preventDefault(); return; } isSubmittingCheckIn = true;" class="flex-1 overflow-y-auto p-6 space-y-5">
                     @csrf
                     <template x-if="isEditMode">
                         <input type="hidden" name="_method" value="PUT">
                     </template>
+
+                    {{-- Server-side Validation Errors inside Modal --}}
+                    @if($errors->any())
+                        <div class="p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs space-y-1 shadow-sm">
+                            <p class="font-bold flex items-center gap-1.5 text-red-700">
+                                <i class="ph-fill ph-warning-circle text-base"></i> Gagal menyimpan — periksa input berikut:
+                            </p>
+                            <ul class="list-disc pl-5 space-y-0.5">
+                                @foreach($errors->all() as $err)
+                                    <li>{{ $err }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    {{-- Client-side Validation Errors inside Modal --}}
+                    <div x-show="Object.keys(checkInErrors).length > 0" x-cloak x-transition
+                         class="p-3.5 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs space-y-1 shadow-sm">
+                        <p class="font-bold flex items-center gap-1.5 text-red-700">
+                            <i class="ph-fill ph-warning-circle text-base"></i> Mohon lengkapi seluruh field wajib bertanda (*) berikut:
+                        </p>
+                        <ul class="list-disc pl-5 space-y-0.5">
+                            <template x-for="(msg, key) in checkInErrors" :key="key">
+                                <li x-text="msg"></li>
+                            </template>
+                        </ul>
+                    </div>
 
                     {{-- Live Banned Warning Banner --}}
                     <div x-show="liveBanned" x-transition class="p-3.5 rounded-xl bg-red-600 text-white flex items-start gap-3 shadow-md">
@@ -650,10 +677,11 @@
                             </div>
 
                             <div class="sm:col-span-2">
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal & Jam Masuk (WIB)</label>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal & Jam Masuk (WIB) <span class="text-red-500">*</span></label>
                                 <div class="flex gap-2">
-                                    <input type="datetime-local" name="checked_in_at" x-model="checkedInAt"
-                                           class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 no-uppercase">
+                                    <input type="datetime-local" name="checked_in_at" x-model="checkedInAt" @input="delete checkInErrors.checked_in_at" required
+                                           :class="checkInErrors.checked_in_at ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20'"
+                                           class="flex-1 px-3 py-2 text-xs rounded-xl border no-uppercase">
                                     <button type="button" @click="setNowCheckIn()"
                                             class="px-3 py-2 rounded-xl bg-spv-blue/10 hover:bg-spv-blue/20 text-spv-blue text-[11px] font-bold whitespace-nowrap transition-colors">
                                         <i class="ph-bold ph-clock-clockwise"></i> Waktu Sekarang
@@ -662,8 +690,10 @@
                             </div>
 
                             <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Security (Masuk)</label>
-                                <select name="checked_in_by" x-model="checkedInBy" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20">
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Security (Masuk) <span class="text-red-500">*</span></label>
+                                <select name="checked_in_by" x-model="checkedInBy" @change="delete checkInErrors.checked_in_by" required
+                                        :class="checkInErrors.checked_in_by ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20'"
+                                        class="w-full px-3 py-2 text-xs rounded-xl border">
                                     <option value="">-- Pilih Security --</option>
                                     @foreach($dropdowns['securityUsers'] as $sec)
                                         <option value="{{ $sec->id }}">
@@ -691,9 +721,10 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                             <div class="sm:col-span-2">
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Driver <span class="text-red-500">*</span></label>
-                                <input type="text" name="driver_name" x-model="driverName" @input="onDriverInput($event.target.value)"
+                                <input type="text" name="driver_name" x-model="driverName" @input="delete checkInErrors.driver_name; onDriverInput($event.target.value)"
                                        list="list-gate-drivers" required placeholder="Ketik atau pilih driver..."
-                                       class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 uppercase font-semibold">
+                                       :class="checkInErrors.driver_name ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20'"
+                                       class="w-full px-3 py-2 text-xs rounded-xl border uppercase font-semibold">
                                 <datalist id="list-gate-drivers">
                                     @foreach($dropdowns['drivers'] as $drv)
                                         <option value="{{ $drv->driver_name }}">{{ $drv->driver_ktp ? "KTP: {$drv->driver_ktp}" : '' }}</option>
@@ -703,9 +734,10 @@
 
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. KTP Driver <span class="text-red-500">*</span></label>
-                                <input type="text" name="driver_ktp" x-model="driverKtp" @blur="checkBanned()" required
+                                <input type="text" name="driver_ktp" x-model="driverKtp" @input="delete checkInErrors.driver_ktp" @blur="checkBanned()" required
                                        placeholder="Contoh: K3215..."
-                                       class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 uppercase font-mono">
+                                       :class="checkInErrors.driver_ktp ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20'"
+                                       class="w-full px-3 py-2 text-xs rounded-xl border uppercase font-mono">
                             </div>
 
                             <div>
@@ -749,10 +781,11 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">No. Polisi <span class="text-red-500">*</span></label>
                                 <input type="text" name="plate_number" x-model="plateNumber"
-                                       @input="onPlateInput($event.target.value)"
+                                       @input="delete checkInErrors.plate_number; onPlateInput($event.target.value)"
                                        @blur="plateNumber = formatPlatNomor(plateNumber); checkBanned()"
                                        list="list-gate-vehicles" required placeholder="Contoh: B 9901 KYY"
-                                       class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 uppercase font-mono font-bold">
+                                       :class="checkInErrors.plate_number ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20'"
+                                       class="w-full px-3 py-2 text-xs rounded-xl border uppercase font-mono font-bold">
                                 <datalist id="list-gate-vehicles">
                                     @foreach($dropdowns['vehicles'] as $veh)
                                         <option value="{{ $veh->plate_number }}"></option>
@@ -762,8 +795,9 @@
 
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">User (Kategori) <span class="text-red-500">*</span></label>
-                                <select name="user_category" x-model="userCategory" @change="onCategoryChange()" required
-                                        class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20 uppercase font-semibold">
+                                <select name="user_category" x-model="userCategory" @change="delete checkInErrors.user_category; onCategoryChange()" required
+                                        :class="checkInErrors.user_category ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue focus:ring-2 focus:ring-spv-blue/20'"
+                                        class="w-full px-3 py-2 text-xs rounded-xl border uppercase font-semibold">
                                     <option value="">-- Pilih User --</option>
                                     @foreach($dropdowns['userCategories'] as $cat)
                                         <option value="{{ $cat->name }}">{{ $cat->name }}</option>
@@ -774,13 +808,15 @@
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tujuan & Shift <span class="text-red-500">*</span></label>
                                 <div class="grid grid-cols-2 gap-2">
-                                    <select name="purpose" x-model="purpose" required
-                                            class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue font-semibold">
+                                    <select name="purpose" x-model="purpose" @change="delete checkInErrors.purpose" required
+                                            :class="checkInErrors.purpose ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue'"
+                                            class="w-full px-2.5 py-2 text-xs rounded-xl border font-semibold">
                                         <option value="MUAT">MUAT</option>
                                         <option value="BONGKAR">BONGKAR</option>
                                     </select>
-                                    <select name="shift" x-model="shift" required
-                                            class="w-full px-2.5 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue font-semibold">
+                                    <select name="shift" x-model="shift" @change="delete checkInErrors.shift" required
+                                            :class="checkInErrors.shift ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue'"
+                                            class="w-full px-2.5 py-2 text-xs rounded-xl border font-semibold">
                                         <option value="DAY">DAY</option>
                                         <option value="NIGHT">NIGHT</option>
                                     </select>
@@ -789,9 +825,10 @@
 
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Jenis Barang <span class="text-red-500">*</span></label>
-                                <input type="text" name="goods_type" x-model="goodsType" @input="onGoodsInput($event.target.value)"
+                                <input type="text" name="goods_type" x-model="goodsType" @input="delete checkInErrors.goods_type; onGoodsInput($event.target.value)"
                                        list="list-gate-goods" required placeholder="Ketik atau pilih jenis barang..."
-                                       class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue uppercase">
+                                       :class="checkInErrors.goods_type ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue'"
+                                       class="w-full px-3 py-2 text-xs rounded-xl border uppercase">
                                 <datalist id="list-gate-goods">
                                     @foreach($dropdowns['goodsTypes'] as $gt)
                                         <option value="{{ $gt->name }}"></option>
@@ -801,9 +838,10 @@
 
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Transporter <span class="text-red-500">*</span></label>
-                                <input type="text" name="transporter_name" x-model="transporterName" required
+                                <input type="text" name="transporter_name" x-model="transporterName" @input="delete checkInErrors.transporter_name" required
                                        list="list-gate-transporters" placeholder="Ketik atau pilih transporter..."
-                                       class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue uppercase">
+                                       :class="checkInErrors.transporter_name ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue'"
+                                       class="w-full px-3 py-2 text-xs rounded-xl border uppercase">
                                 <datalist id="list-gate-transporters">
                                     @foreach($dropdowns['transporters'] as $tr)
                                         <option value="{{ $tr }}"></option>
@@ -813,9 +851,10 @@
 
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 mb-1">Supplier / Customer <span class="text-red-500">*</span></label>
-                                <input type="text" name="supplier_customer" x-model="supplierCustomer" required
+                                <input type="text" name="supplier_customer" x-model="supplierCustomer" @input="delete checkInErrors.supplier_customer" required
                                        list="list-gate-parties" placeholder="Ketik atau pilih supplier/customer..."
-                                       class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:border-spv-blue uppercase">
+                                       :class="checkInErrors.supplier_customer ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white focus:border-spv-blue'"
+                                       class="w-full px-3 py-2 text-xs rounded-xl border uppercase">
                                 <datalist id="list-gate-parties">
                                     @foreach($dropdowns['parties'] as $pt)
                                         <option value="{{ $pt }}"></option>
@@ -872,10 +911,11 @@
                                     class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold">
                                 Batal
                             </button>
-                            <button type="submit"
-                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-spv-green hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all">
+                            <button type="submit" :disabled="isSubmittingCheckIn"
+                                    :class="isSubmittingCheckIn ? 'opacity-60 cursor-not-allowed' : 'hover:bg-emerald-700'"
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-spv-green text-white text-xs font-bold shadow-sm transition-all">
                                 <i class="ph-bold ph-check-circle text-base"></i>
-                                <span x-text="isEditMode ? 'Simpan Perubahan' : 'Simpan Check-In'"></span>
+                                <span x-text="isSubmittingCheckIn ? 'Menyimpan...' : (isEditMode ? 'Simpan Perubahan' : 'Simpan Check-In')"></span>
                             </button>
                         </div>
                     </div>
@@ -896,8 +936,20 @@
                     </button>
                 </div>
 
-                <form method="POST" :action="checkOutTarget.actionUrl" enctype="multipart/form-data" class="p-6 space-y-4">
+                <form method="POST" :action="checkOutTarget.actionUrl" enctype="multipart/form-data" novalidate @submit="if (isSubmittingCheckOut || !validateCheckOut()) { $event.preventDefault(); return; } isSubmittingCheckOut = true;" class="p-6 space-y-4">
                     @csrf
+                    <div x-show="Object.keys(checkOutErrors).length > 0" x-cloak x-transition
+                         class="p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-xs space-y-1">
+                        <p class="font-bold flex items-center gap-1.5 text-red-700">
+                            <i class="ph-fill ph-warning-circle text-base"></i> Lengkapi field wajib Check-Out:
+                        </p>
+                        <ul class="list-disc pl-5 space-y-0.5">
+                            <template x-for="(msg, key) in checkOutErrors" :key="key">
+                                <li x-text="msg"></li>
+                            </template>
+                        </ul>
+                    </div>
+
                     <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-1">
                         <p class="font-mono font-bold text-spv-blue text-base" x-text="checkOutTarget.plate"></p>
                         <p class="text-slate-600">Driver: <strong x-text="checkOutTarget.driver"></strong></p>
@@ -905,10 +957,11 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal & Jam Keluar (WIB)</label>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal & Jam Keluar (WIB) <span class="text-red-500">*</span></label>
                         <div class="flex gap-2">
-                            <input type="datetime-local" name="checked_out_at" x-model="checkedOutAt"
-                                   class="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 no-uppercase">
+                            <input type="datetime-local" name="checked_out_at" x-model="checkedOutAt" @input="delete checkOutErrors.checked_out_at" required
+                                   :class="checkOutErrors.checked_out_at ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200'"
+                                   class="flex-1 px-3 py-2 text-xs rounded-xl border no-uppercase">
                             <button type="button" @click="setNowCheckOut()"
                                     class="px-3 py-2 rounded-xl bg-spv-blue/10 hover:bg-spv-blue/20 text-spv-blue text-[11px] font-bold whitespace-nowrap">
                                 Waktu Sekarang
@@ -917,11 +970,13 @@
                     </div>
 
                     <div>
-                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Security (Keluar)</label>
-                        <select name="checked_out_by" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white">
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Security (Keluar) <span class="text-red-500">*</span></label>
+                        <select name="checked_out_by" x-model="checkedOutBy" @change="delete checkOutErrors.checked_out_by" required
+                                :class="checkOutErrors.checked_out_by ? 'border-red-500 ring-2 ring-red-200 bg-red-50/30' : 'border-slate-200 bg-white'"
+                                class="w-full px-3 py-2 text-xs rounded-xl border">
                             <option value="">-- Pilih Security --</option>
                             @foreach($dropdowns['securityUsers'] as $sec)
-                                <option value="{{ $sec->id }}" @selected($defaultSecurityId == $sec->id)>
+                                <option value="{{ $sec->id }}">
                                     {{ strtoupper($sec->name) }}
                                 </option>
                             @endforeach
@@ -950,10 +1005,11 @@
                                 class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold">
                             Batal
                         </button>
-                        <button type="submit"
-                                class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-spv-blue hover:bg-spv-blue-dark text-white text-xs font-bold shadow-sm">
+                        <button type="submit" :disabled="isSubmittingCheckOut"
+                                :class="isSubmittingCheckOut ? 'opacity-60 cursor-not-allowed' : 'hover:bg-spv-blue-dark'"
+                                class="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-spv-blue text-white text-xs font-bold shadow-sm">
                             <i class="ph-bold ph-check"></i>
-                            Konfirmasi Check-Out
+                            <span x-text="isSubmittingCheckOut ? 'Memproses...' : 'Konfirmasi Check-Out'"></span>
                         </button>
                     </div>
                 </form>
@@ -1174,6 +1230,11 @@
                 checkedInAt: {{ Js::from(old('checked_in_at', '')) }},
                 checkedInBy: {{ Js::from((string) old('checked_in_by', $defaultSecurityId ?? '')) }},
                 checkedOutAt: '',
+                checkedOutBy: {{ Js::from((string) ($defaultSecurityId ?? '')) }},
+                checkInErrors: {},
+                checkOutErrors: {},
+                isSubmittingCheckIn: false,
+                isSubmittingCheckOut: false,
                 driverName: {{ Js::from(old('driver_name', '')) }},
                 driverKtp: {{ Js::from(old('driver_ktp', '')) }},
                 driverIdCard: {{ Js::from(old('driver_id_card', '')) }},
@@ -1252,6 +1313,8 @@
                     this.notes = '';
                     this.setNowCheckIn();
                     this.liveBanned = null;
+                    this.checkInErrors = {};
+                    this.isSubmittingCheckIn = false;
                     this.checkInModal = true;
                 },
 
@@ -1281,6 +1344,8 @@
                     this.shift = entry.shift || 'DAY';
                     this.notes = entry.notes || '';
                     this.liveBanned = null;
+                    this.checkInErrors = {};
+                    this.isSubmittingCheckIn = false;
                     this.checkInModal = true;
                 },
 
@@ -1312,7 +1377,44 @@
                 openCheckOut(target) {
                     this.checkOutTarget = target;
                     this.setNowCheckOut();
+                    this.checkedOutBy = {{ Js::from((string) ($defaultSecurityId ?? '')) }};
+                    this.checkOutErrors = {};
+                    this.isSubmittingCheckOut = false;
                     this.checkOutModal = true;
+                },
+
+                validateCheckIn() {
+                    const errors = {};
+                    if (!String(this.checkedInAt || '').trim()) errors.checked_in_at = 'Tanggal & Jam Masuk (WIB) wajib diisi.';
+                    if (!String(this.checkedInBy || '').trim()) errors.checked_in_by = 'Security (Masuk) wajib dipilih.';
+                    if (!String(this.driverName || '').trim()) errors.driver_name = 'Nama Driver wajib diisi.';
+                    if (!String(this.driverKtp || '').trim()) errors.driver_ktp = 'No. KTP Driver wajib diisi.';
+                    if (!String(this.plateNumber || '').trim()) errors.plate_number = 'No. Polisi wajib diisi.';
+                    if (!String(this.userCategory || '').trim()) errors.user_category = 'User (Kategori) wajib dipilih.';
+                    if (!String(this.purpose || '').trim()) errors.purpose = 'Tujuan (MUAT / BONGKAR) wajib dipilih.';
+                    if (!String(this.shift || '').trim()) errors.shift = 'Shift (DAY / NIGHT) wajib dipilih.';
+                    if (!String(this.goodsType || '').trim()) errors.goods_type = 'Jenis Barang wajib diisi.';
+                    if (!String(this.transporterName || '').trim()) errors.transporter_name = 'Transporter wajib diisi.';
+                    if (!String(this.supplierCustomer || '').trim()) errors.supplier_customer = 'Supplier / Customer wajib diisi.';
+
+                    this.checkInErrors = errors;
+                    if (Object.keys(errors).length > 0) {
+                        this.$nextTick(() => {
+                            if (this.$refs.checkInForm) {
+                                this.$refs.checkInForm.scrollTo({ top: 0, behavior: 'smooth' });
+                            }
+                        });
+                        return false;
+                    }
+                    return true;
+                },
+
+                validateCheckOut() {
+                    const errors = {};
+                    if (!String(this.checkedOutAt || '').trim()) errors.checked_out_at = 'Tanggal & Jam Keluar (WIB) wajib diisi.';
+                    if (!String(this.checkedOutBy || '').trim()) errors.checked_out_by = 'Security (Keluar) wajib dipilih.';
+                    this.checkOutErrors = errors;
+                    return Object.keys(errors).length === 0;
                 },
 
                 formatPlatNomor(val) {

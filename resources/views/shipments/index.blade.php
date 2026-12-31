@@ -1,5 +1,6 @@
 <x-layout :title="'Daftar Shipments'">
 <div x-data="batchZipDownloadManager()">
+    <x-validation-errors />
     <!-- Header Section Card -->
     <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 lg:p-6 border border-gray-100 shadow-[0_1px_6px_rgba(40,84,145,0.05)] mb-4 sm:mb-6">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
