@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             KaryawanSeeder::class,
             ProductVariantSeeder::class,
+            GateMasterSeeder::class,
         ]);
 
         // 2. Seed SOP Photo Points (29 Titik SOP Standar Terkini)

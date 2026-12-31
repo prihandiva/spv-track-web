@@ -49,26 +49,104 @@ class UserSeeder extends Seeder
                 'nomor_karyawan' => 'SPV-MGR-000',
             ],
             [
-                'name' => 'Admin Warehouse',
+                'name' => 'Admin Warehouse (Outbound)',
                 'username' => 'admin',
                 'email' => 'admin@spvtrack.com',
                 'password' => $defaultPassword,
                 'role' => 'admin',
+                'logistics_scope' => 'outbound',
             ],
             [
-                'name' => 'Operator Lapangan',
+                'name' => 'Admin Weighbridge (Inbound)',
+                'username' => 'admin_inbound',
+                'email' => 'admin_inbound@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'admin',
+                'logistics_scope' => 'inbound',
+            ],
+            [
+                'name' => 'Operator Lapangan (Outbound)',
                 'username' => 'operator',
                 'email' => 'operator@spvtrack.com',
                 'password' => $defaultPassword,
                 'role' => 'operator',
+                'logistics_scope' => 'outbound',
+            ],
+            [
+                'name' => 'Operator Unloading (Inbound)',
+                'username' => 'operator_inbound',
+                'email' => 'operator_inbound@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'operator',
+                'logistics_scope' => 'inbound',
+            ],
+            [
+                'name' => 'Supervisor Warehouse',
+                'username' => 'supervisor',
+                'email' => 'supervisor@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'supervisor',
+                'posisi' => 'Warehouse Supervisor',
+                'departemen' => 'Logistics & Warehouse',
+                'nomor_karyawan' => 'SPV-SPV-001',
+            ],
+            [
+                'name' => 'Manager Warehouse (Outbound)',
+                'username' => 'manager',
+                'email' => 'manager@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'manager',
+                'logistics_scope' => 'outbound',
+                'posisi' => 'Warehouse Operations Manager',
+                'departemen' => 'Logistics & Warehouse',
+                'nomor_karyawan' => 'SPV-MGR-002',
+            ],
+            [
+                'name' => 'Manager Inbound',
+                'username' => 'manager_inbound',
+                'email' => 'manager_inbound@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'manager',
+                'logistics_scope' => 'inbound',
+                'posisi' => 'Inbound Operations Manager',
+                'departemen' => 'Logistics & Warehouse',
+                'nomor_karyawan' => 'SPV-MGR-003',
+            ],
+            [
+                'name' => 'Petugas BondedZone',
+                'username' => 'bondedzone',
+                'email' => 'bondedzone@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'bondedzone',
+                'posisi' => 'BondedZone Officer',
+                'departemen' => 'Exim & Bea Cukai',
+                'nomor_karyawan' => 'SPV-BZ-001',
+            ],
+            [
+                'name' => 'Petugas Security',
+                'username' => 'security',
+                'email' => 'security@spvtrack.com',
+                'password' => $defaultPassword,
+                'role' => 'security',
+                'posisi' => 'Security Pos Utama',
+                'departemen' => 'Security & GA',
+                'nomor_karyawan' => 'SPV-SEC-001',
             ],
         ];
 
         foreach ($managementUsers as $user) {
-            User::updateOrCreate(
-                ['email' => $user['email']],
-                $user
-            );
+            $existing = User::where('username', $user['username'])->first()
+                ?? User::where('email', $user['email'])->first();
+
+            if ($existing) {
+                $payload = $user;
+                if ($existing->email !== $user['email'] && User::where('email', $user['email'])->where('id', '!=', $existing->id)->exists()) {
+                    unset($payload['email']);
+                }
+                $existing->update($payload);
+            } else {
+                User::create($user);
+            }
         }
 
         // 2. Operator Lapangan (29 Operator Unik)
